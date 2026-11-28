@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>X OR O</title>
+    <style>
+        :root {
+            --bg-color: #161625;
+            --card-bg: #232338;
+            --input-bg: #1a1a2e;
+            --text-color: #ffffff;
+            --muted-text: #a0a0b8;
+            --accent-color: #00d2ff;
+            --danger-color: #ff4b5c;
+            --success-color: #4cd137;
+            --border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .page-wrapper {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1040px;
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+            border: 1px solid var(--border-color);
+            min-height: 620px;
+            display: flex;
+        }
+
+        /* Auth Screen */
+        #auth-screen {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 32px 16px;
+        }
+
+        .brand-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .brand-title {
+            margin: 0;
+            font-size: 2.4rem;
+            letter-spacing: 2px;
+            color: var(--accent-color);
+        }
+
+        .brand-subtitle {
+            margin: 6px 0 0;
+            color: var(--muted-text);
+            font-size: 0.95rem;
+        }
+
+        .auth-box {
+            background-color: var(--input-bg);
+            padding: 28px;
+            border-radius: 14px;
+            width: 100%;
+            max-width: 420px;
+            border: 1px solid var(--border-color);
+        }
+
+        .auth-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            background: transparent;
+            color: var(--muted-text);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+
+        .tab-btn.active {
+            background-color: var(--accent-color);
+            color: #0b0b14;
+            border-color: var(--accent-color);
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+            text-align: right;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-size: 0.95rem;
+        }
+
+        .password-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .password-wrapper input {
+            padding-left: 56px;
+        }
+
+        .toggle-pass-btn {
+            position: absolute;
+            left: 10px;
+            background: none;
+            border: none;
+            color: var(--muted-text);
+            cursor: pointer;
+            font-size: 0.85rem;
+            padding: 4px 6px;
+        }
+
+        .toggle-pass-btn:hover {
+            color: var(--text-color);
+        }
+
+        .pass-rules {
+            font-size: 0.8rem;
+            color: var(--muted-text);
+            margin: 8px 0 0;
+            padding-right: 18px;
+            line-height: 1.6;
+        }
+
+        .pass-rules li {
+            margin-bottom: 3px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 14px;
+            font-size: 0.86rem;
+            color: var(--muted-text);
+            line-height: 1.5;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-top: 2px;
+            accent-color: var(--accent-color);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .inline-link-btn {
+            background: none;
+            border: none;
+            color: var(--accent-color);
+            padding: 0;
+            font-size: inherit;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .forgot-row {
+            display: flex;
+            justify-content: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .guest-box {
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .error-msg {
+            color: var(--danger-color);
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+            min-height: 18px;
+        }
+
+        .info-msg {
+            color: var(--success-color);
+            font-size: 0.85rem;
+            margin-bottom: 10px;
+            min-height: 18px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.98rem;
+            font-weight: bold;
+            transition: 0.2s;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .btn-sm {
+            padding: 8px 12px;
+            font-size: 0.85rem;
+            margin-bottom: 6px;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-color);
+            color: #090910;
+        }
+
+        .btn-secondary {
+            background-color: #363652;
+            color: var(--text-color);
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: var(--text-color);
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Main App */
+        #app-screen {
+            display: none;
+            flex-direction: row;
+            width: 100%;
+        }
+
+        .sidebar {
+            width: 32%;
+            background-color: var(--input-bg);
+            padding: 22px;
+            border-left: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+        }
+
+        #profile-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        #profile-section.hidden {
+            display: none;
+        }
+
+        .profile-pic {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background-color: var(--accent-color);
+            color: #090910;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .profile-name {
+            margin: 0 0 4px;
+            font-size: 1.15rem;
+        }
+
+        .profile-sub {
+            margin: 0 0 12px;
+            font-size: 0.85rem;
+            color: var(--muted-text);
+            direction: ltr;
+        }
+
+        .edit-name-box {
+            width: 100%;
+            margin-top: 8px;
+            text-align: right;
+        }
+
+        .edit-name-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .divider {
+            width: 100%;
+            border: none;
+            border-top: 1px solid var(--border-color);
+            margin: 16px 0;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.88rem;
+            color: var(--muted-text);
+        }
+
+        select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 14px;
+            border-radius: 8px;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            font-size: 0.92rem;
+        }
+
+        .win-rule-badge {
+            font-size: 0.85rem;
+            color: var(--accent-color);
+            margin-bottom: 12px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .main-content {
+            width: 68%;
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #status {
+            margin: 0 0 20px;
+            font-size: 1.45rem;
+            text-align: center;
+        }
+
+        .board {
+            display: grid;
+            gap: 8px;
+            width: 100%;
+            max-width: 420px;
+            aspect-ratio: 1 / 1;
+        }
+
+        .cell {
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+            user-select: none;
+            transition: background-color 0.15s;
+        }
+
+        .cell:hover {
+            background-color: #2f2f4a;
+        }
+
+        .cell.x {
+            color: var(--danger-color);
+        }
+
+        .cell.o {
+            color: var(--accent-color);
+        }
+
+        /* Store Section */
+        .store-panel {
+            width: 68%;
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .store-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .store-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 14px;
+            margin-bottom: 24px;
+        }
+
+        .product-card {
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .product-badge {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        .product-price {
+            color: var(--success-color);
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        .cart-box {
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .cart-title-row,
+        .cart-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .cart-items {
+            margin: 12px 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--bg-color);
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--input-bg);
+            border-top: 1px solid var(--border-color);
+            padding: 14px 20px;
+            text-align: center;
+            font-size: 0.88rem;
+            color: var(--muted-text);
+        }
+
+        .footer-links {
+            margin-top: 6px;
+        }
+
+        .footer-links button {
+            background: none;
+            border: none;
+            color: var(--accent-color);
+            cursor: pointer;
+            font-size: 0.88rem;
+            text-decoration: underline;
+        }
+
+        /* Privacy Modal */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            z-index: 100;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            max-width: 520px;
+            width: 100%;
+            padding: 24px;
+            line-height: 1.7;
+        }
+
+        .modal-card h2 {
+            margin-top: 0;
+            color: var(--accent-color);
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                min-height: auto;
+            }
+
+            #app-screen {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                border-left: none;
+                border-bottom: 1px solid var(--border-color);
+                padding: 18px;
+            }
+
+            .main-content,
+            .store-panel {
+                width: 100%;
+                padding: 22px 16px;
+            }
+
+            .board {
+                max-width: 340px;
+            }
+
+            #status {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="page-wrapper">
+    <div class="container">
+        <!-- قائمة اقتراحات Gmail -->
+        <datalist id="gmail-suggestions"></datalist>
+
+        <!-- شاشة إنشاء الحساب وتسجيل الدخول -->
+        <div id="auth-screen">
+            <div class="brand-header">
+                <h1 class="brand-title">X OR O</h1>
+                <p class="brand-subtitle">اختر وضع اللعب وابدأ التحدي</p>
+            </div>
+
+            <div class="auth-box">
+                <div class="auth-tabs">
+                    <button type="button" class="tab-btn active" id="tab-signup">إنشاء حساب</button>
+                    <button type="button" class="tab-btn" id="tab-login">دخول</button>
+                </div>
+
+                <div id="auth-error" class="error-msg"></div>
+                <div id="auth-info" class="info-msg"></div>
+
+                <!-- نموذج إنشاء حساب جديد (يفتح أولاً) -->
+                <form id="signup-form" autocomplete="on">
+                    <div class="form-group">
+                        <input type="text" id="signup-name" name="name" autocomplete="name" placeholder="الاسم" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="email" id="signup-email" name="email" list="gmail-suggestions" autocomplete="email username" placeholder="البريد الإلكتروني (مثال: name@gmail.com)" required>
+                    </div>
+                    <div class="form-group">
+                        <div class="password-wrapper">
+                            <input type="password" id="signup-password" name="new-password" autocomplete="new-password" placeholder="كلمة المرور" required>
+                            <button type="button" class="toggle-pass-btn" data-target="signup-password">إظهار</button>
+                        </div>
+                        <ul class="pass-rules">
+                            <li>حروف إنجليزية فقط (بدون حروف عربية).</li>
+                            <li>تحتوي على حرف كبير واحد على الأقل (A–Z).</li>
+                            <li>تحتوي على حرف صغير واحد على الأقل (a–z) ورقم واحد على الأقل (0–9).</li>
+                            <li>8 أحرف على الأقل.</li>
+                        </ul>
+                    </div>
+                    <div class="form-group">
+                        <div class="password-wrapper">
+                            <input type="password" id="signup-confirm" name="confirm-password" autocomplete="new-password" placeholder="تأكيد كلمة المرور" required>
+                            <button type="button" class="toggle-pass-btn" data-target="signup-confirm">إظهار</button>
+                        </div>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="signup-agree">
+                        <label for="signup-agree" style="margin: 0; cursor: pointer;">
+                            أوافق على <button type="button" class="inline-link-btn open-privacy-btn">الشروط والسياسات</button> الخاصة باللعبة.
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="signup-submit-btn">إنشاء حساب</button>
+
+                    <!-- دخول كضيف يظهر في إنشاء الحساب فقط -->
+                    <div class="guest-box">
+                        <div class="form-group">
+                            <input type="text" id="guest-name" name="guest-name" autocomplete="off" placeholder="اسم الضيف (حروف إنجليزية وأرقام فقط، بدون علامات)">
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="guest-agree">
+                            <label for="guest-agree" style="margin: 0; cursor: pointer;">
+                                أوافق على <button type="button" class="inline-link-btn open-privacy-btn">الشروط والسياسات</button> الخاصة باللعبة.
+                            </label>
+                        </div>
+                        <button type="button" class="btn btn-secondary" id="anon-btn">دخول كضيف</button>
+                    </div>
+                </form>
+
+                <!-- نموذج تسجيل الدخول -->
+                <form id="login-form" autocomplete="on" style="display: none;">
+                    <div class="form-group">
+                        <input type="email" id="login-email" name="email" list="gmail-suggestions" autocomplete="email username" placeholder="البريد الإلكتروني (مثال: name@gmail.com)" required>
+                    </div>
+                    <div class="form-group">
+                        <div class="password-wrapper">
+                            <input type="password" id="login-password" name="password" autocomplete="current-password" placeholder="كلمة المرور" required>
+                            <button type="button" class="toggle-pass-btn" data-target="login-password">إظهار</button>
+                        </div>
+                        <ul class="pass-rules">
+                            <li>حروف إنجليزية فقط (بدون حروف عربية).</li>
+                            <li>تحتوي على حرف كبير واحد على الأقل (A–Z).</li>
+                        </ul>
+                    </div>
+
+                    <div class="forgot-row">
+                        <button type="button" class="inline-link-btn" id="forgot-pass-btn">نسيت كلمة المرور؟ استرجاع عبر البريد</button>
+                    </div>
+
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="login-agree">
+                        <label for="login-agree" style="margin: 0; cursor: pointer;">
+                            أوافق على <button type="button" class="inline-link-btn open-privacy-btn">الشروط والسياسات</button> الخاصة باللعبة.
+                        </label>
+                    </div>
+
+      <button type="submit" class="btn btn-primary" id="login-submit-btn">دخول</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- التطبيق الرئيسي -->
+        <div id="app-screen">
+            <aside class="sidebar">
+                <button type="button" class="btn btn-secondary" id="toggle-profile-btn">إخفاء / إظهار الملف الشخصي</button>
+
+                <div id="profile-section">
+                    <div class="profile-pic" id="initials">X</div>
+                    <h3 class="profile-name" id="username">اللاعب</h3>
+                    <p class="profile-sub" id="user-email"></p>
+
+                    <button type="button" class="btn btn-secondary btn-sm" id="edit-name-toggle-btn">تعديل الاسم</button>
+
+                    <div class="edit-name-box" id="edit-name-box" style="display: none;">
+                        <input type="text" id="new-name-input" placeholder="اكتب الاسم الجديد">
+                        <div id="profile-msg" class="error-msg" style="min-height: 16px; margin-top: 6px;"></div>
+                        <div class="edit-name-actions">
+                            <button type="button" class="btn btn-primary btn-sm" id="save-name-btn" style="margin: 0;">حفظ</button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="cancel-name-btn" style="margin: 0;">إلغاء</button>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="divider">
+
+                <div>
+                    <button type="button" class="btn btn-primary btn-sm" id="open-store-btn">المتجر (<span id="sidebar-cart-count">0</span>)</button>
+
+                    <label for="opponent-select">المنافس:</label>
+                    <select id="opponent-select">
+                        <option value="bot">ضد الكمبيوتر</option>
+                        <option value="human">لاعبان على نفس الجهاز</option>
+                    </select>
+
+                    <div id="difficulty-group">
+                        <label for="difficulty-select">صعوبة الكمبيوتر:</label>
+                        <select id="difficulty-select">
+                            <option value="easy">سهل</option>
+                            <option value="medium" selected>متوسط</option>
+                            <option value="hard">صعب</option>
+                        </select>
+                    </div>
+
+                    <label for="mode-select">اختر مود اللعبة:</label>
+                    <select id="mode-select">
+                        <option value="3">3 × 3</option>
+                        <option value="4">4 × 4</option>
+                        <option value="5">5 × 5</option>
+                        <option value="6">6 × 6</option>
+                    </select>
+
+                    <div class="win-rule-badge" id="win-rule-badge">المطلوب للفوز: 3 متتالية</div>
+                </div>
+
+                <button type="button" class="btn btn-danger" id="logout-btn" style="margin-top: auto;">تسجيل الخروج</button>
+            </aside>
+
+            <main class="main-content" id="game-main-content">
+                <h2 id="status">دور اللاعب: </h2>
+                <div class="board" id="board"></div>
+                <button type="button" class="btn btn-primary" style="margin-top: 24px; max-width: 220px;" id="reset-game-btn">إعادة اللعب</button>
+            </main>
+
+            <section id="store-section" class="store-panel" style="display: none;">
+                <div class="store-header">
+                    <div>
+                        <h2 style="margin: 0; color: var(--accent-color);">متجر X OR O</h2>
+                        <p style="margin: 4px 0 0; color: var(--muted-text); font-size: 0.9rem;">اختر العناصر التي تريد إضافتها إلى سلتك</p>
+                    </div>
+                    <button type="button" class="btn btn-secondary" id="back-to-game-btn" style="width: auto; margin: 0;">العودة للعبة</button>
+                </div>
+
+                <div class="store-grid" id="store-products"></div>
+
+                <div class="cart-box" id="cart-box">
+                    <div class="cart-title-row">
+                        <h3 style="margin: 0;">سلة المشتريات (<span id="cart-count">0</span>)</h3>
+                        <button type="button" class="inline-link-btn" id="clear-cart-btn">تفريغ السلة</button>
+                    </div>
+                    <div id="cart-items" class="cart-items"></div>
+                    <div class="cart-footer">
+                        <div>الإجمالي: <strong id="cart-total">0</strong> ج.م</div>
+                        <button type="button" class="btn btn-primary" id="checkout-btn" style="width: auto; margin: 0;">إتمام الطلب</button>
+                    </div>
+                    <div id="checkout-msg" class="info-msg" style="margin-top: 8px;"></div>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+<!-- نافذة سياسات الخصوصية -->
+<div class="modal-backdrop" id="privacy-modal">
+    <div class="modal-card">
+        <h2>سياسة الخصوصية والشروط</h2>
+        <p>
+            نحترم خصوصيتك في لعبة <strong>X OR O</strong>. تُستخدم بيانات الحساب (الاسم والبريد الإلكتروني أو جلسة الضيف) لإدارة تسجيل الدخول واسترجاع كلمة المرور وعرض ملفك الشخصي داخل اللعبة، ولا يتم بيع بياناتك أو مشاركتها لأغراض إعلانية خارجية.
+        </p>
+        <button type="button" class="btn btn-primary" id="close-privacy-btn">إغلاق</button>
+    </div>
+</div>
+
+<!-- التذييل -->
+<footer>
+    <div>جميع الحقوق محفوظة 2026 — تطوير المهندس علي النجار</div>
+    <div class="footer-links">
+        <button type="button" class="open-privacy-btn">سياسات الخصوصية</button>
+    </div>
+</footer>
+
+<!-- Firebase SDK -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-app.js";
+    import {
+        getAuth,
+        createUserWithEmailAndPassword,
+        signInWithEmailAndPassword,
+        signInAnonymously,
+        sendPasswordResetEmail,
+        updateProfile,
+        onAuthStateChanged,
+        signOut
+    } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-auth.js";
+    import {
+        getFirestore,
+        doc,
+        getDoc,
+        setDoc,
+        deleteDoc,
+        serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyD7LAntdt7_9nFk82m-KJrShKY7hBWngXw",
+        authDomain: "x-or-o-9f1a7.firebaseapp.com",
+        projectId: "x-or-o-9f1a7",
+        storageBucket: "x-or-o-9f1a7.firebasestorage.app",
+        messagingSenderId: "381773365271",
+        appId: "1:381773365271:web:088f184cd753e2904a1c52",
+        measurementId: "G-FMQTFK19WD"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const authScreen = document.getElementById("auth-screen");
+    const appScreen = document.getElementById("app-screen");
+    const tabLogin = document.getElementById("tab-login");
+    const tabSignup = document.getElementById("tab-signup");
+    const loginForm = document.getElementById("login-form");
+    const signupForm = document.getElementById("signup-form");
+    const loginEmailInput = document.getElementById("login-email");
+    const signupEmailInput = document.getElementById("signup-email");
+    const guestNameInput = document.getElementById("guest-name");
+    const gmailDatalist = document.getElementById("gmail-suggestions");
+    const forgotPassBtn = document.getElementById("forgot-pass-btn");
+    const anonBtn = document.getElementById("anon-btn");
+    const signupSubmitBtn = document.getElementById("signup-submit-btn");
+    const loginSubmitBtn = document.getElementById("login-submit-btn");
+    const logoutBtn = document.getElementById("logout-btn");
+    const authError = document.getElementById("auth-error");
+    const authInfo = document.getElementById("auth-info");
+
+    const usernameDisplay = document.getElementById("username");
+    const userEmailDisplay = document.getElementById("user-email");
+    const initialsDisplay = document.getElementById("initials");
+
+    const editNameToggleBtn = document.getElementById("edit-name-toggle-btn");
+    const editNameBox = document.getElementById("edit-name-box");
+    const newNameInput = document.getElementById("new-name-input");
+    const saveNameBtn = document.getElementById("save-name-btn");
+    const cancelNameBtn = document.getElementById("cancel-name-btn");
+    const profileMsg = document.getElementById("profile-msg");
+
+    let activeGuestName = "";
+    let currentUserRef = null;
+
+    function clearMessages() {
+        authError.textContent = "";
+        authInfo.textContent = "";
+    }
+
+    function setError(msg) {
+        authInfo.textContent = "";
+        authError.textContent = msg || "";
+    }
+
+    function setInfo(msg) {
+        authError.textContent = "";
+        authInfo.textContent = msg || "";
+    }
+
+    function setProfileMessage(msg, isSuccess = false) {
+        profileMsg.style.color = isSuccess ? "var(--success-color)" : "var(--danger-color)";
+        profileMsg.textContent = msg || "";
+    }
+
+    function formatShortEmail(email) {
+        if (!email) return "";
+        const prefix = email.slice(0, 3);
+        return `${prefix}***`;
+    }
+
+    function applyPlayerName(name) {
+        const cleanName = (name || "اللاعب").trim();
+        usernameDisplay.textContent = cleanName;
+        initialsDisplay.textContent = cleanName[0] ? cleanName[0].toUpperCase() : "X";
+        if (typeof window.setHumanPlayerName === "function") {
+            window.setHumanPlayerName(cleanName);
+        }
+    }
+
+    function updateGmailSuggestions(value) {
+        const clean = value.trim();
+        if (!clean) {
+            gmailDatalist.innerHTML = "";
+            return;
+        }
+
+        const localPart = clean.includes("@") ? clean.split("@")[0] : clean;
+        if (!localPart) {
+            gmailDatalist.innerHTML = "";
+            return;
+        }
+
+        const suggestions = [
+            `${localPart}@gmail.com`,
+        ];
+
+        gmailDatalist.innerHTML = suggestions
+            .map(item => `<option value="${item}"></option>`)
+            .join("");
+    }
+
+    loginEmailInput.addEventListener("input", (e) => updateGmailSuggestions(e.target.value));
+    signupEmailInput.addEventListener("input", (e) => updateGmailSuggestions(e.target.value));
+
+    function showSignupTab() {
+        tabSignup.classList.add("active");
+        tabLogin.classList.remove("active");
+        signupForm.style.display = "block";
+        loginForm.style.display = "none";
+        clearMessages();
+    }
+
+    function showLoginTab() {
+        tabLogin.classList.add("active");
+        tabSignup.classList.remove("active");
+        loginForm.style.display = "block";
+        signupForm.style.display = "none";
+        clearMessages();
+    }
+
+    tabSignup.addEventListener("click", showSignupTab);
+    tabLogin.addEventListener("click", showLoginTab);
+
+    document.querySelectorAll(".toggle-pass-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            const input = document.getElementById(btn.dataset.target);
+            const isHidden = input.type === "password";
+            input.type = isHidden ? "text" : "password";
+            btn.textContent = isHidden ? "إخفاء" : "إظهار";
+        });
+    });
+
+    function isEnglishOnly(pass) {
+        return /^[A-Za-z0-9!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?~`]+$/.test(pass);
+    }
+
+    function hasUppercase(pass) {
+        return /[A-Z]/.test(pass);
+    }
+
+    function isValidSignupPassword(pass) {
+        return (
+            isEnglishOnly(pass) &&
+            hasUppercase(pass) &&
+            /[a-z]/.test(pass) &&
+            /\d/.test(pass) &&
+            pass.length >= 8
+        );
+    }
+
+    function isValidGuestName(name) {
+        return /^[A-Za-z0-9]+$/.test(name);
+    }
+
+    function normalizeUsername(name) {
+        return name.trim().toLowerCase();
+    }
+
+    loginForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        clearMessages();
+
+        const email = loginEmailInput.value.trim();
+        const password = document.getElementById("login-password").value;
+        const agreed = document.getElementById("login-agree").checked;
+
+        if (!isEnglishOnly(password) || !hasUppercase(password)) {
+            setError("كلمة المرور يجب أن تحتوي على حروف إنجليزية فقط وحرف كبير واحد على الأقل (A-Z).");
+            return;
+        }
+
+        if (!agreed) {
+            setError("يرجى الموافقة على الشروط والسياسات أولاً.");
+            return;
+        }
+
+        loginSubmitBtn.disabled = true;
+        try {
+            await signInWithEmailAndPassword(auth, email, password);
+        } catch (err) {
+            setError("تعذر تسجيل الدخول: تحقق من البريد الإلكتروني وكلمة المرور.");
+        } finally {
+            loginSubmitBtn.disabled = false;
+        }
+    });
+
+    forgotPassBtn.addEventListener("click", async () => {
+        clearMessages();
+        const email = loginEmailInput.value.trim();
+
+        if (!email) {
+            setError("اكتب بريدك الإلكتروني في خانة البريد أولاً ثم اضغط على استرجاع كلمة المرور.");
+            return;
+        }
+
+        try {
+            await sendPasswordResetEmail(auth, email);
+            setInfo("تم إرسال رابط استرجاع كلمة المرور إلى بريدك الإلكتروني.");
+        } catch (err) {
+            setError("تعذر إرسال رابط الاسترجاع: تحقق من صحة البريد الإلكتروني.");
+        }
+    });
+
+    signupForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        clearMessages();
+
+        const name = document.getElementById("signup-name").value.trim();
+        const email = signupEmailInput.value.trim();
+        const password = document.getElementById("signup-password").value;
+        const confirm = document.getElementById("signup-confirm").value;
+        const agreed = document.getElementById("signup-agree").checked;
+
+        if (!name) {
+            setError("يرجى إدخال الاسم.");
+            return;
+        }
+
+        if (!isValidSignupPassword(password)) {
+            setError("كلمة المرور يجب أن تكون إنجليزية فقط، 8 أحرف على الأقل، وتحتوي على حرف كبير وحرف صغير ورقم.");
+            return;
+        }
+
+        if (password !== confirm) {
+            setError("كلمة المرور وتأكيد كلمة المرور غير متطابقين.");
+            return;
+        }
+
+        if (!agreed) {
+            setError("يرجى الموافقة على الشروط والسياسات قبل إنشاء الحساب.");
+            return;
+        }
+
+        signupSubmitBtn.disabled = true;
+        let createdUser = null;
+
+        try {
+            const usernameKey = normalizeUsername(name);
+            const usernameRef = doc(db, "usernames", usernameKey);
+            const existingName = await getDoc(usernameRef);
+
+            if (existingName.exists()) {
+                setError("خطأ في الاسم: الاسم موجود بالفعل، اختر اسمًا آخر أو اضغط على دخول.");
+                signupSubmitBtn.disabled = false;
+                return;
+            }
+
+            const cred = await createUserWithEmailAndPassword(auth, email, password);
+            createdUser = cred.user;
+
+            await setDoc(usernameRef, {
+                displayName: name,
+                uid: createdUser.uid,
+                createdAt: serverTimestamp()
+            });
+
+            await updateProfile(createdUser, { displayName: name });
+            applyPlayerName(name);
+        } catch (err) {
+            if (createdUser) {
+                try {
+                    await createdUser.delete();
+                } catch (_) {
+                    // تجاهل خطأ الحذف الاحتياطي
+                }
+            }
+
+            if (err && err.code === "auth/email-already-in-use") {
+                setError("البريد الإلكتروني موجود بالفعل، استخدم بريدًا آخر أو انتقل إلى تبويب دخول.");
+            } else if (err && err.code === "permission-denied") {
+                setError("خطأ في الاسم: الاسم موجود بالفعل أو لا توجد صلاحية للتحقق من قاعدة البيانات.");
+            } else {
+                setError("تعذر إنشاء الحساب: " + (err.message || "حدث خطأ غير متوقع"));
+            }
+        } finally {
+            signupSubmitBtn.disabled = false;
+        }
+    });
+
+    anonBtn.addEventListener("click", async () => {
+        clearMessages();
+
+        const guestName = guestNameInput.value.trim();
+        const guestAgreed = document.getElementById("guest-agree").checked;
+
+        if (!guestName) {
+            setError("يرجى إدخال اسم الضيف أولاً.");
+            return;
+        }
+
+        if (!isValidGuestName(guestName)) {
+            setError("اسم الضيف يجب أن يحتوي على حروف إنجليزية وأرقام فقط، بدون أي علامات أو مسافات أو حروف عربية.");
+            return;
+        }
+
+        if (!guestAgreed) {
+            setError("يرجى الموافقة على الشروط والسياسات أولاً للدخول كضيف.");
+            return;
+        }
+
+        anonBtn.disabled = true;
+        try {
+            activeGuestName = guestName;
+            await signInAnonymously(auth);
+        } catch (err) {
+            setError("تعذر الدخول كضيف: " + err.message);
+        } finally {
+            anonBtn.disabled = false;
+        }
+    });
+
+    editNameToggleBtn.addEventListener("click", () => {
+        const isOpen = editNameBox.style.display === "block";
+        editNameBox.style.display = isOpen ? "none" : "block";
+        newNameInput.value = usernameDisplay.textContent;
+        setProfileMessage("");
+        if (!isOpen) {
+            newNameInput.focus();
+        }
+    });
+
+    cancelNameBtn.addEventListener("click", () => {
+        editNameBox.style.display = "none";
+        setProfileMessage("");
+    });
+
+    saveNameBtn.addEventListener("click", async () => {
+        const updatedName = newNameInput.value.trim();
+        const currentName = usernameDisplay.textContent.trim();
+
+        if (!updatedName) {
+            setProfileMessage("يرجى إدخال اسم صالح.");
+            return;
+        }
+
+        if (currentUserRef && currentUserRef.isAnonymous && !isValidGuestName(updatedName)) {
+            setProfileMessage("اسم الضيف يجب أن يحتوي على حروف إنجليزية وأرقام فقط بدون علامات.");
+            return;
+        }
+
+        if (normalizeUsername(updatedName) === normalizeUsername(currentName)) {
+            applyPlayerName(updatedName);
+            editNameBox.style.display = "none";
+            setProfileMessage("");
+            return;
+        }
+
+        saveNameBtn.disabled = true;
+        setProfileMessage("");
+
+        try {
+            if (currentUserRef && !currentUserRef.isAnonymous) {
+                const newKey = normalizeUsername(updatedName);
+                const oldKey = normalizeUsername(currentName);
+                const newRef = doc(db, "usernames", newKey);
+                const existing = await getDoc(newRef);
+
+                if (existing.exists() && existing.data().uid !== currentUserRef.uid) {
+                    setProfileMessage("هذا الاسم مستخدم بالفعل، اختر اسمًا آخر.");
+                    return;
+                }
+
+                await setDoc(newRef, {
+                    displayName: updatedName,
+                    uid: currentUserRef.uid,
+                    updatedAt: serverTimestamp()
+                });
+
+                if (oldKey && oldKey !== newKey) {
+                    try {
+                        await deleteDoc(doc(db, "usernames", oldKey));
+                    } catch (_) {
+                        // تجاهل إذا لم يكن مستند الاسم القديم موجودًا
+                    }
+                }
+
+                await updateProfile(currentUserRef, { displayName: updatedName });
+            } else if (currentUserRef && currentUserRef.isAnonymous) {
+                activeGuestName = updatedName;
+            }
+
+            applyPlayerName(updatedName);
+            editNameBox.style.display = "none";
+            setProfileMessage("تم تحديث الاسم بنجاح.", true);
+        } catch (err) {
+            setProfileMessage("تعذر تحديث الاسم: " + (err.message || "حاول مرة أخرى"));
+        } finally {
+            saveNameBtn.disabled = false;
+        }
+    });
+  
+  logoutBtn.addEventListener("click", async () => {
+        activeGuestName = "";
+        editNameBox.style.display = "none";
+        await signOut(auth);
+        showSignupTab();
+    });
+
+    onAuthStateChanged(auth, (user) => {
+        currentUserRef = user;
+        if (user) {
+            authScreen.style.display = "none";
+            appScreen.style.display = "flex";
+            editNameBox.style.display = "none";
+            setProfileMessage("");
+
+            if (user.isAnonymous) {
+                const guestLabel = activeGuestName || "Guest";
+                userEmailDisplay.textContent = "ضيف";
+                applyPlayerName(guestLabel);
+            } else {
+                const displayName = user.displayName || user.email.split("@")[0];
+                userEmailDisplay.textContent = formatShortEmail(user.email);
+                applyPlayerName(displayName);
+            }
+
+            if (typeof window.closeStoreView === "function") {
+                window.closeStoreView();
+            }
+
+            if (typeof window.resetGame === "function") {
+                window.resetGame();
+            }
+        } else {
+            authScreen.style.display = "flex";
+            appScreen.style.display = "none";
+        }
+    });
+</script>
+
+<!-- Game, Store & UI Logic -->
+<script>
+    const WIN_LENGTH_BY_SIZE = {
+        3: 3,
+        4: 3,
+        5: 4,
+        6: 5
+    };
+
+    let humanPlayerName = "اللاعب";
+    let opponentType = "bot"; // "bot" | "human"
+    let botDifficulty = "medium"; // "easy" | "medium" | "hard"
+    let currentPlayer = "X";
+    let boardState = [];
+    let gameActive = true;
+    let boardSize = 3;
+    let winLength = 3;
+    let botTimer = null;
+
+    const privacyModal = document.getElementById("privacy-modal");
+    const opponentSelect = document.getElementById("opponent-select");
+    const difficultyGroup = document.getElementById("difficulty-group");
+    const difficultySelect = document.getElementById("difficulty-select");
+    const modeSelect = document.getElementById("mode-select");
+    const winRuleBadge = document.getElementById("win-rule-badge");
+    const gameMainContent = document.getElementById("game-main-content");
+    const storeSection = document.getElementById("store-section");
+
+    function openPrivacy() {
+        privacyModal.classList.add("open");
+    }
+
+    function closePrivacy() {
+        privacyModal.classList.remove("open");
+    }
+
+    document.querySelectorAll(".open-privacy-btn").forEach(btn => {
+        btn.addEventListener("click", openPrivacy);
+    });
+
+    document.getElementById("close-privacy-btn").addEventListener("click", closePrivacy);
+
+    privacyModal.addEventListener("click", (event) => {
+        if (event.target === privacyModal) {
+            closePrivacy();
+        }
+    });
+
+    document.getElementById("toggle-profile-btn").addEventListener("click", () => {
+        document.getElementById("profile-section").classList.toggle("hidden");
+    });
+
+    function getPlayerLabel(symbol) {
+        if (symbol === "X") return humanPlayerName || "اللاعب";
+        return opponentType === "bot" ? "الكمبيوتر" : "اللاعب 2";
+    }
+
+    function setHumanPlayerName(name) {
+        humanPlayerName = (name && name.trim()) ? name.trim() : "اللاعب";
+        if (gameActive) {
+            document.getElementById("status").textContent = `دور اللاعب: ${getPlayerLabel(currentPlayer)}`;
+        }
+    }
+    window.setHumanPlayerName = setHumanPlayerName;
+
+    opponentSelect.addEventListener("change", () => {
+        opponentType = opponentSelect.value;
+        difficultyGroup.style.display = opponentType === "bot" ? "block" : "none";
+        resetGame();
+    });
+
+    difficultySelect.addEventListener("change", () => {
+        botDifficulty = difficultySelect.value;
+        resetGame();
+    });
+
+    modeSelect.addEventListener("change", () => {
+        resetGame();
+    });
+
+    document.getElementById("reset-game-btn").addEventListener("click", () => {
+        resetGame();
+    });
+
+    function resetGame() {
+        if (botTimer) {
+            clearTimeout(botTimer);
+            botTimer = null;
+        }
+        boardSize = parseInt(modeSelect.value, 10) || 3;
+        winLength = WIN_LENGTH_BY_SIZE[boardSize] || 3;
+        opponentType = opponentSelect.value;
+        botDifficulty = difficultySelect.value;
+        difficultyGroup.style.display = opponentType === "bot" ? "block" : "none";
+        winRuleBadge.textContent = `المطلوب للفوز: ${winLength} متتالية`;
+
+        currentPlayer = "X";
+        gameActive = true;
+        boardState = Array(boardSize * boardSize).fill("");
+        document.getElementById("status").textContent = `دور اللاعب: ${getPlayerLabel(currentPlayer)}`;
+        renderBoard();
+    }
+    window.resetGame = resetGame;
+
+    function renderBoard() {
+        const board = document.getElementById("board");
+        board.innerHTML = "";
+        board.style.gridTemplateColumns = `repeat(${boardSize}, 1fr)`;
+        board.style.gridTemplateRows = `repeat(${boardSize}, 1fr)`;
+
+        const fontSizeMap = { 3: "2.4rem", 4: "1.9rem", 5: "1.5rem", 6: "1.25rem" };
+        const cellFontSize = fontSizeMap[boardSize] || "1.6rem";
+
+        boardState.forEach((cell, index) => {
+            const cellDiv = document.createElement("div");
+            cellDiv.className = "cell" + (cell ? ` ${cell.toLowerCase()}` : "");
+            cellDiv.style.fontSize = cellFontSize;
+            cellDiv.textContent = cell;
+            cellDiv.addEventListener("click", () => handleCellClick(index));
+            board.appendChild(cellDiv);
+        });
+    }
+
+    function handleCellClick(index) {
+        if (boardState[index] !== "" || !gameActive) return;
+        if (opponentType === "bot" && currentPlayer === "O") return;
+
+        makeMove(index, currentPlayer);
+    }
+
+    function makeMove(index, symbol) {
+        if (boardState[index] !== "" || !gameActive) return;
+        boardState[index] = symbol;
+        renderBoard();
+
+        if (checkResult(symbol)) return;
+
+        if (opponentType === "bot" && currentPlayer === "O" && gameActive) {
+            botTimer = setTimeout(() => {
+                botTimer = null;
+                const moveIdx = chooseBotMove();
+                if (moveIdx !== -1 && gameActive) {
+                    makeMove(moveIdx, "O");
+                }
+            }, 320);
+        }
+    }
+
+    function getWinningLines(size, k) {
+        const lines = [];
+        const directions = [
+            [0, 1],  // أفقي
+            [1, 0],  // رأسي
+            [1, 1],  // قطري رئيسي
+            [1, -1]  // قطري فرعي
+        ];
+
+        for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+                for (const [dr, dc] of directions) {
+                    const endR = r + dr * (k - 1);
+                    const endC = c + dc * (k - 1);
+                    if (endR >= 0 && endR < size && endC >= 0 && endC < size) {
+                        const line = [];
+                        for (let step = 0; step < k; step++) {
+                            line.push((r + dr * step) * size + (c + dc * step));
+                        }
+                        lines.push(line);
+                    }
+                }
+            }
+        }
+        return lines;
+    }
+
+    function checkWinnerOnBoard(state, size, k) {
+        const lines = getWinningLines(size, k);
+        for (const line of lines) {
+            const first = state[line[0]];
+            if (first && line.every(idx => state[idx] === first)) {
+                return first;
+            }
+        }
+        return null;
+    }
+
+    function checkResult(lastSymbol) {
+        const winner = checkWinnerOnBoard(boardState, boardSize, winLength);
+        if (winner) {
+            document.getElementById("status").textContent = `🎉 الفائز هو: ${getPlayerLabel(winner)}`;
+            gameActive = false;
+            return true;
+        }
+
+        if (!boardState.includes("")) {
+            document.getElementById("status").textContent = "🤝 تعادل!";
+            gameActive = false;
+            return true;
+        }
+
+        currentPlayer = lastSymbol === "X" ? "O" : "X";
+        document.getElementById("status").textContent = `دور اللاعب: ${getPlayerLabel(currentPlayer)}`;
+        return false;
+    }
+
+    function getAvailableMoves(state) {
+        const moves = [];
+        for (let i = 0; i < state.length; i++) {
+            if (state[i] === "") moves.push(i);
+        }
+        return moves;
+    }
+
+    function findImmediateWinningMove(state, symbol) {
+        for (const idx of getAvailableMoves(state)) {
+            const copy = state.slice();
+            copy[idx] = symbol;
+            if (checkWinnerOnBoard(copy, boardSize, winLength) === symbol) {
+                return idx;
+            }
+        }
+        return -1;
+    }
+
+    function scorePosition(state, symbol) {
+        const opp = symbol === "O" ? "X" : "O";
+        const lines = getWinningLines(boardSize, winLength);
+        let score = 0;
+
+        for (const line of lines) {
+            let myCount = 0;
+            let oppCount = 0;
+            for (const idx of line) {
+                if (state[idx] === symbol) myCount++;
+                else if (state[idx] === opp) oppCount++;
+            }
+            if (myCount > 0 && oppCount > 0) continue;
+            if (myCount > 0) score += Math.pow(10, myCount);
+            if (oppCount > 0) score -= Math.pow(10, oppCount) * 1.15;
+        }
+        return score;
+    }
+
+    function minimax(state, depth, maxDepth, isMaximizing, alpha, beta) {
+        const winner = checkWinnerOnBoard(state, boardSize, winLength);
+        if (winner === "O") return 100000 - depth;
+        if (winner === "X") return -100000 + depth;
+
+        const moves = getAvailableMoves(state);
+        if (moves.length === 0 || depth >= maxDepth) {
+            return scorePosition(state, "O");
+        }
+
+        if (isMaximizing) {
+            let best = -Infinity;
+            for (const idx of moves) {
+                state[idx] = "O";
+                const val = minimax(state, depth + 1, maxDepth, false, alpha, beta);
+                state[idx] = "";
+                best = Math.max(best, val);
+                alpha = Math.max(alpha, best);
+                if (beta <= alpha) break;
+            }
+            return best;
+        } else {
+            let best = Infinity;
+            for (const idx of moves) {
+                state[idx] = "X";
+                const val = minimax(state, depth + 1, maxDepth, true, alpha, beta);
+                state[idx] = "";
+                best = Math.min(best, val);
+                beta = Math.min(beta, best);
+                if (beta <= alpha) break;
+            }
+            return best;
+        }
+    }
+
+    function chooseBotMove() {
+        const available = getAvailableMoves(boardState);
+        if (available.length === 0) return -1;
+
+        if (botDifficulty === "easy") {
+            if (Math.random() < 0.25) {
+                const winMove = findImmediateWinningMove(boardState, "O");
+                if (winMove !== -1) return winMove;
+            }
+            return available[Math.floor(Math.random() * available.length)];
+        }
+
+        const immediateWin = findImmediateWinningMove(boardState, "O");
+        if (immediateWin !== -1) return immediateWin;
+
+        const immediateBlock = findImmediateWinningMove(boardState, "X");
+        if (immediateBlock !== -1) return immediateBlock;
+
+        if (botDifficulty === "medium") {
+            let bestScore = -Infinity;
+            let bestMoves = [];
+            for (const idx of available) {
+                const copy = boardState.slice();
+                copy[idx] = "O";
+                const noise = (Math.random() - 0.5) * 8;
+                const sc = scorePosition(copy, "O") + noise;
+                if (sc > bestScore) {
+                    bestScore = sc;
+                    bestMoves = [idx];
+                } else if (Math.abs(sc - bestScore) < 0.01) {
+                    bestMoves.push(idx);
+                }
+            }
+            return bestMoves[Math.floor(Math.random() * bestMoves.length)];
+        }
+
+        const maxDepth = boardSize === 3 ? 8 : (boardSize === 4 ? 4 : 3);
+        let bestVal = -Infinity;
+        let bestMove = available[0];
+
+        const center = Math.floor((boardSize * boardSize) / 2);
+        const orderedMoves = available.slice().sort((a, b) => {
+            if (a === center) return -1;
+            if (b === center) return 1;
+            return 0;
+        });
+
+        for (const idx of orderedMoves) {
+            boardState[idx] = "O";
+            const moveVal = minimax(boardState, 0, maxDepth, false, -Infinity, Infinity);
+            boardState[idx] = "";
+            if (moveVal > bestVal) {
+                bestVal = moveVal;
+                bestMove = idx;
+            }
+        }
+
+        return bestMove;
+    }
+
+    /* Store Logic */
+    const STORE_PRODUCTS = [
+        { id: "neon-x", name: "ثيم X النيون", price: 50, tag: "✦ X" },
+        { id: "royal-o", name: "ثيم O الملكي", price: 50, tag: "◯ O" },
+        { id: "undo-pack", name: "حزمة التراجع (5 مرات)", price: 30, tag: "↩" },
+        { id: "vip-badge", name: "شارة اللاعب المميز", price: 100, tag: "★" }
+    ];
+
+    const CART_STORAGE_KEY = "xoro_store_cart_v1";
+    let cart = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || "[]");
+
+    const storeProductsEl = document.getElementById("store-products");
+    const cartItemsEl = document.getElementById("cart-items");
+    const cartCountEl = document.getElementById("cart-count");
+    const sidebarCartCountEl = document.getElementById("sidebar-cart-count");
+    const cartTotalEl = document.getElementById("cart-total");
+    const checkoutMsgEl = document.getElementById("checkout-msg");
+
+    function saveCart() {
+        localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+    }
+
+    function openStoreView() {
+        if (gameMainContent) gameMainContent.style.display = "none";
+        if (storeSection) storeSection.style.display = "block";
+        renderStore();
+    }
+
+    function closeStoreView() {
+        if (storeSection) storeSection.style.display = "none";
+        if (gameMainContent) gameMainContent.style.display = "flex";
+    }
+    window.closeStoreView = closeStoreView;
+
+    function addToCart(productId) {
+        const product = STORE_PRODUCTS.find(item => item.id === productId);
+        if (!product) return;
+
+        const existing = cart.find(item => item.id === productId);
+        if (existing) {
+            existing.qty += 1;
+        } else {
+            cart.push({ ...product, qty: 1 });
+        }
+        checkoutMsgEl.textContent = "";
+        saveCart();
+        renderCart();
+    }
+
+    function removeFromCart(productId) {
+        cart = cart.filter(item => item.id !== productId);
+        saveCart();
+        renderCart();
+    }
+
+    function renderStore() {
+        storeProductsEl.innerHTML = STORE_PRODUCTS.map(product => `
+            <div class="product-card">
+                <div>
+                    <div class="product-badge">${product.tag}</div>
+                    <h4 style="margin: 6px 0;">${product.name}</h4>
+                    <div class="product-price">${product.price} ج.م</div>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" style="margin: 0;" onclick="addToCart('${product.id}')">أضف للسلة</button>
+            </div>
+        `).join("");
+
+        renderCart();
+    }
+
+    function renderCart() {
+        const totalCount = cart.reduce((sum, item) => sum + item.qty, 0);
+        const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+
+        cartCountEl.textContent = totalCount;
+        if (sidebarCartCountEl) sidebarCartCountEl.textContent = totalCount;
+        cartTotalEl.textContent = totalPrice;
+
+        if (cart.length === 0) {
+            cartItemsEl.innerHTML = `<div style="color: var(--muted-text); font-size: 0.88rem;">السلة فارغة حاليًا.</div>`;
+            return;
+        }
+
+        cartItemsEl.innerHTML = cart.map(item => `
+            <div class="cart-item">
+                <span>${item.name} × ${item.qty}</span>
+                <div>
+                    <span style="margin-left: 10px; color: var(--accent-color);">${item.price * item.qty} ج.م</span>
+                    <button type="button" class="inline-link-btn" style="color: var(--danger-color);" onclick="removeFromCart('${item.id}')">حذف</button>
+                </div>
+            </div>
+        `).join("");
+    }
+
+    document.getElementById("open-store-btn")?.addEventListener("click", openStoreView);
+    document.getElementById("back-to-game-btn")?.addEventListener("click", closeStoreView);
+    document.getElementById("clear-cart-btn")?.addEventListener("click", () => {
+        cart = [];
+        checkoutMsgEl.textContent = "";
+        saveCart();
+        renderCart();
+    });
+    document.getElementById("checkout-btn")?.addEventListener("click", () => {
+        if (cart.length === 0) {
+            checkoutMsgEl.style.color = "var(--danger-color)";
+            checkoutMsgEl.textContent = "أضف منتجًا واحدًا على الأقل أولاً.";
+            return;
+        }
+        const playerName = humanPlayerName || "اللاعب";
+        checkoutMsgEl.style.color = "var(--success-color)";
+        checkoutMsgEl.textContent = `تم تسجيل طلب ${playerName} بنجاح بإجمالي ${cartTotalEl.textContent} ج.م.`;
+        cart = [];
+        saveCart();
+        renderCart();
+    });
+
+    window.addToCart = addToCart;
+    window.removeFromCart = removeFromCart;
+
+    renderCart();
+    resetGame();
+</script>
+</body>
+</html>
