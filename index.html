@@ -14,6 +14,7 @@
             --accent-color: #00d2ff;
             --danger-color: #ff4b5c;
             --success-color: #4cd137;
+            --gold-color: #ffd700;
             --border-color: rgba(255, 255, 255, 0.1);
         }
 
@@ -260,7 +261,7 @@
         }
 
         .btn:disabled {
-            opacity: 0.6;
+            opacity: 0.5;
             cursor: not-allowed;
             transform: none;
         }
@@ -316,6 +317,18 @@
             font-size: 0.85rem;
             color: var(--muted-text);
             direction: ltr;
+        }
+
+        .coins-badge {
+            background-color: rgba(255, 215, 0, 0.14);
+            border: 1px solid rgba(255, 215, 0, 0.45);
+            color: var(--gold-color);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 12px;
+            text-align: center;
         }
 
         .edit-name-box {
@@ -411,6 +424,20 @@
             color: var(--accent-color);
         }
 
+        .game-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+            width: 100%;
+            max-width: 420px;
+            justify-content: center;
+        }
+
+        .game-actions .btn {
+            margin-bottom: 0;
+            flex: 1;
+        }
+
         /* Store Section */
         .store-panel {
             width: 68%;
@@ -452,7 +479,7 @@
         }
 
         .product-price {
-            color: var(--success-color);
+            color: var(--gold-color);
             font-weight: bold;
             font-size: 1rem;
         }
@@ -568,7 +595,8 @@
                 padding: 22px 16px;
             }
 
-            .board {
+            .board,
+            .game-actions {
                 max-width: 340px;
             }
 
@@ -679,7 +707,7 @@
                         </label>
                     </div>
 
-      <button type="submit" class="btn btn-primary" id="login-submit-btn">دخول</button>
+                    <button type="submit" class="btn btn-primary" id="login-submit-btn">دخول</button>
                 </form>
             </div>
         </div>
@@ -705,6 +733,8 @@
                         </div>
                     </div>
                 </div>
+
+                <div class="coins-badge">🪙 العملات: <span class="coins-count">0</span></div>
 
                 <hr class="divider">
 
@@ -743,14 +773,19 @@
             <main class="main-content" id="game-main-content">
                 <h2 id="status">دور اللاعب: </h2>
                 <div class="board" id="board"></div>
-                <button type="button" class="btn btn-primary" style="margin-top: 24px; max-width: 220px;" id="reset-game-btn">إعادة اللعب</button>
+                <div class="game-actions">
+                    <button type="button" class="btn btn-primary" id="reset-game-btn">إعادة اللعب</button>
+                    <button type="button" class="btn btn-secondary" id="undo-move-btn">تراجع (<span id="undo-count-display">0</span>)</button>
+                </div>
             </main>
 
             <section id="store-section" class="store-panel" style="display: none;">
                 <div class="store-header">
                     <div>
                         <h2 style="margin: 0; color: var(--accent-color);">متجر X OR O</h2>
-                        <p style="margin: 4px 0 0; color: var(--muted-text); font-size: 0.9rem;">اختر العناصر التي تريد إضافتها إلى سلتك</p>
+                        <p style="margin: 4px 0 0; color: var(--muted-text); font-size: 0.9rem;">
+                            رصيد العملات: <strong style="color: var(--gold-color);"><span class="coins-count">0</span> عملة</strong> | رصيد التراجع: <strong style="color: var(--accent-color);"><span id="store-undo-count">0</span></strong>
+                        </p>
                     </div>
                     <button type="button" class="btn btn-secondary" id="back-to-game-btn" style="width: auto; margin: 0;">العودة للعبة</button>
                 </div>
@@ -764,8 +799,8 @@
                     </div>
                     <div id="cart-items" class="cart-items"></div>
                     <div class="cart-footer">
-                        <div>الإجمالي: <strong id="cart-total">0</strong> ج.م</div>
-                        <button type="button" class="btn btn-primary" id="checkout-btn" style="width: auto; margin: 0;">إتمام الطلب</button>
+                        <div>الإجمالي: <strong id="cart-total">0</strong> عملة</div>
+                        <button type="button" class="btn btn-primary" id="checkout-btn" style="width: auto; margin: 0;">شراء بالعملات</button>
                     </div>
                     <div id="checkout-msg" class="info-msg" style="margin-top: 8px;"></div>
                 </div>
@@ -1207,8 +1242,8 @@
             saveNameBtn.disabled = false;
         }
     });
-  
-  logoutBtn.addEventListener("click", async () => {
+
+    logoutBtn.addEventListener("click", async () => {
         activeGuestName = "";
         editNameBox.style.display = "none";
         await signOut(auth);
@@ -1247,7 +1282,7 @@
     });
 </script>
 
-<!-- Game, Store & UI Logic -->
+<!-- Game, Coins, Undo & Store Logic -->
 <script>
     const WIN_LENGTH_BY_SIZE = {
         3: 3,
@@ -1261,10 +1296,103 @@
     let botDifficulty = "medium"; // "easy" | "medium" | "hard"
     let currentPlayer = "X";
     let boardState = [];
+    let moveHistory = [];
     let gameActive = true;
     let boardSize = 3;
     let winLength = 3;
     let botTimer = null;
+
+    /* Coins & Inventory System */
+    const COINS_STORAGE_KEY = "xoro_coins_v1";
+    const UNDO_CHARGES_KEY = "xoro_undo_charges_v1";
+    const OWNED_ITEMS_KEY = "xoro_owned_items_v1";
+    const EQUIPPED_ITEMS_KEY = "xoro_equipped_items_v1";
+
+    let coins = parseInt(localStorage.getItem(COINS_STORAGE_KEY) || "0", 10);
+    let undoCharges = parseInt(localStorage.getItem(UNDO_CHARGES_KEY) || "0", 10);
+    let ownedItems = JSON.parse(localStorage.getItem(OWNED_ITEMS_KEY) || "[]");
+    let equippedItems = JSON.parse(localStorage.getItem(EQUIPPED_ITEMS_KEY) || "{}");
+
+    const undoMoveBtn = document.getElementById("undo-move-btn");
+    const undoCountDisplay = document.getElementById("undo-count-display");
+    const storeUndoCountEl = document.getElementById("store-undo-count");
+
+    function renderCoins() {
+        document.querySelectorAll(".coins-count").forEach(el => {
+            el.textContent = coins;
+        });
+    }
+
+    function updateUndoUI() {
+        if (undoCountDisplay) undoCountDisplay.textContent = undoCharges;
+        if (storeUndoCountEl) storeUndoCountEl.textContent = undoCharges;
+        if (undoMoveBtn) {
+            const canUndo = undoCharges > 0 && moveHistory.length > 0 && gameActive && !botTimer;
+            undoMoveBtn.disabled = !canUndo;
+        }
+    }
+
+    function addUndoCharges(amount) {
+        if (!amount || amount <= 0) return;
+        undoCharges += amount;
+        localStorage.setItem(UNDO_CHARGES_KEY, String(undoCharges));
+        updateUndoUI();
+    }
+
+    function addCoins(amount) {
+        if (!amount || amount <= 0) return;
+        coins += amount;
+        localStorage.setItem(COINS_STORAGE_KEY, String(coins));
+        renderCoins();
+    }
+
+    function spendCoins(amount) {
+        if (amount <= 0) return true;
+        if (coins < amount) return false;
+        coins -= amount;
+        localStorage.setItem(COINS_STORAGE_KEY, String(coins));
+        renderCoins();
+        return true;
+    }
+
+    // الفوز = 10 عملات | التعادل = 5 عملات | الخسارة = 0 (ضد الكمبيوتر فقط)
+    function rewardMatchResult(result) {
+        if (opponentType !== "bot") return 0;
+        if (result === "win") {
+            addCoins(10);
+            return 10;
+        }
+        if (result === "draw") {
+            addCoins(5);
+            return 5;
+        }
+        return 0;
+    }
+
+    function applyEquippedCosmetics() {
+        let styleTag = document.getElementById("dynamic-store-cosmetics");
+        if (!styleTag) {
+            styleTag = document.createElement("style");
+            styleTag.id = "dynamic-store-cosmetics";
+            document.head.appendChild(styleTag);
+        }
+
+        let css = "";
+        if (equippedItems.xStyle === "neon-x") {
+            css += `.cell.x { color: #ff007f !important; text-shadow: 0 0 12px #ff007f; }\n`;
+        }
+        if (equippedItems.oStyle === "royal-o") {
+            css += `.cell.o { color: #ffd700 !important; text-shadow: 0 0 12px #ffd700; }\n`;
+        }
+        if (equippedItems.badge === "vip-badge") {
+            css += `#username::after { content: " ★"; color: var(--gold-color); }\n`;
+        }
+        styleTag.textContent = css;
+    }
+
+    window.addCoins = addCoins;
+    window.spendCoins = spendCoins;
+    window.rewardMatchResult = rewardMatchResult;
 
     const privacyModal = document.getElementById("privacy-modal");
     const opponentSelect = document.getElementById("opponent-select");
@@ -1331,6 +1459,36 @@
         resetGame();
     });
 
+    function undoLastMove() {
+        if (undoCharges <= 0 || moveHistory.length === 0 || !gameActive || botTimer) return;
+
+        if (opponentType === "bot") {
+            const last = moveHistory.pop();
+            if (last) {
+                boardState[last.index] = "";
+                if (last.symbol === "O" && moveHistory.length > 0) {
+                    const prev = moveHistory.pop();
+                    if (prev) boardState[prev.index] = "";
+                }
+            }
+            currentPlayer = "X";
+        } else {
+            const last = moveHistory.pop();
+            if (last) {
+                boardState[last.index] = "";
+                currentPlayer = last.symbol;
+            }
+        }
+
+        undoCharges -= 1;
+        localStorage.setItem(UNDO_CHARGES_KEY, String(undoCharges));
+        document.getElementById("status").textContent = `دور اللاعب: ${getPlayerLabel(currentPlayer)}`;
+        renderBoard();
+        updateUndoUI();
+    }
+
+    undoMoveBtn?.addEventListener("click", undoLastMove);
+
     function resetGame() {
         if (botTimer) {
             clearTimeout(botTimer);
@@ -1346,8 +1504,10 @@
         currentPlayer = "X";
         gameActive = true;
         boardState = Array(boardSize * boardSize).fill("");
+        moveHistory = [];
         document.getElementById("status").textContent = `دور اللاعب: ${getPlayerLabel(currentPlayer)}`;
         renderBoard();
+        updateUndoUI();
     }
     window.resetGame = resetGame;
 
@@ -1380,18 +1540,26 @@
     function makeMove(index, symbol) {
         if (boardState[index] !== "" || !gameActive) return;
         boardState[index] = symbol;
+        moveHistory.push({ index, symbol });
         renderBoard();
 
-        if (checkResult(symbol)) return;
+        if (checkResult(symbol)) {
+            updateUndoUI();
+            return;
+        }
 
         if (opponentType === "bot" && currentPlayer === "O" && gameActive) {
+            updateUndoUI();
             botTimer = setTimeout(() => {
                 botTimer = null;
                 const moveIdx = chooseBotMove();
                 if (moveIdx !== -1 && gameActive) {
                     makeMove(moveIdx, "O");
                 }
+                updateUndoUI();
             }, 320);
+        } else {
+            updateUndoUI();
         }
     }
 
@@ -1436,14 +1604,24 @@
     function checkResult(lastSymbol) {
         const winner = checkWinnerOnBoard(boardState, boardSize, winLength);
         if (winner) {
-            document.getElementById("status").textContent = `🎉 الفائز هو: ${getPlayerLabel(winner)}`;
             gameActive = false;
+            if (opponentType === "bot") {
+                const earned = winner === "X" ? rewardMatchResult("win") : rewardMatchResult("lose");
+                document.getElementById("status").textContent = `🎉 الفائز هو: ${getPlayerLabel(winner)} (+${earned} عملات)`;
+            } else {
+                document.getElementById("status").textContent = `🎉 الفائز هو: ${getPlayerLabel(winner)}`;
+            }
             return true;
         }
 
         if (!boardState.includes("")) {
-            document.getElementById("status").textContent = "🤝 تعادل!";
             gameActive = false;
+            if (opponentType === "bot") {
+                const earned = rewardMatchResult("draw");
+                document.getElementById("status").textContent = `🤝 تعادل! (+${earned} عملات)`;
+            } else {
+                document.getElementById("status").textContent = "🤝 تعادل!";
+            }
             return true;
         }
 
@@ -1587,10 +1765,10 @@
 
     /* Store Logic */
     const STORE_PRODUCTS = [
-        { id: "neon-x", name: "ثيم X النيون", price: 50, tag: "✦ X" },
-        { id: "royal-o", name: "ثيم O الملكي", price: 50, tag: "◯ O" },
-        { id: "undo-pack", name: "حزمة التراجع (5 مرات)", price: 30, tag: "↩" },
-        { id: "vip-badge", name: "شارة اللاعب المميز", price: 100, tag: "★" }
+        { id: "neon-x", name: "ثيم X النيون", price: 50, tag: "✦ X", slot: "xStyle" },
+        { id: "royal-o", name: "ثيم O الملكي", price: 50, tag: "◯ O", slot: "oStyle" },
+        { id: "undo-single", name: "تراجع مرة واحدة", price: 30, tag: "↩", slot: "consumable" },
+        { id: "vip-badge", name: "شارة اللاعب المميز", price: 100, tag: "★", slot: "badge" }
     ];
 
     const CART_STORAGE_KEY = "xoro_store_cart_v1";
@@ -1610,25 +1788,50 @@
     function openStoreView() {
         if (gameMainContent) gameMainContent.style.display = "none";
         if (storeSection) storeSection.style.display = "block";
+        renderCoins();
+        updateUndoUI();
         renderStore();
     }
 
     function closeStoreView() {
         if (storeSection) storeSection.style.display = "none";
         if (gameMainContent) gameMainContent.style.display = "flex";
+        updateUndoUI();
     }
     window.closeStoreView = closeStoreView;
+
+    function toggleEquipItem(productId) {
+        const product = STORE_PRODUCTS.find(item => item.id === productId);
+        if (!product || product.slot === "consumable") return;
+
+        if (equippedItems[product.slot] === productId) {
+            delete equippedItems[product.slot];
+        } else {
+            equippedItems[product.slot] = productId;
+        }
+        localStorage.setItem(EQUIPPED_ITEMS_KEY, JSON.stringify(equippedItems));
+        applyEquippedCosmetics();
+        renderStore();
+    }
 
     function addToCart(productId) {
         const product = STORE_PRODUCTS.find(item => item.id === productId);
         if (!product) return;
 
+        if (product.slot !== "consumable" && ownedItems.includes(productId)) {
+            toggleEquipItem(productId);
+            return;
+        }
+
         const existing = cart.find(item => item.id === productId);
         if (existing) {
-            existing.qty += 1;
+            if (product.slot === "consumable") {
+                existing.qty += 1;
+            }
         } else {
             cart.push({ ...product, qty: 1 });
         }
+        checkoutMsgEl.style.color = "var(--success-color)";
         checkoutMsgEl.textContent = "";
         saveCart();
         renderCart();
@@ -1641,16 +1844,30 @@
     }
 
     function renderStore() {
-        storeProductsEl.innerHTML = STORE_PRODUCTS.map(product => `
-            <div class="product-card">
-                <div>
-                    <div class="product-badge">${product.tag}</div>
-                    <h4 style="margin: 6px 0;">${product.name}</h4>
-                    <div class="product-price">${product.price} ج.م</div>
+        storeProductsEl.innerHTML = STORE_PRODUCTS.map(product => {
+            const isOwned = product.slot !== "consumable" && ownedItems.includes(product.id);
+            const isEquipped = product.slot !== "consumable" && equippedItems[product.slot] === product.id;
+
+            let actionBtn = `<button type="button" class="btn btn-primary btn-sm" style="margin: 0;" onclick="addToCart('${product.id}')">أضف للسلة</button>`;
+            if (isOwned) {
+                actionBtn = `
+                    <button type="button" class="btn ${isEquipped ? "btn-danger" : "btn-secondary"} btn-sm" style="margin: 0;" onclick="toggleEquipItem('${product.id}')">
+                        ${isEquipped ? "إلغاء التفعيل" : "تفعيل المظهر"}
+                    </button>
+                `;
+            }
+
+            return `
+                <div class="product-card">
+                    <div>
+                        <div class="product-badge">${product.tag}</div>
+                        <h4 style="margin: 6px 0;">${product.name}</h4>
+                        <div class="product-price">${isOwned ? (isEquipped ? "مُفعّل ✓" : "مملوك ✓") : product.price + " عملة"}</div>
+                    </div>
+                    ${actionBtn}
                 </div>
-                <button type="button" class="btn btn-primary btn-sm" style="margin: 0;" onclick="addToCart('${product.id}')">أضف للسلة</button>
-            </div>
-        `).join("");
+            `;
+        }).join("");
 
         renderCart();
     }
@@ -1672,7 +1889,7 @@
             <div class="cart-item">
                 <span>${item.name} × ${item.qty}</span>
                 <div>
-                    <span style="margin-left: 10px; color: var(--accent-color);">${item.price * item.qty} ج.م</span>
+                    <span style="margin-left: 10px; color: var(--gold-color);">${item.price * item.qty} عملة</span>
                     <button type="button" class="inline-link-btn" style="color: var(--danger-color);" onclick="removeFromCart('${item.id}')">حذف</button>
                 </div>
             </div>
@@ -1693,17 +1910,41 @@
             checkoutMsgEl.textContent = "أضف منتجًا واحدًا على الأقل أولاً.";
             return;
         }
+        const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+        if (!spendCoins(totalPrice)) {
+            checkoutMsgEl.style.color = "var(--danger-color)";
+            checkoutMsgEl.textContent = `رصيدك غير كافٍ! تحتاج إلى ${totalPrice - coins} عملة إضافية.`;
+            return;
+        }
+
+        cart.forEach(item => {
+            if (item.id === "undo-single") {
+                addUndoCharges(item.qty);
+            } else if (item.slot !== "consumable") {
+                if (!ownedItems.includes(item.id)) ownedItems.push(item.id);
+                equippedItems[item.slot] = item.id;
+            }
+        });
+        localStorage.setItem(OWNED_ITEMS_KEY, JSON.stringify(ownedItems));
+        localStorage.setItem(EQUIPPED_ITEMS_KEY, JSON.stringify(equippedItems));
+        applyEquippedCosmetics();
+
         const playerName = humanPlayerName || "اللاعب";
         checkoutMsgEl.style.color = "var(--success-color)";
-        checkoutMsgEl.textContent = `تم تسجيل طلب ${playerName} بنجاح بإجمالي ${cartTotalEl.textContent} ج.م.`;
+        checkoutMsgEl.textContent = `تم شراء العناصر لـ ${playerName} بخصم ${totalPrice} عملة بنجاح!`;
         cart = [];
         saveCart();
         renderCart();
+        renderStore();
     });
 
     window.addToCart = addToCart;
     window.removeFromCart = removeFromCart;
+    window.toggleEquipItem = toggleEquipItem;
 
+    renderCoins();
+    updateUndoUI();
+    applyEquippedCosmetics();
     renderCart();
     resetGame();
 </script>
