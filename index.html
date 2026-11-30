@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>X OR O</title>
+    <title>منصة الألعاب - X OR O</title>
     <style>
         :root {
             --bg-color: #161625;
@@ -16,6 +16,23 @@
             --success-color: #4cd137;
             --gold-color: #ffd700;
             --border-color: rgba(255, 255, 255, 0.1);
+            --btn-sec-bg: #363652;
+            --cell-hover: #2f2f4a;
+        }
+
+        body.light-theme {
+            --bg-color: #f0f2f8;
+            --card-bg: #ffffff;
+            --input-bg: #f8f9fc;
+            --text-color: #161625;
+            --muted-text: #5a5d72;
+            --accent-color: #0088cc;
+            --danger-color: #e63946;
+            --success-color: #2b9348;
+            --gold-color: #d97706;
+            --border-color: rgba(0, 0, 0, 0.12);
+            --btn-sec-bg: #e2e6f0;
+            --cell-hover: #e6ecf5;
         }
 
         * {
@@ -34,6 +51,36 @@
             display: flex;
             flex-direction: column;
             min-height: 100vh;
+            transition: background-color 0.25s, color 0.25s;
+        }
+
+        /* Top Settings Bar (Language & Theme) */
+        .global-controls {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 20px 0;
+            max-width: 1112px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .ctrl-pill-btn {
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            padding: 7px 14px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .ctrl-pill-btn:hover {
+            border-color: var(--accent-color);
+            color: var(--accent-color);
         }
 
         .page-wrapper {
@@ -41,18 +88,18 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 16px;
+            padding: 12px 16px 16px;
         }
 
         .container {
             width: 100%;
-            max-width: 1040px;
+            max-width: 1080px;
             background-color: var(--card-bg);
             border-radius: 16px;
             overflow: hidden;
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
             border: 1px solid var(--border-color);
-            min-height: 620px;
+            min-height: 640px;
             display: flex;
         }
 
@@ -113,13 +160,17 @@
 
         .tab-btn.active {
             background-color: var(--accent-color);
-            color: #0b0b14;
+            color: #ffffff;
             border-color: var(--accent-color);
+        }
+
+        body:not(.light-theme) .tab-btn.active {
+            color: #0b0b14;
         }
 
         .form-group {
             margin-bottom: 14px;
-            text-align: right;
+            text-align: start;
         }
 
         input[type="text"],
@@ -140,13 +191,16 @@
             align-items: center;
         }
 
-        .password-wrapper input {
+        html[dir="rtl"] .password-wrapper input {
             padding-left: 56px;
+        }
+
+        html[dir="ltr"] .password-wrapper input {
+            padding-right: 56px;
         }
 
         .toggle-pass-btn {
             position: absolute;
-            left: 10px;
             background: none;
             border: none;
             color: var(--muted-text);
@@ -155,20 +209,57 @@
             padding: 4px 6px;
         }
 
+        html[dir="rtl"] .toggle-pass-btn {
+            left: 10px;
+        }
+
+        html[dir="ltr"] .toggle-pass-btn {
+            right: 10px;
+        }
+
         .toggle-pass-btn:hover {
             color: var(--text-color);
         }
 
         .pass-rules {
-            font-size: 0.8rem;
+            font-size: 0.82rem;
             color: var(--muted-text);
             margin: 8px 0 0;
-            padding-right: 18px;
-            line-height: 1.6;
+            padding: 0;
+            list-style: none;
+            line-height: 1.65;
         }
 
         .pass-rules li {
-            margin-bottom: 3px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 4px;
+            transition: color 0.2s;
+        }
+
+        .pass-rule-icon {
+            font-weight: bold;
+            font-size: 0.9rem;
+            min-width: 16px;
+            text-align: center;
+        }
+
+        .pass-rules li.rule-ok {
+            color: var(--success-color);
+            font-weight: 600;
+        }
+
+        .pass-rules li.rule-ok .pass-rule-icon {
+            color: var(--success-color);
+        }
+
+        .pass-rules li.rule-bad {
+            color: var(--muted-text);
+        }
+
+        .pass-rules li.rule-bad .pass-rule-icon {
+            color: var(--danger-color);
         }
 
         .checkbox-group {
@@ -217,6 +308,7 @@
             font-size: 0.85rem;
             margin-bottom: 10px;
             min-height: 18px;
+            font-weight: 600;
         }
 
         .info-msg {
@@ -224,6 +316,7 @@
             font-size: 0.85rem;
             margin-bottom: 10px;
             min-height: 18px;
+            font-weight: 600;
         }
 
         .btn {
@@ -246,17 +339,21 @@
 
         .btn-primary {
             background-color: var(--accent-color);
+            color: #ffffff;
+        }
+
+        body:not(.light-theme) .btn-primary {
             color: #090910;
         }
 
         .btn-secondary {
-            background-color: #363652;
+            background-color: var(--btn-sec-bg);
             color: var(--text-color);
         }
 
         .btn-danger {
             background-color: var(--danger-color);
-            color: var(--text-color);
+            color: #ffffff;
         }
 
         .btn:hover {
@@ -278,10 +375,10 @@
         }
 
         .sidebar {
-            width: 32%;
+            width: 31%;
             background-color: var(--input-bg);
             padding: 22px;
-            border-left: 1px solid var(--border-color);
+            border-inline-end: 1px solid var(--border-color);
             display: flex;
             flex-direction: column;
         }
@@ -291,10 +388,11 @@
             flex-direction: column;
             align-items: center;
             text-align: center;
+            width: 100%;
         }
 
         #profile-section.hidden {
-            display: none;
+            display: none !important;
         }
 
         .profile-pic {
@@ -311,9 +409,46 @@
             margin-bottom: 10px;
         }
 
-        .profile-name {
+        body.light-theme .profile-pic {
+            color: #ffffff;
+        }
+
+        .profile-name-row {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
             margin: 0 0 4px;
+            cursor: pointer;
+            padding: 2px 8px;
+            border-radius: 8px;
+            transition: background-color 0.2s;
+        }
+
+        .profile-name-row:hover {
+            background-color: rgba(0, 210, 255, 0.12);
+        }
+
+        .profile-name {
+            margin: 0;
             font-size: 1.15rem;
+        }
+
+        .pencil-edit-btn {
+            background: none;
+            border: none;
+            color: var(--accent-color);
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 2px 4px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.15s;
+        }
+
+        .pencil-edit-btn:hover {
+            transform: scale(1.18);
         }
 
         .profile-sub {
@@ -333,6 +468,7 @@
             font-weight: bold;
             margin-bottom: 8px;
             text-align: center;
+            width: 100%;
         }
 
         .points-badge {
@@ -375,8 +511,9 @@
 
         .edit-name-box {
             width: 100%;
-            margin-top: 8px;
-            text-align: right;
+            margin-top: 4px;
+            margin-bottom: 10px;
+            text-align: start;
         }
 
         .edit-name-actions {
@@ -389,7 +526,7 @@
             width: 100%;
             border: none;
             border-top: 1px solid var(--border-color);
-            margin: 16px 0;
+            margin: 14px 0;
         }
 
         label {
@@ -418,6 +555,191 @@
             font-weight: bold;
         }
 
+        /* Games Hub */
+        .hub-panel {
+            width: 69%;
+            padding: 28px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .hub-header {
+            margin-bottom: 16px;
+        }
+
+        .hub-header h2 {
+            margin: 0 0 6px;
+            font-size: 1.5rem;
+            color: var(--accent-color);
+        }
+
+        .hub-header p {
+            margin: 0;
+            color: var(--muted-text);
+            font-size: 0.92rem;
+        }
+
+        .hub-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 16px;
+        }
+
+        .game-card {
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .game-card.playable:hover {
+            transform: translateY(-3px);
+            border-color: var(--accent-color);
+        }
+
+        .game-card.coming-soon {
+            opacity: 0.78;
+            border-style: dashed;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            min-height: 200px;
+        }
+
+        .game-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .game-icon {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        .tag-live {
+            background-color: rgba(76, 209, 55, 0.16);
+            color: var(--success-color);
+            border: 1px solid rgba(76, 209, 55, 0.45);
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: bold;
+        }
+
+        .tag-soon {
+            background-color: rgba(255, 215, 0, 0.14);
+            color: var(--gold-color);
+            border: 1px solid rgba(255, 215, 0, 0.45);
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.88rem;
+            font-weight: bold;
+        }
+
+        .game-card h3 {
+            margin: 8px 0 6px;
+            font-size: 1.15rem;
+        }
+
+        .game-card p {
+            margin: 0;
+            font-size: 0.86rem;
+            color: var(--muted-text);
+            line-height: 1.55;
+        }
+
+        /* Global Leaderboard Section */
+        .leaderboard-box {
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 20px;
+        }
+
+        .leaderboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+
+        .leaderboard-header h3 {
+            margin: 0;
+            font-size: 1.15rem;
+            color: var(--gold-color);
+        }
+
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .leaderboard-table th,
+        .leaderboard-table td {
+            padding: 10px 12px;
+            text-align: start;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .leaderboard-table th {
+            color: var(--muted-text);
+            font-weight: bold;
+            font-size: 0.84rem;
+        }
+
+        .leaderboard-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .leaderboard-table tr.current-user-row {
+            background-color: rgba(0, 210, 255, 0.1);
+            font-weight: bold;
+        }
+
+        .rank-pos-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            font-weight: bold;
+            font-size: 0.82rem;
+            background-color: var(--btn-sec-bg);
+        }
+
+        .rank-pos-1 {
+            background-color: rgba(255, 215, 0, 0.25);
+            color: var(--gold-color);
+            border: 1px solid var(--gold-color);
+        }
+
+        .rank-pos-2 {
+            background-color: rgba(192, 192, 192, 0.22);
+            color: #d1d5db;
+            border: 1px solid #9ca3af;
+        }
+
+        .rank-pos-3 {
+            background-color: rgba(205, 127, 50, 0.22);
+            color: #f59e0b;
+            border: 1px solid #d97706;
+        }
+
+        /* Game Board Section */
         .scoreboard {
             display: flex;
             justify-content: space-between;
@@ -439,9 +761,9 @@
         }
 
         .main-content {
-            width: 68%;
-            padding: 32px;
-            display: flex;
+            width: 69%;
+            padding: 28px 32px;
+            display: none;
             flex-direction: column;
             align-items: center;
             justify-content: center;
@@ -475,7 +797,7 @@
         }
 
         .cell:hover {
-            background-color: #2f2f4a;
+            background-color: var(--cell-hover);
         }
 
         .cell.x {
@@ -502,9 +824,10 @@
 
         /* Store Section */
         .store-panel {
-            width: 68%;
+            width: 69%;
             padding: 24px;
             overflow-y: auto;
+            display: none;
         }
 
         .store-header {
@@ -575,7 +898,7 @@
             text-decoration: underline;
         }
 
-        /* Privacy Modal */
+        /* Modals */
         .modal-backdrop {
             display: none;
             position: fixed;
@@ -606,6 +929,17 @@
             color: var(--accent-color);
         }
 
+        .confirm-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .confirm-actions .btn {
+            margin-bottom: 0;
+            flex: 1;
+        }
+
         /* Mobile Responsive */
         @media (max-width: 768px) {
             .container {
@@ -619,11 +953,12 @@
 
             .sidebar {
                 width: 100%;
-                border-left: none;
+                border-inline-end: none;
                 border-bottom: 1px solid var(--border-color);
                 padding: 18px;
             }
 
+            .hub-panel,
             .main-content,
             .store-panel {
                 width: 100%;
@@ -644,50 +979,54 @@
 </head>
 <body>
 
+<div class="global-controls">
+    <button type="button" class="ctrl-pill-btn" id="theme-toggle-btn">☀️ الوضع الفاتح</button>
+    <button type="button" class="ctrl-pill-btn" id="lang-toggle-btn">🌐 English</button>
+</div>
+
 <div class="page-wrapper">
     <div class="container">
-        <!-- قائمة اقتراحات Gmail -->
         <datalist id="gmail-suggestions"></datalist>
 
         <!-- شاشة إنشاء الحساب وتسجيل الدخول -->
         <div id="auth-screen">
             <div class="brand-header">
-                <h1 class="brand-title">X OR O</h1>
-                <p class="brand-subtitle">اختر وضع اللعب وابدأ التحدي</p>
+                <h1 class="brand-title" data-i18n="brandTitle">منصة الألعاب</h1>
+                <p class="brand-subtitle" data-i18n="brandSubtitle">سجّل دخولك للوصول إلى مكتبة الألعاب وبدء التحدي</p>
             </div>
 
             <div class="auth-box">
                 <div class="auth-tabs">
-                    <button type="button" class="tab-btn active" id="tab-signup">إنشاء حساب</button>
-                    <button type="button" class="tab-btn" id="tab-login">دخول</button>
+                    <button type="button" class="tab-btn active" id="tab-signup" data-i18n="tabSignup">إنشاء حساب</button>
+                    <button type="button" class="tab-btn" id="tab-login" data-i18n="tabLogin">دخول</button>
                 </div>
 
                 <div id="auth-error" class="error-msg"></div>
                 <div id="auth-info" class="info-msg"></div>
 
-                <!-- نموذج إنشاء حساب جديد (يفتح أولاً) -->
-                <form id="signup-form" autocomplete="on">
+                <!-- نموذج إنشاء حساب جديد -->
+                <form id="signup-form" novalidate autocomplete="on">
                     <div class="form-group">
-                        <input type="text" id="signup-name" name="name" autocomplete="name" placeholder="الاسم" required>
+                        <input type="text" id="signup-name" name="name" autocomplete="name" data-i18n-placeholder="placeholderName" placeholder="الاسم">
                     </div>
                     <div class="form-group">
-                        <input type="email" id="signup-email" name="email" list="gmail-suggestions" autocomplete="email username" placeholder="البريد الإلكتروني (مثال: name@gmail.com)" required>
+                        <input type="email" id="signup-email" name="email" list="gmail-suggestions" autocomplete="email username" data-i18n-placeholder="placeholderEmail" placeholder="البريد الإلكتروني (مثال: name@gmail.com)">
                     </div>
                     <div class="form-group">
                         <div class="password-wrapper">
-                            <input type="password" id="signup-password" name="new-password" autocomplete="new-password" placeholder="كلمة المرور" required>
+                            <input type="password" id="signup-password" name="new-password" autocomplete="new-password" data-i18n-placeholder="placeholderPassword" placeholder="كلمة المرور">
                             <button type="button" class="toggle-pass-btn" data-target="signup-password">إظهار</button>
                         </div>
-                        <ul class="pass-rules">
-                            <li>حروف إنجليزية فقط (بدون حروف عربية).</li>
-                            <li>تحتوي على حرف كبير واحد على الأقل (A–Z).</li>
-                            <li>تحتوي على حرف صغير واحد على الأقل (a–z) ورقم واحد على الأقل (0–9).</li>
-                            <li>8 أحرف على الأقل.</li>
+                        <ul class="pass-rules" id="signup-pass-rules">
+                            <li data-rule="eng" class="rule-bad"><span class="pass-rule-icon">✗</span><span data-i18n="ruleEngOnly">حروف إنجليزية فقط (بدون حروف عربية).</span></li>
+                            <li data-rule="upper" class="rule-bad"><span class="pass-rule-icon">✗</span><span data-i18n="ruleUpper">تحتوي على حرف كبير واحد على الأقل (A–Z).</span></li>
+                            <li data-rule="lowernum" class="rule-bad"><span class="pass-rule-icon">✗</span><span data-i18n="ruleLowerNum">تحتوي على حرف صغير واحد على الأقل (a–z) ورقم واحد على الأقل (0–9).</span></li>
+                            <li data-rule="len8" class="rule-bad"><span class="pass-rule-icon">✗</span><span data-i18n="ruleLen8">8 أحرف على الأقل.</span></li>
                         </ul>
                     </div>
                     <div class="form-group">
                         <div class="password-wrapper">
-                            <input type="password" id="signup-confirm" name="confirm-password" autocomplete="new-password" placeholder="تأكيد كلمة المرور" required>
+                            <input type="password" id="signup-confirm" name="confirm-password" autocomplete="new-password" data-i18n-placeholder="placeholderConfirm" placeholder="تأكيد كلمة المرور">
                             <button type="button" class="toggle-pass-btn" data-target="signup-confirm">إظهار</button>
                         </div>
                     </div>
@@ -695,55 +1034,55 @@
                     <div class="checkbox-group">
                         <input type="checkbox" id="signup-agree">
                         <label for="signup-agree" style="margin: 0; cursor: pointer;">
-                            أوافق على <button type="button" class="inline-link-btn open-privacy-btn">الشروط والسياسات</button> الخاصة باللعبة.
+                            <span data-i18n="agreePrefix">أوافق على</span> <button type="button" class="inline-link-btn open-privacy-btn" data-i18n="termsLink">الشروط والسياسات</button> <span data-i18n="agreeSuffix">الخاصة بالمنصة.</span>
                         </label>
                     </div>
 
-                    <button type="submit" class="btn btn-primary" id="signup-submit-btn">إنشاء حساب</button>
+                    <button type="submit" class="btn btn-primary" id="signup-submit-btn" data-i18n="tabSignup">إنشاء حساب</button>
 
-                    <!-- دخول كضيف يظهر في إنشاء الحساب فقط -->
+                    <!-- دخول كضيف -->
                     <div class="guest-box">
                         <div class="form-group">
-                            <input type="text" id="guest-name" name="guest-name" autocomplete="off" placeholder="اسم الضيف (حروف إنجليزية وأرقام فقط، بدون علامات)">
+                            <input type="text" id="guest-name" name="guest-name" autocomplete="off" data-i18n-placeholder="placeholderGuest" placeholder="اسم الضيف (حروف إنجليزية وأرقام فقط، بدون علامات)">
                         </div>
                         <div class="checkbox-group">
                             <input type="checkbox" id="guest-agree">
                             <label for="guest-agree" style="margin: 0; cursor: pointer;">
-                                أوافق على <button type="button" class="inline-link-btn open-privacy-btn">الشروط والسياسات</button> الخاصة باللعبة.
+                                <span data-i18n="agreePrefix">أوافق على</span> <button type="button" class="inline-link-btn open-privacy-btn" data-i18n="termsLink">الشروط والسياسات</button> <span data-i18n="agreeSuffix">الخاصة بالمنصة.</span>
                             </label>
                         </div>
-                        <button type="button" class="btn btn-secondary" id="anon-btn">دخول كضيف</button>
+                        <button type="button" class="btn btn-secondary" id="anon-btn" data-i18n="guestBtn">دخول كضيف</button>
                     </div>
                 </form>
 
                 <!-- نموذج تسجيل الدخول -->
-                <form id="login-form" autocomplete="on" style="display: none;">
+                <form id="login-form" novalidate autocomplete="on" style="display: none;">
                     <div class="form-group">
-                        <input type="email" id="login-email" name="email" list="gmail-suggestions" autocomplete="email username" placeholder="البريد الإلكتروني (مثال: name@gmail.com)" required>
+                        <input type="email" id="login-email" name="email" list="gmail-suggestions" autocomplete="email username" data-i18n-placeholder="placeholderEmail" placeholder="البريد الإلكتروني (مثال: name@gmail.com)">
                     </div>
                     <div class="form-group">
                         <div class="password-wrapper">
-                            <input type="password" id="login-password" name="password" autocomplete="current-password" placeholder="كلمة المرور" required>
+                            <input type="password" id="login-password" name="password" autocomplete="current-password" data-i18n-placeholder="placeholderPassword" placeholder="كلمة المرور">
                             <button type="button" class="toggle-pass-btn" data-target="login-password">إظهار</button>
                         </div>
-                        <ul class="pass-rules">
-                            <li>حروف إنجليزية فقط (بدون حروف عربية).</li>
-                            <li>تحتوي على حرف كبير واحد على الأقل (A–Z).</li>
+                        <ul class="pass-rules" id="login-pass-rules">
+                            <li data-rule="eng" class="rule-bad"><span class="pass-rule-icon">✗</span><span data-i18n="ruleEngOnly">حروف إنجليزية فقط (بدون حروف عربية).</span></li>
+                            <li data-rule="upper" class="rule-bad"><span class="pass-rule-icon">✗</span><span data-i18n="ruleUpper">تحتوي على حرف كبير واحد على الأقل (A–Z).</span></li>
                         </ul>
                     </div>
 
                     <div class="forgot-row">
-                        <button type="button" class="inline-link-btn" id="forgot-pass-btn">نسيت كلمة المرور؟ استرجاع عبر البريد</button>
+                        <button type="button" class="inline-link-btn" id="forgot-pass-btn" data-i18n="forgotPass">نسيت كلمة المرور؟ استرجاع عبر البريد</button>
                     </div>
 
                     <div class="checkbox-group">
                         <input type="checkbox" id="login-agree">
                         <label for="login-agree" style="margin: 0; cursor: pointer;">
-                            أوافق على <button type="button" class="inline-link-btn open-privacy-btn">الشروط والسياسات</button> الخاصة باللعبة.
+                            <span data-i18n="agreePrefix">أوافق على</span> <button type="button" class="inline-link-btn open-privacy-btn" data-i18n="termsLink">الشروط والسياسات</button> <span data-i18n="agreeSuffix">الخاصة بالمنصة.</span>
                         </label>
                     </div>
 
-                    <button type="submit" class="btn btn-primary" id="login-submit-btn">دخول</button>
+                    <button type="submit" class="btn btn-primary" id="login-submit-btn" data-i18n="tabLogin">دخول</button>
                 </form>
             </div>
         </div>
@@ -751,99 +1090,171 @@
         <!-- التطبيق الرئيسي -->
         <div id="app-screen">
             <aside class="sidebar">
-                <button type="button" class="btn btn-secondary" id="toggle-profile-btn">إخفاء / إظهار الملف الشخصي</button>
+                <button type="button" class="btn btn-secondary" id="toggle-profile-btn" data-i18n="toggleProfile">إخفاء / إظهار الملف الشخصي</button>
 
+                <!-- قسم الملف الشخصي متضمن الاسم + أيقونة القلم + زر تسجيل الخروج -->
                 <div id="profile-section">
                     <div class="profile-pic" id="initials">X</div>
-                    <h3 class="profile-name" id="username">اللاعب</h3>
+
+                    <div class="profile-name-row" id="edit-name-trigger" title="تعديل الاسم">
+                        <h3 class="profile-name" id="username">اللاعب</h3>
+                        <button type="button" class="pencil-edit-btn" id="edit-name-pencil-btn" aria-label="تعديل الاسم">✏️</button>
+                    </div>
                     <p class="profile-sub" id="user-email"></p>
 
-                    <button type="button" class="btn btn-secondary btn-sm" id="edit-name-toggle-btn">تعديل الاسم</button>
-
                     <div class="edit-name-box" id="edit-name-box" style="display: none;">
-                        <input type="text" id="new-name-input" placeholder="اكتب الاسم الجديد">
+                        <input type="text" id="new-name-input" data-i18n-placeholder="placeholderNewName" placeholder="اكتب الاسم الجديد">
                         <div id="profile-msg" class="error-msg" style="min-height: 16px; margin-top: 6px;"></div>
                         <div class="edit-name-actions">
-                            <button type="button" class="btn btn-primary btn-sm" id="save-name-btn" style="margin: 0;">حفظ</button>
-                            <button type="button" class="btn btn-secondary btn-sm" id="cancel-name-btn" style="margin: 0;">إلغاء</button>
+                            <button type="button" class="btn btn-primary btn-sm" id="save-name-btn" style="margin: 0;" data-i18n="save">حفظ</button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="cancel-name-btn" style="margin: 0;" data-i18n="cancel">إلغاء</button>
                         </div>
                     </div>
+
+                    <button type="button" class="btn btn-danger btn-sm" id="logout-btn" style="margin-top: 6px; margin-bottom: 10px;" data-i18n="logoutBtn">تسجيل الخروج</button>
                 </div>
 
-                <div class="coins-badge">💵 الرصيد: <span class="coins-count">0</span> جنيه</div>
-                <div class="points-badge">⭐ النقاط: <span class="player-points-count">0</span> نقطة</div>
-                <div class="rank-badge">🏆 التصنيف: <span class="player-rank-label">جديد</span></div>
-                <div class="promo-banner" id="rank-promo-banner"></div>
+                <!-- الرصيد المشترك لجميع الألعاب -->
+                <div class="coins-badge">💵 <span data-i18n="balanceLabel">الرصيد:</span> <span class="coins-count">0</span> <span data-i18n="currencyUnit">جنيه</span></div>
+
+                <!-- عناصر خاصة باللعبة المحددة فقط (تظهر عند دخول اللعبة) -->
+                <div id="game-specific-stats" style="display: none;">
+                    <div class="points-badge">⭐ <span data-i18n="gamePointsLabel">نقاط اللعبة:</span> <span class="player-points-count">0</span> <span data-i18n="pointUnit">نقطة</span></div>
+                    <div class="rank-badge">🏆 <span data-i18n="gameRankLabel">تصنيف اللعبة:</span> <span class="player-rank-label">جديد</span></div>
+                    <div class="promo-banner" id="rank-promo-banner"></div>
+                </div>
 
                 <hr class="divider">
 
                 <div>
-                    <button type="button" class="btn btn-primary btn-sm" id="open-store-btn">المتجر</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="open-hub-btn" data-i18n="gamesPageBtn">صفحة الألعاب</button>
 
-                    <label for="opponent-select">المنافس:</label>
-                    <select id="opponent-select">
-                        <option value="bot">ضد الكمبيوتر</option>
-                        <option value="human">لاعبان على نفس الجهاز</option>
-                    </select>
+                    <!-- أدوات ومتجر لعبة X OR O (تظهر فقط عند دخول اللعبة) -->
+                    <div id="xoro-controls" style="display: none;">
+                        <button type="button" class="btn btn-primary btn-sm" id="open-store-btn" data-i18n="gameStoreBtn">متجر اللعبة</button>
 
-                    <div id="player2-group" style="display: none; margin-bottom: 14px;">
-                        <label for="player2-name-input">اسم اللاعب الثاني (O):</label>
-                        <input type="text" id="player2-name-input" placeholder="اكتب اسم اللاعب الثاني">
-                    </div>
-
-                    <div id="difficulty-group">
-                        <label for="difficulty-select">صعوبة الكمبيوتر:</label>
-                        <select id="difficulty-select">
-                            <option value="easy">سهل</option>
-                            <option value="medium" selected>متوسط</option>
-                            <option value="hard">صعب</option>
+                        <label for="opponent-select" data-i18n="opponentLabel">المنافس:</label>
+                        <select id="opponent-select">
+                            <option value="bot" data-i18n="oppBot">ضد الكمبيوتر</option>
+                            <option value="human" data-i18n="oppHuman">لاعبان على نفس الجهاز</option>
                         </select>
+
+                        <div id="player2-group" style="display: none; margin-bottom: 14px;">
+                            <label for="player2-name-input" data-i18n="player2Label">اسم اللاعب الثاني (O):</label>
+                            <input type="text" id="player2-name-input" data-i18n-placeholder="placeholderPlayer2" placeholder="اكتب اسم اللاعب الثاني">
+                        </div>
+
+                        <div id="difficulty-group">
+                            <label for="difficulty-select" data-i18n="difficultyLabel">صعوبة الكمبيوتر:</label>
+                            <select id="difficulty-select">
+                                <option value="easy" data-i18n="diffEasy">سهل</option>
+                                <option value="medium" selected data-i18n="diffMedium">متوسط</option>
+                                <option value="hard" data-i18n="diffHard">صعب</option>
+                            </select>
+                        </div>
+
+                        <label for="mode-select" data-i18n="modeLabel">اختر مود اللعبة:</label>
+                        <select id="mode-select">
+                            <option value="3">3 × 3</option>
+                            <option value="4">4 × 4</option>
+                            <option value="5">5 × 5</option>
+                            <option value="6">6 × 6</option>
+                        </select>
+
+                        <div class="win-rule-badge" id="win-rule-badge">المطلوب للفوز: 3 متتالية</div>
                     </div>
-
-                    <label for="mode-select">اختر مود اللعبة:</label>
-                    <select id="mode-select">
-                        <option value="3">3 × 3</option>
-                        <option value="4">4 × 4</option>
-                        <option value="5">5 × 5</option>
-                        <option value="6">6 × 6</option>
-                    </select>
-
-                    <div class="win-rule-badge" id="win-rule-badge">المطلوب للفوز: 3 متتالية</div>
                 </div>
-
-                <button type="button" class="btn btn-danger" id="logout-btn" style="margin-top: auto;">تسجيل الخروج</button>
             </aside>
 
+            <!-- الصفحة الوسطى: اختيار الألعاب + قريباً + لوحة الصدارة العامة -->
+            <section id="games-hub-section" class="hub-panel">
+                <div>
+                    <div class="hub-header">
+                        <h2 data-i18n="hubTitle">اختر اللعبة التي تريد لعبها</h2>
+                        <p data-i18n="hubSubtitle">العب X OR O الآن واكسب النقاط والعملات المشتركة بين الألعاب.</p>
+                    </div>
+
+                    <div class="hub-grid">
+                        <article class="game-card playable">
+                            <div>
+                                <div class="game-card-top">
+                                    <span class="game-icon">X / O</span>
+                                    <span class="tag-live" data-i18n="availableNow">متاحة الآن</span>
+                                </div>
+                                <h3>X OR O</h3>
+                                <p data-i18n="xoroDesc">تحدّى الكمبيوتر أو صديقك على شبكات من 3×3 حتى 6×6، وارتقِ في تصنيف اللعبة ومتجرها الخاص.</p>
+                            </div>
+                            <button type="button" class="btn btn-primary" id="play-xoro-btn" style="margin: 0;" data-i18n="enterGame">دخول اللعبة</button>
+                        </article>
+
+                        <article class="game-card coming-soon">
+                            <span class="tag-soon" data-i18n="comingSoon">قريباً</span>
+                            <button type="button" class="btn btn-secondary" disabled style="margin: 0; max-width: 180px;" data-i18n="comingSoon">قريباً</button>
+                        </article>
+
+                        <article class="game-card coming-soon">
+                            <span class="tag-soon" data-i18n="comingSoon">قريباً</span>
+                            <button type="button" class="btn btn-secondary" disabled style="margin: 0; max-width: 180px;" data-i18n="comingSoon">قريباً</button>
+                        </article>
+                    </div>
+                </div>
+
+                <!-- لوحة الصدارة العامة -->
+                <div class="leaderboard-box">
+                    <div class="leaderboard-header">
+                        <h3>🏆 <span data-i18n="globalLeaderboardTitle">لوحة الصدارة العامة</span></h3>
+                        <button type="button" class="btn btn-secondary btn-sm" id="refresh-leaderboard-btn" style="width: auto; margin: 0;" data-i18n="refreshLeaderboard">تحديث الترتيب</button>
+                    </div>
+                    <table class="leaderboard-table">
+                        <thead>
+                            <tr>
+                                <th data-i18n="lbColRank">#</th>
+                                <th data-i18n="lbColPlayer">اللاعب</th>
+                                <th data-i18n="lbColTier">التصنيف</th>
+                                <th data-i18n="lbColPoints">النقاط</th>
+                            </tr>
+                        </thead>
+                        <tbody id="global-leaderboard-body">
+                            <tr><td colspan="4" style="text-align: center; color: var(--muted-text);" data-i18n="lbLoading">جاري تحميل لوحة الصدارة...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- شاشة لعبة X OR O -->
             <main class="main-content" id="game-main-content">
                 <div class="scoreboard" id="scoreboard">
                     <div class="score-item" style="color: var(--danger-color);">
-                        <span id="score-x-label">اللاعب</span> (X): <span id="score-x-val">0</span> نقطة
+                        <span id="score-x-label">اللاعب</span> (X): <span id="score-x-val">0</span>
                     </div>
                     <div class="score-item" style="color: var(--muted-text);">
-                        تعادل: <span id="score-draw-val">0</span>
+                        <span data-i18n="drawLabel">تعادل:</span> <span id="score-draw-val">0</span>
                     </div>
                     <div class="score-item" style="color: var(--accent-color);">
-                        <span id="score-o-label">الكمبيوتر</span> (O): <span id="score-o-val">0</span> نقطة
+                        <span id="score-o-label">الكمبيوتر</span> (O): <span id="score-o-val">0</span>
                     </div>
                 </div>
 
                 <h2 id="status">دور اللاعب: </h2>
                 <div class="board" id="board"></div>
                 <div class="game-actions">
-                    <button type="button" class="btn btn-primary" id="reset-game-btn">إعادة اللعب</button>
-                    <button type="button" class="btn btn-secondary" id="undo-move-btn">تراجع (<span id="undo-count-display">0</span>)</button>
+                    <button type="button" class="btn btn-primary" id="reset-game-btn" data-i18n="restartBtn">إعادة اللعب</button>
+                    <button type="button" class="btn btn-secondary" id="undo-move-btn"><span data-i18n="undoBtn">تراجع</span> (<span id="undo-count-display">0</span>)</button>
                 </div>
             </main>
 
-            <section id="store-section" class="store-panel" style="display: none;">
+            <!-- شاشة متجر لعبة X OR O -->
+            <section id="store-section" class="store-panel">
                 <div class="store-header">
                     <div>
-                        <h2 style="margin: 0; color: var(--accent-color);">متجر X OR O</h2>
+                        <h2 style="margin: 0; color: var(--accent-color);" data-i18n="xoroStoreTitle">متجر لعبة X OR O</h2>
                         <p style="margin: 4px 0 0; color: var(--muted-text); font-size: 0.9rem;">
-                            الرصيد: <strong style="color: var(--gold-color);"><span class="coins-count">0</span> جنيه</strong> | النقاط: <strong style="color: var(--accent-color);"><span class="player-points-count">0</span> نقطة</strong> | التراجع: <strong style="color: var(--success-color);"><span id="store-undo-count">0</span></strong>
+                            <span data-i18n="balanceLabel">الرصيد:</span> <strong style="color: var(--gold-color);"><span class="coins-count">0</span> <span data-i18n="currencyUnit">جنيه</span></strong> |
+                            <span data-i18n="gamePointsLabel">نقاط اللعبة:</span> <strong style="color: var(--accent-color);"><span class="player-points-count">0</span> <span data-i18n="pointUnit">نقطة</span></strong> |
+                            <span data-i18n="undoBtn">تراجع</span>: <strong style="color: var(--success-color);"><span id="store-undo-count">0</span></strong>
                         </p>
                     </div>
-                    <button type="button" class="btn btn-secondary" id="back-to-game-btn" style="width: auto; margin: 0;">العودة للعبة</button>
+                    <button type="button" class="btn btn-secondary" id="back-to-game-btn" style="width: auto; margin: 0;" data-i18n="backToGameBtn">العودة للعبة</button>
                 </div>
 
                 <div id="store-msg" class="store-feedback"></div>
@@ -854,481 +1265,385 @@
     </div>
 </div>
 
+<!-- نافذة تأكيد تسجيل الخروج -->
+<div class="modal-backdrop" id="logout-confirm-modal">
+    <div class="modal-card" style="max-width: 400px; text-align: center;">
+        <h2 data-i18n="logoutConfirmTitle">تأكيد تسجيل الخروج</h2>
+        <p id="logout-confirm-desc" data-i18n="logoutConfirmMsg">هل أنت متأكد من تسجيل الخروج؟</p>
+        <div class="confirm-actions">
+            <button type="button" class="btn btn-danger" id="confirm-logout-yes" data-i18n="confirmYes">نعم، تسجيل الخروج</button>
+            <button type="button" class="btn btn-secondary" id="confirm-logout-no" data-i18n="cancel">إلغاء</button>
+        </div>
+    </div>
+</div>
+
 <!-- نافذة سياسات الخصوصية -->
 <div class="modal-backdrop" id="privacy-modal">
     <div class="modal-card">
-        <h2>سياسة الخصوصية والشروط</h2>
-        <p>
-            نحترم خصوصيتك في لعبة <strong>X OR O</strong>. تُستخدم بيانات الحساب (الاسم والبريد الإلكتروني أو جلسة الضيف) لإدارة تسجيل الدخول واسترجاع كلمة المرور وعرض ملفك الشخصي داخل اللعبة، ولا يتم بيع بياناتك أو مشاركتها لأغراض إعلانية خارجية.
+        <h2 data-i18n="privacyTitle">سياسة الخصوصية والشروط</h2>
+        <p data-i18n="privacyBody">
+            نحترم خصوصيتك في المنصة. تُستخدم بيانات الحساب (الاسم والبريد الإلكتروني أو جلسة الضيف) لإدارة تسجيل الدخول واسترجاع كلمة المرور وعرض ملفك الشخصي، ولا يتم بيع بياناتك أو مشاركتها لأغراض إعلانية خارجية.
         </p>
-        <button type="button" class="btn btn-primary" id="close-privacy-btn">إغلاق</button>
+        <button type="button" class="btn btn-primary" id="close-privacy-btn" data-i18n="closeBtn">إغلاق</button>
     </div>
 </div>
 
 <!-- التذييل -->
 <footer>
-    <div>جميع الحقوق محفوظة 2026 — تطوير المهندس علي النجار</div>
+    <div data-i18n="footerCopy">جميع الحقوق محفوظة 2026 — تطوير المهندس علي النجار</div>
     <div class="footer-links">
-        <button type="button" class="open-privacy-btn">سياسات الخصوصية</button>
+        <button type="button" class="open-privacy-btn" data-i18n="privacyLink">سياسات الخصوصية</button>
     </div>
 </footer>
 
-<!-- Firebase SDK -->
-<script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-app.js";
-    import {
-        getAuth,
-        createUserWithEmailAndPassword,
-        signInWithEmailAndPassword,
-        signInAnonymously,
-        sendPasswordResetEmail,
-        updateProfile,
-        onAuthStateChanged,
-        signOut
-    } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-auth.js";
-    import {
-        getFirestore,
-        doc,
-        getDoc,
-        setDoc,
-        deleteDoc,
-        serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/10.4.0/firebase-firestore.js";
-
-    const firebaseConfig = {
-        apiKey: "AIzaSyD7LAntdt7_9nFk82m-KJrShKY7hBWngXw",
-        authDomain: "x-or-o-9f1a7.firebaseapp.com",
-        projectId: "x-or-o-9f1a7",
-        storageBucket: "x-or-o-9f1a7.firebasestorage.app",
-        messagingSenderId: "381773365271",
-        appId: "1:381773365271:web:088f184cd753e2904a1c52",
-        measurementId: "G-FMQTFK19WD"
+<!-- 1. محرك الترجمة واللعبة والواجهة الأساسي -->
+<script>
+    const TRANSLATIONS = {
+        ar: {
+            pageTitle: "منصة الألعاب - X OR O",
+            brandTitle: "منصة الألعاب",
+            brandSubtitle: "سجّل دخولك للوصول إلى مكتبة الألعاب وبدء التحدي",
+            tabSignup: "إنشاء حساب",
+            tabLogin: "دخول",
+            placeholderName: "الاسم",
+            placeholderEmail: "البريد الإلكتروني (مثال: name@gmail.com)",
+            placeholderPassword: "كلمة المرور",
+            placeholderConfirm: "تأكيد كلمة المرور",
+            placeholderGuest: "اسم الضيف (حروف إنجليزية وأرقام فقط، بدون علامات)",
+            placeholderNewName: "اكتب الاسم الجديد",
+            placeholderPlayer2: "اكتب اسم اللاعب الثاني",
+            ruleEngOnly: "حروف إنجليزية فقط (بدون حروف عربية).",
+            ruleUpper: "تحتوي على حرف كبير واحد على الأقل (A–Z).",
+            ruleLowerNum: "تحتوي على حرف صغير واحد على الأقل (a–z) ورقم واحد على الأقل (0–9).",
+            ruleLen8: "8 أحرف على الأقل.",
+            agreePrefix: "أوافق على",
+            termsLink: "الشروط والسياسات",
+            agreeSuffix: "الخاصة بالمنصة.",
+            guestBtn: "دخول كضيف",
+            forgotPass: "نسيت كلمة المرور؟ استرجاع عبر البريد",
+            showPass: "إظهار",
+            hidePass: "إخفاء",
+            toggleProfile: "إخفاء / إظهار الملف الشخصي",
+            save: "حفظ",
+            cancel: "إلغاء",
+            balanceLabel: "الرصيد:",
+            currencyUnit: "جنيه",
+            gamePointsLabel: "نقاط اللعبة:",
+            pointUnit: "نقطة",
+            gameRankLabel: "تصنيف اللعبة:",
+            gamesPageBtn: "صفحة الألعاب",
+            gameStoreBtn: "متجر اللعبة",
+            opponentLabel: "المنافس:",
+            oppBot: "ضد الكمبيوتر",
+            oppHuman: "لاعبان على نفس الجهاز",
+            player2Label: "اسم اللاعب الثاني (O):",
+            difficultyLabel: "صعوبة الكمبيوتر:",
+            diffEasy: "سهل",
+            diffMedium: "متوسط",
+            diffHard: "صعب",
+            modeLabel: "اختر مود اللعبة:",
+            logoutBtn: "تسجيل الخروج",
+            logoutConfirmTitle: "تأكيد تسجيل الخروج",
+            logoutConfirmMsg: "هل أنت متأكد من تسجيل الخروج؟",
+            logoutGuestConfirmMsg: "هل أنت متأكد من تسجيل الخروج؟ سيتم حذف حساب الضيف وبياناته نهائياً.",
+            confirmYes: "نعم، تسجيل الخروج",
+            hubTitle: "اختر اللعبة التي تريد لعبها",
+            hubSubtitle: "العب X OR O الآن واكسب النقاط والعملات المشتركة بين الألعاب.",
+            availableNow: "متاحة الآن",
+            xoroDesc: "تحدّى الكمبيوتر أو صديقك على شبكات من 3×3 حتى 6×6، وارتقِ في تصنيف اللعبة ومتجرها الخاص.",
+            enterGame: "دخول اللعبة",
+            comingSoon: "قريباً",
+            globalLeaderboardTitle: "لوحة الصدارة العامة",
+            refreshLeaderboard: "تحديث الترتيب",
+            lbColRank: "#",
+            lbColPlayer: "اللاعب",
+            lbColTier: "التصنيف",
+            lbColPoints: "النقاط",
+            lbLoading: "جاري تحميل لوحة الصدارة...",
+            lbEmpty: "لا يوجد لاعبون في لوحة الصدارة بعد.",
+            youTag: "أنت",
+            drawLabel: "تعادل:",
+            restartBtn: "إعادة اللعب",
+            undoBtn: "تراجع",
+            xoroStoreTitle: "متجر لعبة X OR O",
+            backToGameBtn: "العودة للعبة",
+            privacyTitle: "سياسة الخصوصية والشروط",
+            privacyBody: "نحترم خصوصيتك في المنصة. تُستخدم بيانات الحساب (الاسم والبريد الإلكتروني أو جلسة الضيف) لإدارة تسجيل الدخول واسترجاع كلمة المرور وعرض ملفك الشخصي، ولا يتم بيع بياناتك أو مشاركتها لأغراض إعلانية خارجية.",
+            closeBtn: "إغلاق",
+            footerCopy: "جميع الحقوق محفوظة 2026 — تطوير المهندس علي النجار",
+            privacyLink: "سياسات الخصوصية",
+            defaultPlayer: "اللاعب",
+            defaultPlayer2: "اللاعب 2",
+            computerLabel: "الكمبيوتر",
+            guestTag: "ضيف",
+            turnStatus: "دور اللاعب:",
+            winRuleText: (k) => `المطلوب للفوز: ${k} متتالية`,
+            winBotStatus: (name, earned) => `🎉 الفائز هو: ${name} (+3 نقاط، +${earned} جنيه)`,
+            loseBotStatus: (name) => `🎉 الفائز هو: ${name} (-1 نقطة)`,
+            winHumanStatus: (name) => `🎉 الفائز هو: ${name}`,
+            drawBotStatus: (earned) => `🤝 تعادل! (+1 نقطة، +${earned} جنيه)`,
+            drawHumanStatus: "🤝 تعادل!",
+            rankPromoMsg: (rankName, reward) => `🏅 ترقيت في اللعبة إلى "${rankName}"! مكافأة: +${reward} جنيه`,
+            buyNowBtn: (price) => `شراء الآن (${price} جنيه)`,
+            activateBtn: "تفعيل المظهر",
+            deactivateBtn: "إلغاء التفعيل",
+            equippedTag: "مُفعّل ✓",
+            ownedTag: "مملوك ✓",
+            storeNotEnough: (diff, name) => `رصيدك غير كافٍ! تحتاج إلى ${diff} جنيه إضافية لشراء "${name}".`,
+            storeUndoSuccess: (count) => `تم شراء تراجع واحد بنجاح! رصيد التراجع الحالي: ${count}`,
+            storeBuySuccess: (name) => `تم شراء وتفعيل "${name}" بنجاح!`,
+            storeEquipped: (name) => `تم تفعيل: ${name}`,
+            storeDeactivated: (name) => `تم إلغاء تفعيل: ${name}`,
+            themeToLight: "☀️ الوضع الفاتح",
+            themeToDark: "🌙 الوضع الداكن",
+            langToggleLabel: "🌐 English",
+            errPasswordError: "هناك خطأ في كلمة المرور! تأكد من مطابقتها للشروط المطلوبة.",
+            errAgreeTerms: "يرجى الموافقة على الشروط والسياسات أولاً.",
+            errLoginFailed: "هناك خطأ في البريد الإلكتروني أو كلمة المرور.",
+            errEnterEmail: "يرجى إدخال بريد إلكتروني صحيح.",
+            errForgotEmpty: "اكتب بريدك الإلكتروني في خانة البريد أولاً ثم اضغط على استرجاع كلمة المرور.",
+            infoForgotSent: "تم إرسال رابط استرجاع كلمة المرور إلى بريدك الإلكتروني.",
+            errEnterName: "يرجى إدخال الاسم.",
+            errPassMismatch: "هناك خطأ في كلمة المرور: كلمة المرور وتأكيد كلمة المرور غير متطابقين.",
+            errNameTaken: "خطأ في الاسم: الاسم موجود بالفعل، اختر اسمًا آخر أو اضغط على دخول.",
+            errEmailInUse: "البريد الإلكتروني موجود بالفعل، استخدم بريدًا آخر أو انتقل إلى تبويب دخول.",
+            errGuestEmpty: "يرجى إدخال اسم الضيف أولاً.",
+            errGuestInvalid: "اسم الضيف يجب أن يحتوي على حروف إنجليزية وأرقام فقط، بدون أي علامات أو مسافات أو حروف عربية.",
+            errValidName: "يرجى إدخال اسم صالح.",
+            errNameUsed: "هذا الاسم مستخدم بالفعل، اختر اسمًا آخر.",
+            infoNameUpdated: "تم تحديث الاسم بنجاح.",
+            ranks: {
+                champion: "بطل اللعبة",
+                legend: "أسطوري",
+                global: "عالمي",
+                pro: "محترف",
+                semipro: "شبه محترف",
+                amateur: "هاوي",
+                beginner: "مبتدئ",
+                newbie: "جديد"
+            },
+            products: {
+                "neon-x": "ثيم X النيون",
+                "royal-o": "ثيم O الملكي",
+                "undo-single": "تراجع مرة واحدة",
+                "vip-badge": "شارة اللاعب المميز"
+            }
+        },
+        en: {
+            pageTitle: "Games Platform - X OR O",
+            brandTitle: "Games Platform",
+            brandSubtitle: "Sign in to access the games library and start playing",
+            tabSignup: "Sign Up",
+            tabLogin: "Login",
+            placeholderName: "Name",
+            placeholderEmail: "Email (e.g., name@gmail.com)",
+            placeholderPassword: "Password",
+            placeholderConfirm: "Confirm Password",
+            placeholderGuest: "Guest name (English letters and numbers only)",
+            placeholderNewName: "Enter new name",
+            placeholderPlayer2: "Enter Player 2 name",
+            ruleEngOnly: "English characters only (no Arabic letters).",
+            ruleUpper: "Contains at least one uppercase letter (A–Z).",
+            ruleLowerNum: "Contains at least one lowercase letter (a–z) and one number (0–9).",
+            ruleLen8: "At least 8 characters long.",
+            agreePrefix: "I agree to the",
+            termsLink: "Terms & Policies",
+            agreeSuffix: "of the platform.",
+            guestBtn: "Continue as Guest",
+            forgotPass: "Forgot password? Reset via Email",
+            showPass: "Show",
+            hidePass: "Hide",
+            toggleProfile: "Show / Hide Profile",
+            save: "Save",
+            cancel: "Cancel",
+            balanceLabel: "Balance:",
+            currencyUnit: "EGP",
+            gamePointsLabel: "Game Points:",
+            pointUnit: "pts",
+            gameRankLabel: "Game Rank:",
+            gamesPageBtn: "Games Hub",
+            gameStoreBtn: "Game Store",
+            opponentLabel: "Opponent:",
+            oppBot: "Vs Computer",
+            oppHuman: "2 Players (Local)",
+            player2Label: "Player 2 Name (O):",
+            difficultyLabel: "Bot Difficulty:",
+            diffEasy: "Easy",
+            diffMedium: "Medium",
+            diffHard: "Hard",
+            modeLabel: "Select Board Mode:",
+            logoutBtn: "Logout",
+            logoutConfirmTitle: "Confirm Logout",
+            logoutConfirmMsg: "Are you sure you want to log out?",
+            logoutGuestConfirmMsg: "Are you sure you want to log out? Your guest account and progress will be permanently deleted.",
+            confirmYes: "Yes, Logout",
+            hubTitle: "Choose a Game to Play",
+            hubSubtitle: "Play X OR O now and earn game points and shared platform coins.",
+            availableNow: "Available Now",
+            xoroDesc: "Challenge the computer or a friend on 3×3 up to 6×6 boards, and climb the game rank and store.",
+            enterGame: "Play Now",
+            comingSoon: "Coming Soon",
+            globalLeaderboardTitle: "Global Leaderboard",
+            refreshLeaderboard: "Refresh",
+            lbColRank: "#",
+            lbColPlayer: "Player",
+            lbColTier: "Rank",
+            lbColPoints: "Points",
+            lbLoading: "Loading leaderboard...",
+            lbEmpty: "No players on the leaderboard yet.",
+            youTag: "You",
+            drawLabel: "Draws:",
+            restartBtn: "Restart",
+            undoBtn: "Undo",
+            xoroStoreTitle: "X OR O Game Store",
+            backToGameBtn: "Back to Game",
+            privacyTitle: "Privacy Policy & Terms",
+            privacyBody: "We respect your privacy. Account details (name, email, or guest session) are used solely for login, password recovery, and profile display, and are never sold or shared for external ads.",
+            closeBtn: "Close",
+            footerCopy: "All Rights Reserved 2026 — Developed by Eng. Ali Elnaggar",
+            privacyLink: "Privacy Policy",
+            defaultPlayer: "Player",
+            defaultPlayer2: "Player 2",
+            computerLabel: "Computer",
+            guestTag: "Guest",
+            turnStatus: "Turn:",
+            winRuleText: (k) => `Required to win: ${k} in a row`,
+            winBotStatus: (name, earned) => `🎉 Winner: ${name} (+3 pts, +${earned} EGP)`,
+            loseBotStatus: (name) => `🎉 Winner: ${name} (-1 pt)`,
+            winHumanStatus: (name) => `🎉 Winner: ${name}`,
+            drawBotStatus: (earned) => `🤝 Draw! (+1 pt, +${earned} EGP)`,
+            drawHumanStatus: "🤝 Draw!",
+            rankPromoMsg: (rankName, reward) => `🏅 Ranked up to "${rankName}"! Bonus: +${reward} EGP`,
+            buyNowBtn: (price) => `Buy Now (${price} EGP)`,
+            activateBtn: "Equip Item",
+            deactivateBtn: "Unequip",
+            equippedTag: "Equipped ✓",
+            ownedTag: "Owned ✓",
+            storeNotEnough: (diff, name) => `Insufficient balance! You need ${diff} more EGP to buy "${name}".`,
+            storeUndoSuccess: (count) => `Purchased 1 Undo charge! Current Undo charges: ${count}`,
+            storeBuySuccess: (name) => `Purchased and equipped "${name}"!`,
+            storeEquipped: (name) => `Equipped: ${name}`,
+            storeDeactivated: (name) => `Unequipped: ${name}`,
+            themeToLight: "☀️ Light Mode",
+            themeToDark: "🌙 Dark Mode",
+            langToggleLabel: "🌐 العربية",
+            errPasswordError: "There is an error in the password! Make sure it meets all required rules.",
+            errAgreeTerms: "Please agree to the Terms & Policies first.",
+            errLoginFailed: "Incorrect email or password.",
+            errEnterEmail: "Please enter a valid email address.",
+            errForgotEmpty: "Enter your email in the email field first, then click Reset Password.",
+            infoForgotSent: "Password reset link has been sent to your email.",
+            errEnterName: "Please enter your name.",
+            errPassMismatch: "There is an error in the password: password and confirmation do not match.",
+            errNameTaken: "Name error: this name is already taken, choose another or click Login.",
+            errEmailInUse: "Email is already registered. Use another email or switch to Login.",
+            errGuestEmpty: "Please enter a guest name first.",
+            errGuestInvalid: "Guest name must contain English letters and numbers only, with no spaces or symbols.",
+            errValidName: "Please enter a valid name.",
+            errNameUsed: "This name is already in use, please pick another.",
+            infoNameUpdated: "Name updated successfully.",
+            ranks: {
+                champion: "Game Champion",
+                legend: "Legendary",
+                global: "Global",
+                pro: "Pro",
+                semipro: "Semi-Pro",
+                amateur: "Amateur",
+                beginner: "Beginner",
+                newbie: "Newbie"
+            },
+            products: {
+                "neon-x": "Neon X Theme",
+                "royal-o": "Royal O Theme",
+                "undo-single": "Single Undo Move",
+                "vip-badge": "VIP Player Badge"
+            }
+        }
     };
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
+    const LANG_STORAGE_KEY = "platform_lang_v1";
+    const THEME_STORAGE_KEY = "platform_theme_v1";
 
-    const authScreen = document.getElementById("auth-screen");
-    const appScreen = document.getElementById("app-screen");
-    const tabLogin = document.getElementById("tab-login");
-    const tabSignup = document.getElementById("tab-signup");
-    const loginForm = document.getElementById("login-form");
-    const signupForm = document.getElementById("signup-form");
-    const loginEmailInput = document.getElementById("login-email");
-    const signupEmailInput = document.getElementById("signup-email");
-    const guestNameInput = document.getElementById("guest-name");
-    const gmailDatalist = document.getElementById("gmail-suggestions");
-    const forgotPassBtn = document.getElementById("forgot-pass-btn");
-    const anonBtn = document.getElementById("anon-btn");
-    const signupSubmitBtn = document.getElementById("signup-submit-btn");
-    const loginSubmitBtn = document.getElementById("login-submit-btn");
-    const logoutBtn = document.getElementById("logout-btn");
-    const authError = document.getElementById("auth-error");
-    const authInfo = document.getElementById("auth-info");
+    let currentLang = localStorage.getItem(LANG_STORAGE_KEY) || "ar";
+    let currentTheme = localStorage.getItem(THEME_STORAGE_KEY) || "dark";
 
-    const usernameDisplay = document.getElementById("username");
-    const userEmailDisplay = document.getElementById("user-email");
-    const initialsDisplay = document.getElementById("initials");
-
-    const editNameToggleBtn = document.getElementById("edit-name-toggle-btn");
-    const editNameBox = document.getElementById("edit-name-box");
-    const newNameInput = document.getElementById("new-name-input");
-    const saveNameBtn = document.getElementById("save-name-btn");
-    const cancelNameBtn = document.getElementById("cancel-name-btn");
-    const profileMsg = document.getElementById("profile-msg");
-
-    let activeGuestName = "";
-    let currentUserRef = null;
-
-    function clearMessages() {
-        authError.textContent = "";
-        authInfo.textContent = "";
+    function getTranslation(key) {
+        const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.ar;
+        return dict[key] !== undefined ? dict[key] : key;
     }
-
-    function setError(msg) {
-        authInfo.textContent = "";
-        authError.textContent = msg || "";
-    }
-
-    function setInfo(msg) {
-        authError.textContent = "";
-        authInfo.textContent = msg || "";
-    }
-
-    function setProfileMessage(msg, isSuccess = false) {
-        profileMsg.style.color = isSuccess ? "var(--success-color)" : "var(--danger-color)";
-        profileMsg.textContent = msg || "";
-    }
-
-    function formatShortEmail(email) {
-        if (!email) return "";
-        const prefix = email.slice(0, 3);
-        return `${prefix}***`;
-    }
-
-    function applyPlayerName(name) {
-        const cleanName = (name || "اللاعب").trim();
-        usernameDisplay.textContent = cleanName;
-        initialsDisplay.textContent = cleanName[0] ? cleanName[0].toUpperCase() : "X";
-        if (typeof window.setHumanPlayerName === "function") {
-            window.setHumanPlayerName(cleanName);
-        }
-    }
-
-    function updateGmailSuggestions(value) {
-        const clean = value.trim();
-        if (!clean) {
-            gmailDatalist.innerHTML = "";
-            return;
-        }
-
-        const localPart = clean.includes("@") ? clean.split("@")[0] : clean;
-        if (!localPart) {
-            gmailDatalist.innerHTML = "";
-            return;
-        }
-
-        const suggestions = [
-            `${localPart}@gmail.com`,
-        ];
-
-        gmailDatalist.innerHTML = suggestions
-            .map(item => `<option value="${item}"></option>`)
-            .join("");
-    }
-
-    loginEmailInput.addEventListener("input", (e) => updateGmailSuggestions(e.target.value));
-    signupEmailInput.addEventListener("input", (e) => updateGmailSuggestions(e.target.value));
-
-    function showSignupTab() {
-        tabSignup.classList.add("active");
-        tabLogin.classList.remove("active");
-        signupForm.style.display = "block";
-        loginForm.style.display = "none";
-        clearMessages();
-    }
-
-    function showLoginTab() {
-        tabLogin.classList.add("active");
-        tabSignup.classList.remove("active");
-        loginForm.style.display = "block";
-        signupForm.style.display = "none";
-        clearMessages();
-    }
-
-    tabSignup.addEventListener("click", showSignupTab);
-    tabLogin.addEventListener("click", showLoginTab);
-
-    document.querySelectorAll(".toggle-pass-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-            const input = document.getElementById(btn.dataset.target);
-            const isHidden = input.type === "password";
-            input.type = isHidden ? "text" : "password";
-            btn.textContent = isHidden ? "إخفاء" : "إظهار";
-        });
-    });
-
-    function isEnglishOnly(pass) {
-        return /^[A-Za-z0-9!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?~`]+$/.test(pass);
-    }
-
-    function hasUppercase(pass) {
-        return /[A-Z]/.test(pass);
-    }
-
-    function isValidSignupPassword(pass) {
-        return (
-            isEnglishOnly(pass) &&
-            hasUppercase(pass) &&
-            /[a-z]/.test(pass) &&
-            /\d/.test(pass) &&
-            pass.length >= 8
-        );
-    }
-
-    function isValidGuestName(name) {
-        return /^[A-Za-z0-9]+$/.test(name);
-    }
-
-    function normalizeUsername(name) {
-        return name.trim().toLowerCase();
-    }
-
-    loginForm.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        clearMessages();
-
-        const email = loginEmailInput.value.trim();
-        const password = document.getElementById("login-password").value;
-        const agreed = document.getElementById("login-agree").checked;
-
-        if (!isEnglishOnly(password) || !hasUppercase(password)) {
-            setError("كلمة المرور يجب أن تحتوي على حروف إنجليزية فقط وحرف كبير واحد على الأقل (A-Z).");
-            return;
-        }
-
-        if (!agreed) {
-            setError("يرجى الموافقة على الشروط والسياسات أولاً.");
-            return;
-        }
-
-        loginSubmitBtn.disabled = true;
-        try {
-            await signInWithEmailAndPassword(auth, email, password);
-        } catch (err) {
-            setError("تعذر تسجيل الدخول: تحقق من البريد الإلكتروني وكلمة المرور.");
-        } finally {
-            loginSubmitBtn.disabled = false;
-        }
-    });
-
-    forgotPassBtn.addEventListener("click", async () => {
-        clearMessages();
-        const email = loginEmailInput.value.trim();
-
-        if (!email) {
-            setError("اكتب بريدك الإلكتروني في خانة البريد أولاً ثم اضغط على استرجاع كلمة المرور.");
-            return;
-        }
-
-        try {
-            await sendPasswordResetEmail(auth, email);
-            setInfo("تم إرسال رابط استرجاع كلمة المرور إلى بريدك الإلكتروني.");
-        } catch (err) {
-            setError("تعذر إرسال رابط الاسترجاع: تحقق من صحة البريد الإلكتروني.");
-        }
-    });
-
-    signupForm.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        clearMessages();
-
-        const name = document.getElementById("signup-name").value.trim();
-        const email = signupEmailInput.value.trim();
-        const password = document.getElementById("signup-password").value;
-        const confirm = document.getElementById("signup-confirm").value;
-        const agreed = document.getElementById("signup-agree").checked;
-
-        if (!name) {
-            setError("يرجى إدخال الاسم.");
-            return;
-        }
-
-        if (!isValidSignupPassword(password)) {
-            setError("كلمة المرور يجب أن تكون إنجليزية فقط، 8 أحرف على الأقل، وتحتوي على حرف كبير وحرف صغير ورقم.");
-            return;
-        }
-
-        if (password !== confirm) {
-            setError("كلمة المرور وتأكيد كلمة المرور غير متطابقين.");
-            return;
-        }
-
-        if (!agreed) {
-            setError("يرجى الموافقة على الشروط والسياسات قبل إنشاء الحساب.");
-            return;
-        }
-
-        signupSubmitBtn.disabled = true;
-        let createdUser = null;
-
-        try {
-            const usernameKey = normalizeUsername(name);
-            const usernameRef = doc(db, "usernames", usernameKey);
-            const existingName = await getDoc(usernameRef);
-
-            if (existingName.exists()) {
-                setError("خطأ في الاسم: الاسم موجود بالفعل، اختر اسمًا آخر أو اضغط على دخول.");
-                signupSubmitBtn.disabled = false;
-                return;
-            }
-
-            const cred = await createUserWithEmailAndPassword(auth, email, password);
-            createdUser = cred.user;
-
-            await setDoc(usernameRef, {
-                displayName: name,
-                uid: createdUser.uid,
-                createdAt: serverTimestamp()
-            });
-
-            await updateProfile(createdUser, { displayName: name });
-            applyPlayerName(name);
-        } catch (err) {
-            if (createdUser) {
-                try {
-                    await createdUser.delete();
-                } catch (_) {
-                    // تجاهل خطأ الحذف الاحتياطي
-                }
-            }
-
-            if (err && err.code === "auth/email-already-in-use") {
-                setError("البريد الإلكتروني موجود بالفعل، استخدم بريدًا آخر أو انتقل إلى تبويب دخول.");
-            } else if (err && err.code === "permission-denied") {
-                setError("خطأ في الاسم: الاسم موجود بالفعل أو لا توجد صلاحية للتحقق من قاعدة البيانات.");
-            } else {
-                setError("تعذر إنشاء الحساب: " + (err.message || "حدث خطأ غير متوقع"));
-            }
-        } finally {
-            signupSubmitBtn.disabled = false;
-        }
-    });
-
-    anonBtn.addEventListener("click", async () => {
-        clearMessages();
-
-        const guestName = guestNameInput.value.trim();
-        const guestAgreed = document.getElementById("guest-agree").checked;
-
-        if (!guestName) {
-            setError("يرجى إدخال اسم الضيف أولاً.");
-            return;
-        }
-
-        if (!isValidGuestName(guestName)) {
-            setError("اسم الضيف يجب أن يحتوي على حروف إنجليزية وأرقام فقط، بدون أي علامات أو مسافات أو حروف عربية.");
-            return;
-        }
-
-        if (!guestAgreed) {
-            setError("يرجى الموافقة على الشروط والسياسات أولاً للدخول كضيف.");
-            return;
-        }
-
-        anonBtn.disabled = true;
-        try {
-            activeGuestName = guestName;
-            await signInAnonymously(auth);
-        } catch (err) {
-            setError("تعذر الدخول كضيف: " + err.message);
-        } finally {
-            anonBtn.disabled = false;
-        }
-    });
-
-    editNameToggleBtn.addEventListener("click", () => {
-        const isOpen = editNameBox.style.display === "block";
-        editNameBox.style.display = isOpen ? "none" : "block";
-        newNameInput.value = usernameDisplay.textContent;
-        setProfileMessage("");
-        if (!isOpen) {
-            newNameInput.focus();
-        }
-    });
-
-    cancelNameBtn.addEventListener("click", () => {
-        editNameBox.style.display = "none";
-        setProfileMessage("");
-    });
-
-    saveNameBtn.addEventListener("click", async () => {
-        const updatedName = newNameInput.value.trim();
-        const currentName = usernameDisplay.textContent.trim();
-
-        if (!updatedName) {
-            setProfileMessage("يرجى إدخال اسم صالح.");
-            return;
-        }
-
-        if (currentUserRef && currentUserRef.isAnonymous && !isValidGuestName(updatedName)) {
-            setProfileMessage("اسم الضيف يجب أن يحتوي على حروف إنجليزية وأرقام فقط بدون علامات.");
-            return;
-        }
-
-        if (normalizeUsername(updatedName) === normalizeUsername(currentName)) {
-            applyPlayerName(updatedName);
-            editNameBox.style.display = "none";
-            setProfileMessage("");
-            return;
-        }
-
-        saveNameBtn.disabled = true;
-        setProfileMessage("");
-
-        try {
-            if (currentUserRef && !currentUserRef.isAnonymous) {
-                const newKey = normalizeUsername(updatedName);
-                const oldKey = normalizeUsername(currentName);
-                const newRef = doc(db, "usernames", newKey);
-                const existing = await getDoc(newRef);
-
-                if (existing.exists() && existing.data().uid !== currentUserRef.uid) {
-                    setProfileMessage("هذا الاسم مستخدم بالفعل، اختر اسمًا آخر.");
-                    return;
-                }
-
-                await setDoc(newRef, {
-                    displayName: updatedName,
-                    uid: currentUserRef.uid,
-                    updatedAt: serverTimestamp()
-                });
-
-                if (oldKey && oldKey !== newKey) {
-                    try {
-                        await deleteDoc(doc(db, "usernames", oldKey));
-                    } catch (_) {
-                        // تجاهل إذا لم يكن مستند الاسم القديم موجودًا
-                    }
-                }
-
-                await updateProfile(currentUserRef, { displayName: updatedName });
-            } else if (currentUserRef && currentUserRef.isAnonymous) {
-                activeGuestName = updatedName;
-            }
-
-            applyPlayerName(updatedName);
-            editNameBox.style.display = "none";
-            setProfileMessage("تم تحديث الاسم بنجاح.", true);
-        } catch (err) {
-            setProfileMessage("تعذر تحديث الاسم: " + (err.message || "حاول مرة أخرى"));
-        } finally {
-            saveNameBtn.disabled = false;
-        }
-    });
-
-    logoutBtn.addEventListener("click", async () => {
-        activeGuestName = "";
-        editNameBox.style.display = "none";
-        await signOut(auth);
-        showSignupTab();
-    });
-
-    onAuthStateChanged(auth, (user) => {
-        currentUserRef = user;
-        if (user) {
-            authScreen.style.display = "none";
-            appScreen.style.display = "flex";
-            editNameBox.style.display = "none";
-            setProfileMessage("");
-
-            if (user.isAnonymous) {
-                const guestLabel = activeGuestName || "Guest";
-                userEmailDisplay.textContent = "ضيف";
-                applyPlayerName(guestLabel);
-            } else {
-                const displayName = user.displayName || user.email.split("@")[0];
-                userEmailDisplay.textContent = formatShortEmail(user.email);
-                applyPlayerName(displayName);
-            }
-
-            if (typeof window.closeStoreView === "function") {
-                window.closeStoreView();
-            }
-
-            if (typeof window.resetGame === "function") {
-                window.resetGame();
-            }
+    window.getTranslation = getTranslation;
+
+    const themeToggleBtn = document.getElementById("theme-toggle-btn");
+    const langToggleBtn = document.getElementById("lang-toggle-btn");
+
+    function applyTheme(theme) {
+        currentTheme = theme === "light" ? "light" : "dark";
+        localStorage.setItem(THEME_STORAGE_KEY, currentTheme);
+        if (currentTheme === "light") {
+            document.body.classList.add("light-theme");
+            themeToggleBtn.textContent = getTranslation("themeToDark");
         } else {
-            authScreen.style.display = "flex";
-            appScreen.style.display = "none";
+            document.body.classList.remove("light-theme");
+            themeToggleBtn.textContent = getTranslation("themeToLight");
         }
-    });
-</script>
+    }
 
-<!-- Game, EGP Currency, Points, Rank Tiers + Rank Rewards, Sound, Random Starter, Undo & Direct Store Logic -->
-<script>
+    function applyLanguage(lang) {
+        currentLang = lang === "en" ? "en" : "ar";
+        localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+
+        document.documentElement.lang = currentLang;
+        document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+        document.title = getTranslation("pageTitle");
+
+        document.querySelectorAll("[data-i18n]").forEach(el => {
+            const key = el.getAttribute("data-i18n");
+            const val = getTranslation(key);
+            if (typeof val === "string") {
+                el.textContent = val;
+            }
+        });
+
+        document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+            const key = el.getAttribute("data-i18n-placeholder");
+            const val = getTranslation(key);
+            if (typeof val === "string") {
+                el.placeholder = val;
+            }
+        });
+
+        document.querySelectorAll(".toggle-pass-btn").forEach(btn => {
+            const input = document.getElementById(btn.dataset.target);
+            btn.textContent = input && input.type === "text" ? getTranslation("hidePass") : getTranslation("showPass");
+        });
+
+        langToggleBtn.textContent = getTranslation("langToggleLabel");
+        applyTheme(currentTheme);
+
+        if (typeof window.refreshAllPasswordRulesUI === "function") window.refreshAllPasswordRulesUI();
+        if (typeof renderScoreboard === "function") renderScoreboard();
+        if (typeof renderPlayerPointsAndRank === "function") renderPlayerPointsAndRank();
+        if (typeof renderStore === "function") renderStore();
+        if (typeof window.fetchGlobalLeaderboard === "function") window.fetchGlobalLeaderboard();
+        if (typeof winRuleBadge !== "undefined" && winRuleBadge) {
+            winRuleBadge.textContent = getTranslation("winRuleText")(winLength);
+        }
+        if (typeof gameActive !== "undefined" && gameActive && currentActiveView === "xoro") {
+            document.getElementById("status").textContent = `${getTranslation("turnStatus")} ${getPlayerLabel(currentPlayer)}`;
+        }
+    }
+
+    themeToggleBtn.addEventListener("click", () => {
+        applyTheme(currentTheme === "dark" ? "light" : "dark");
+    });
+
+    langToggleBtn.addEventListener("click", () => {
+        applyLanguage(currentLang === "ar" ? "en" : "ar");
+    });
+
+    /* ========================
+       2. X OR O Engine, Shared Coins & Game-Specific Store/Ranks/Points
+    ======================== */
     const WIN_LENGTH_BY_SIZE = {
         3: 3,
         4: 3,
@@ -1336,10 +1651,10 @@
         6: 5
     };
 
-    let humanPlayerName = "اللاعب";
-    let secondPlayerName = "اللاعب 2";
-    let opponentType = "bot"; // "bot" | "human"
-    let botDifficulty = "medium"; // "easy" | "medium" | "hard"
+    let humanPlayerName = getTranslation("defaultPlayer");
+    let secondPlayerName = getTranslation("defaultPlayer2");
+    let opponentType = "bot";
+    let botDifficulty = "medium";
     let currentPlayer = "X";
     let boardState = [];
     let moveHistory = [];
@@ -1349,26 +1664,75 @@
     let botTimer = null;
     let autoResetTimer = null;
 
-    /* Match Counter, Player Points, Rank Tiers & Rank Rewards */
+    const gamesHubSection = document.getElementById("games-hub-section");
+    const gameMainContent = document.getElementById("game-main-content");
+    const storeSection = document.getElementById("store-section");
+    const xoroControlsEl = document.getElementById("xoro-controls");
+    const gameSpecificStatsEl = document.getElementById("game-specific-stats");
+    const backToGameBtn = document.getElementById("back-to-game-btn");
+    const profileSectionEl = document.getElementById("profile-section");
+    const toggleProfileBtnEl = document.getElementById("toggle-profile-btn");
+    let currentActiveView = "hub";
+
+    function clearPendingGameTimers() {
+        if (botTimer) {
+            clearTimeout(botTimer);
+            botTimer = null;
+        }
+        if (autoResetTimer) {
+            clearTimeout(autoResetTimer);
+            autoResetTimer = null;
+        }
+    }
+
+    function openGamesHub() {
+        clearPendingGameTimers();
+        currentActiveView = "hub";
+        if (gamesHubSection) gamesHubSection.style.display = "flex";
+        if (gameMainContent) gameMainContent.style.display = "none";
+        if (storeSection) storeSection.style.display = "none";
+        if (xoroControlsEl) xoroControlsEl.style.display = "none";
+        if (gameSpecificStatsEl) gameSpecificStatsEl.style.display = "none";
+        if (profileSectionEl) profileSectionEl.classList.remove("hidden");
+        if (toggleProfileBtnEl) toggleProfileBtnEl.style.display = "block";
+        renderCoins();
+        if (typeof window.fetchGlobalLeaderboard === "function") {
+            window.fetchGlobalLeaderboard();
+        }
+    }
+    window.openGamesHub = openGamesHub;
+
+    function launchXoroGame() {
+        currentActiveView = "xoro";
+        if (gamesHubSection) gamesHubSection.style.display = "none";
+        if (storeSection) storeSection.style.display = "none";
+        if (gameMainContent) gameMainContent.style.display = "flex";
+        if (xoroControlsEl) xoroControlsEl.style.display = "block";
+        if (gameSpecificStatsEl) gameSpecificStatsEl.style.display = "block";
+        if (profileSectionEl) profileSectionEl.classList.add("hidden");
+        if (toggleProfileBtnEl) toggleProfileBtnEl.style.display = "none";
+        resetGame();
+    }
+    window.launchXoroGame = launchXoroGame;
+
     let matchWinsX = 0;
     let matchWinsO = 0;
     let matchDraws = 0;
 
-    const PLAYER_POINTS_KEY = "xoro_player_points_v1";
-    const CLAIMED_RANKS_KEY = "xoro_claimed_ranks_v1";
+    const PLAYER_POINTS_KEY = "xoro_game_points_v1";
+    const CLAIMED_RANKS_KEY = "xoro_game_claimed_ranks_v1";
     let playerPoints = parseInt(localStorage.getItem(PLAYER_POINTS_KEY) || "0", 10);
     let claimedRanks = JSON.parse(localStorage.getItem(CLAIMED_RANKS_KEY) || "[]");
 
-    // الترتيب من الأعلى للأدنى لتحديد الرتبة الحالية ومكافآتها
     const RANK_TIERS = [
-        { id: "champion", name: "بطل اللعبة", minExclusive: 2500, reward: 250 },
-        { id: "legend",   name: "أسطوري",     minPoints: 1500,    reward: 150 },
-        { id: "global",   name: "عالمي",      minPoints: 1000,    reward: 100 },
-        { id: "pro",      name: "محترف",      minPoints: 500,     reward: 60 },
-        { id: "semipro",  name: "شبه محترف", minPoints: 200,     reward: 35 },
-        { id: "amateur",  name: "هاوي",        minPoints: 50,      reward: 20 },
-        { id: "beginner", name: "مبتدئ",      minPoints: 10,      reward: 10 },
-        { id: "newbie",   name: "جديد",       minPoints: -Infinity, reward: 0 }
+        { id: "champion", minExclusive: 2500, reward: 250 },
+        { id: "legend",   minPoints: 1500,    reward: 150 },
+        { id: "global",   minPoints: 1000,    reward: 100 },
+        { id: "pro",      minPoints: 500,     reward: 60 },
+        { id: "semipro",  minPoints: 200,     reward: 35 },
+        { id: "amateur",  minPoints: 50,      reward: 20 },
+        { id: "beginner", minPoints: 10,      reward: 10 },
+        { id: "newbie",   minPoints: -Infinity, reward: 0 }
     ];
 
     function getRankTierByPoints(pts) {
@@ -1381,6 +1745,20 @@
         }
         return RANK_TIERS[RANK_TIERS.length - 1];
     }
+
+    function getLocalizedRankName(tierId) {
+        const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.ar;
+        return (dict.ranks && dict.ranks[tierId]) || tierId;
+    }
+
+    window.getRankNameForPoints = function(pts) {
+        const tier = getRankTierByPoints(pts);
+        return getLocalizedRankName(tier.id);
+    };
+
+    window.getCurrentPlayerPoints = function() {
+        return playerPoints;
+    };
 
     const promoBannerEl = document.getElementById("rank-promo-banner");
     let promoBannerTimer = null;
@@ -1400,8 +1778,9 @@
             el.textContent = playerPoints;
         });
         const tier = getRankTierByPoints(playerPoints);
+        const rankLabel = getLocalizedRankName(tier.id);
         document.querySelectorAll(".player-rank-label").forEach(el => {
-            el.textContent = tier.name;
+            el.textContent = rankLabel;
         });
     }
 
@@ -1411,7 +1790,8 @@
             claimedRanks.push(tier.id);
             localStorage.setItem(CLAIMED_RANKS_KEY, JSON.stringify(claimedRanks));
             addCoins(tier.reward);
-            showRankPromoBanner(`🏅 ترقيت إلى "${tier.name}"! مكافأة: +${tier.reward} جنيه`);
+            const rankName = getLocalizedRankName(tier.id);
+            showRankPromoBanner(getTranslation("rankPromoMsg")(rankName, tier.reward));
             return tier.reward;
         }
         return 0;
@@ -1421,20 +1801,18 @@
         playerPoints += delta;
         localStorage.setItem(PLAYER_POINTS_KEY, String(playerPoints));
         renderPlayerPointsAndRank();
+        if (typeof window.syncPlayerToGlobalLeaderboard === "function") {
+            window.syncPlayerToGlobalLeaderboard(playerPoints);
+        }
         return evaluateRankUpRewards();
     }
 
-    /* Sound Effects (Web Audio API) */
     let audioCtx = null;
     function getAudioContext() {
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (!Ctx) return null;
-        if (!audioCtx) {
-            audioCtx = new Ctx();
-        }
-        if (audioCtx.state === "suspended") {
-            audioCtx.resume().catch(() => {});
-        }
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
         return audioCtx;
     }
 
@@ -1470,16 +1848,41 @@
         playTone(392.00, 0.16, 0.20, "sine", 0.12);
     }
 
-    /* EGP Balance & Inventory System */
-    const COINS_STORAGE_KEY = "xoro_coins_v1";
+    const SHARED_COINS_KEY = "platform_shared_coins_v1";
     const UNDO_CHARGES_KEY = "xoro_undo_charges_v1";
     const OWNED_ITEMS_KEY = "xoro_owned_items_v1";
     const EQUIPPED_ITEMS_KEY = "xoro_equipped_items_v1";
 
-    let coins = parseInt(localStorage.getItem(COINS_STORAGE_KEY) || "0", 10);
+    let coins = parseInt(localStorage.getItem(SHARED_COINS_KEY) || "0", 10);
     let undoCharges = parseInt(localStorage.getItem(UNDO_CHARGES_KEY) || "0", 10);
     let ownedItems = JSON.parse(localStorage.getItem(OWNED_ITEMS_KEY) || "[]");
     let equippedItems = JSON.parse(localStorage.getItem(EQUIPPED_ITEMS_KEY) || "{}");
+
+    function wipeAllSessionProgress() {
+        coins = 0;
+        playerPoints = 0;
+        claimedRanks = [];
+        undoCharges = 0;
+        ownedItems = [];
+        equippedItems = {};
+        matchWinsX = 0;
+        matchWinsO = 0;
+        matchDraws = 0;
+
+        localStorage.removeItem(SHARED_COINS_KEY);
+        localStorage.removeItem(PLAYER_POINTS_KEY);
+        localStorage.removeItem(CLAIMED_RANKS_KEY);
+        localStorage.removeItem(UNDO_CHARGES_KEY);
+        localStorage.removeItem(OWNED_ITEMS_KEY);
+        localStorage.removeItem(EQUIPPED_ITEMS_KEY);
+
+        renderCoins();
+        renderPlayerPointsAndRank();
+        updateUndoUI();
+        applyEquippedCosmetics();
+        renderScoreboard();
+    }
+    window.wipeAllSessionProgress = wipeAllSessionProgress;
 
     const undoMoveBtn = document.getElementById("undo-move-btn");
     const undoCountDisplay = document.getElementById("undo-count-display");
@@ -1510,7 +1913,7 @@
     function addCoins(amount) {
         if (!amount || amount <= 0) return;
         coins += amount;
-        localStorage.setItem(COINS_STORAGE_KEY, String(coins));
+        localStorage.setItem(SHARED_COINS_KEY, String(coins));
         renderCoins();
     }
 
@@ -1518,12 +1921,11 @@
         if (amount <= 0) return true;
         if (coins < amount) return false;
         coins -= amount;
-        localStorage.setItem(COINS_STORAGE_KEY, String(coins));
+        localStorage.setItem(SHARED_COINS_KEY, String(coins));
         renderCoins();
         return true;
     }
 
-    // الفوز = 10 جنيه | التعادل = 5 جنيه | الخسارة = 0 (ضد الكمبيوتر فقط)
     function rewardMatchResult(result) {
         if (opponentType !== "bot") return 0;
         if (result === "win") {
@@ -1570,8 +1972,6 @@
     const difficultySelect = document.getElementById("difficulty-select");
     const modeSelect = document.getElementById("mode-select");
     const winRuleBadge = document.getElementById("win-rule-badge");
-    const gameMainContent = document.getElementById("game-main-content");
-    const storeSection = document.getElementById("store-section");
 
     const scoreXLabel = document.getElementById("score-x-label");
     const scoreOLabel = document.getElementById("score-o-label");
@@ -1581,17 +1981,17 @@
 
     function getSecondPlayerLabel() {
         const val = (player2NameInput?.value || "").trim();
-        return val || "اللاعب 2";
+        return val || getTranslation("defaultPlayer2");
     }
 
     function getPlayerLabel(symbol) {
-        if (symbol === "X") return humanPlayerName || "اللاعب";
-        return opponentType === "bot" ? "الكمبيوتر" : getSecondPlayerLabel();
+        if (symbol === "X") return humanPlayerName || getTranslation("defaultPlayer");
+        return opponentType === "bot" ? getTranslation("computerLabel") : getSecondPlayerLabel();
     }
 
     function renderScoreboard() {
-        if (scoreXLabel) scoreXLabel.textContent = humanPlayerName || "اللاعب";
-        if (scoreOLabel) scoreOLabel.textContent = opponentType === "bot" ? "الكمبيوتر" : getSecondPlayerLabel();
+        if (scoreXLabel) scoreXLabel.textContent = humanPlayerName || getTranslation("defaultPlayer");
+        if (scoreOLabel) scoreOLabel.textContent = opponentType === "bot" ? getTranslation("computerLabel") : getSecondPlayerLabel();
         if (scoreXVal) scoreXVal.textContent = matchWinsX;
         if (scoreOVal) scoreOVal.textContent = matchWinsO;
         if (scoreDrawVal) scoreDrawVal.textContent = matchDraws;
@@ -1612,20 +2012,20 @@
     document.getElementById("close-privacy-btn").addEventListener("click", closePrivacy);
 
     privacyModal.addEventListener("click", (event) => {
-        if (event.target === privacyModal) {
-            closePrivacy();
+        if (event.target === privacyModal) closePrivacy();
+    });
+
+    toggleProfileBtnEl?.addEventListener("click", () => {
+        if (currentActiveView === "hub") {
+            profileSectionEl?.classList.toggle("hidden");
         }
     });
 
-    document.getElementById("toggle-profile-btn").addEventListener("click", () => {
-        document.getElementById("profile-section").classList.toggle("hidden");
-    });
-
     function setHumanPlayerName(name) {
-        humanPlayerName = (name && name.trim()) ? name.trim() : "اللاعب";
+        humanPlayerName = (name && name.trim()) ? name.trim() : getTranslation("defaultPlayer");
         renderScoreboard();
-        if (gameActive) {
-            document.getElementById("status").textContent = `دور اللاعب: ${getPlayerLabel(currentPlayer)}`;
+        if (gameActive && currentActiveView === "xoro") {
+            document.getElementById("status").textContent = `${getTranslation("turnStatus")} ${getPlayerLabel(currentPlayer)}`;
         }
     }
     window.setHumanPlayerName = setHumanPlayerName;
@@ -1644,7 +2044,7 @@
         secondPlayerName = getSecondPlayerLabel();
         renderScoreboard();
         if (gameActive && currentPlayer === "O" && opponentType === "human") {
-            document.getElementById("status").textContent = `دور اللاعب: ${getPlayerLabel("O")}`;
+            document.getElementById("status").textContent = `${getTranslation("turnStatus")} ${getPlayerLabel("O")}`;
         }
     });
 
@@ -1684,7 +2084,7 @@
 
         undoCharges -= 1;
         localStorage.setItem(UNDO_CHARGES_KEY, String(undoCharges));
-        document.getElementById("status").textContent = `دور اللاعب: ${getPlayerLabel(currentPlayer)}`;
+        document.getElementById("status").textContent = `${getTranslation("turnStatus")} ${getPlayerLabel(currentPlayer)}`;
         renderBoard();
         updateUndoUI();
     }
@@ -1692,45 +2092,35 @@
     undoMoveBtn?.addEventListener("click", undoLastMove);
 
     function scheduleAutoReset() {
-        if (autoResetTimer) {
-            clearTimeout(autoResetTimer);
-        }
+        if (autoResetTimer) clearTimeout(autoResetTimer);
         autoResetTimer = setTimeout(() => {
             autoResetTimer = null;
-            resetGame();
+            if (currentActiveView === "xoro") resetGame();
         }, 3000);
     }
 
     function triggerBotMoveIfNeeded() {
-        if (opponentType === "bot" && currentPlayer === "O" && gameActive) {
+        if (currentActiveView === "xoro" && opponentType === "bot" && currentPlayer === "O" && gameActive) {
             updateUndoUI();
             botTimer = setTimeout(() => {
                 botTimer = null;
+                if (currentActiveView !== "xoro") return;
                 const moveIdx = chooseBotMove();
-                if (moveIdx !== -1 && gameActive) {
-                    makeMove(moveIdx, "O");
-                }
+                if (moveIdx !== -1 && gameActive) makeMove(moveIdx, "O");
                 updateUndoUI();
             }, 320);
         }
     }
 
     function resetGame() {
-        if (botTimer) {
-            clearTimeout(botTimer);
-            botTimer = null;
-        }
-        if (autoResetTimer) {
-            clearTimeout(autoResetTimer);
-            autoResetTimer = null;
-        }
+        clearPendingGameTimers();
         boardSize = parseInt(modeSelect.value, 10) || 3;
         winLength = WIN_LENGTH_BY_SIZE[boardSize] || 3;
         opponentType = opponentSelect.value;
         botDifficulty = difficultySelect.value;
         difficultyGroup.style.display = opponentType === "bot" ? "block" : "none";
         player2Group.style.display = opponentType === "human" ? "block" : "none";
-        winRuleBadge.textContent = `المطلوب للفوز: ${winLength} متتالية`;
+        winRuleBadge.textContent = getTranslation("winRuleText")(winLength);
 
         renderScoreboard();
         renderPlayerPointsAndRank();
@@ -1738,7 +2128,7 @@
         gameActive = true;
         boardState = Array(boardSize * boardSize).fill("");
         moveHistory = [];
-        document.getElementById("status").textContent = `دور اللاعب: ${getPlayerLabel(currentPlayer)}`;
+        document.getElementById("status").textContent = `${getTranslation("turnStatus")} ${getPlayerLabel(currentPlayer)}`;
         renderBoard();
         updateUndoUI();
         triggerBotMoveIfNeeded();
@@ -1767,7 +2157,6 @@
     function handleCellClick(index) {
         if (boardState[index] !== "" || !gameActive) return;
         if (opponentType === "bot" && currentPlayer === "O") return;
-
         makeMove(index, currentPlayer);
     }
 
@@ -1788,13 +2177,7 @@
 
     function getWinningLines(size, k) {
         const lines = [];
-        const directions = [
-            [0, 1],  // أفقي
-            [1, 0],  // رأسي
-            [1, 1],  // قطري رئيسي
-            [1, -1]  // قطري فرعي
-        ];
-
+        const directions = [[0, 1], [1, 0], [1, 1], [1, -1]];
         for (let r = 0; r < size; r++) {
             for (let c = 0; c < size; c++) {
                 for (const [dr, dc] of directions) {
@@ -1817,9 +2200,7 @@
         const lines = getWinningLines(size, k);
         for (const line of lines) {
             const first = state[line[0]];
-            if (first && line.every(idx => state[idx] === first)) {
-                return first;
-            }
+            if (first && line.every(idx => state[idx] === first)) return first;
         }
         return null;
     }
@@ -1837,14 +2218,14 @@
                 if (winner === "X") {
                     const rankBonus = applyPlayerPointsDelta(3);
                     const earned = rewardMatchResult("win") + rankBonus;
-                    document.getElementById("status").textContent = `🎉 الفائز هو: ${getPlayerLabel(winner)} (+3 نقاط، +${earned} جنيه)`;
+                    document.getElementById("status").textContent = getTranslation("winBotStatus")(getPlayerLabel(winner), earned);
                 } else {
                     applyPlayerPointsDelta(-1);
                     rewardMatchResult("lose");
-                    document.getElementById("status").textContent = `🎉 الفائز هو: ${getPlayerLabel(winner)} (-1 نقطة)`;
+                    document.getElementById("status").textContent = getTranslation("loseBotStatus")(getPlayerLabel(winner));
                 }
             } else {
-                document.getElementById("status").textContent = `🎉 الفائز هو: ${getPlayerLabel(winner)}`;
+                document.getElementById("status").textContent = getTranslation("winHumanStatus")(getPlayerLabel(winner));
             }
             scheduleAutoReset();
             return true;
@@ -1859,16 +2240,16 @@
             if (opponentType === "bot") {
                 const rankBonus = applyPlayerPointsDelta(1);
                 const earned = rewardMatchResult("draw") + rankBonus;
-                document.getElementById("status").textContent = `🤝 تعادل! (+1 نقطة، +${earned} جنيه)`;
+                document.getElementById("status").textContent = getTranslation("drawBotStatus")(earned);
             } else {
-                document.getElementById("status").textContent = "🤝 تعادل!";
+                document.getElementById("status").textContent = getTranslation("drawHumanStatus");
             }
             scheduleAutoReset();
             return true;
         }
 
         currentPlayer = lastSymbol === "X" ? "O" : "X";
-        document.getElementById("status").textContent = `دور اللاعب: ${getPlayerLabel(currentPlayer)}`;
+        document.getElementById("status").textContent = `${getTranslation("turnStatus")} ${getPlayerLabel(currentPlayer)}`;
         return false;
     }
 
@@ -1884,9 +2265,7 @@
         for (const idx of getAvailableMoves(state)) {
             const copy = state.slice();
             copy[idx] = symbol;
-            if (checkWinnerOnBoard(copy, boardSize, winLength) === symbol) {
-                return idx;
-            }
+            if (checkWinnerOnBoard(copy, boardSize, winLength) === symbol) return idx;
         }
         return -1;
     }
@@ -1916,9 +2295,7 @@
         if (winner === "X") return -100000 + depth;
 
         const moves = getAvailableMoves(state);
-        if (moves.length === 0 || depth >= maxDepth) {
-            return scorePosition(state, "O");
-        }
+        if (moves.length === 0 || depth >= maxDepth) return scorePosition(state, "O");
 
         if (isMaximizing) {
             let best = -Infinity;
@@ -2001,17 +2378,20 @@
                 bestMove = idx;
             }
         }
-
         return bestMove;
     }
 
-    /* Direct Store Logic (بالجنيه وبدون سلة مشتريات) */
     const STORE_PRODUCTS = [
-        { id: "neon-x", name: "ثيم X النيون", price: 50, tag: "✦ X", slot: "xStyle" },
-        { id: "royal-o", name: "ثيم O الملكي", price: 50, tag: "◯ O", slot: "oStyle" },
-        { id: "undo-single", name: "تراجع مرة واحدة", price: 30, tag: "↩", slot: "consumable" },
-        { id: "vip-badge", name: "شارة اللاعب المميز", price: 100, tag: "★", slot: "badge" }
+        { id: "neon-x", price: 50, tag: "✦ X", slot: "xStyle" },
+        { id: "royal-o", price: 50, tag: "◯ O", slot: "oStyle" },
+        { id: "undo-single", price: 30, tag: "↩", slot: "consumable" },
+        { id: "vip-badge", price: 100, tag: "★", slot: "badge" }
     ];
+
+    function getProductName(productId) {
+        const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.ar;
+        return (dict.products && dict.products[productId]) || productId;
+    }
 
     const storeProductsEl = document.getElementById("store-products");
     const storeMsgEl = document.getElementById("store-msg");
@@ -2023,7 +2403,13 @@
     }
 
     function openStoreView() {
+        currentActiveView = "store";
+        if (gamesHubSection) gamesHubSection.style.display = "none";
         if (gameMainContent) gameMainContent.style.display = "none";
+        if (xoroControlsEl) xoroControlsEl.style.display = "block";
+        if (gameSpecificStatsEl) gameSpecificStatsEl.style.display = "block";
+        if (profileSectionEl) profileSectionEl.classList.add("hidden");
+        if (toggleProfileBtnEl) toggleProfileBtnEl.style.display = "none";
         if (storeSection) {
             storeSection.style.display = "block";
             setStoreMessage("");
@@ -2035,23 +2421,17 @@
         }
     }
 
-    function closeStoreView() {
-        if (storeSection) storeSection.style.display = "none";
-        if (gameMainContent) gameMainContent.style.display = "flex";
-        updateUndoUI();
-    }
-    window.closeStoreView = closeStoreView;
-
     function toggleEquipItem(productId) {
         const product = STORE_PRODUCTS.find(item => item.id === productId);
         if (!product || product.slot === "consumable") return;
+        const pName = getProductName(productId);
 
         if (equippedItems[product.slot] === productId) {
             delete equippedItems[product.slot];
-            setStoreMessage(`تم إلغاء تفعيل: ${product.name}`, true);
+            setStoreMessage(getTranslation("storeDeactivated")(pName), true);
         } else {
             equippedItems[product.slot] = productId;
-            setStoreMessage(`تم تفعيل: ${product.name}`, true);
+            setStoreMessage(getTranslation("storeEquipped")(pName), true);
         }
         localStorage.setItem(EQUIPPED_ITEMS_KEY, JSON.stringify(equippedItems));
         applyEquippedCosmetics();
@@ -2061,6 +2441,7 @@
     function buyProductDirectly(productId) {
         const product = STORE_PRODUCTS.find(item => item.id === productId);
         if (!product) return;
+        const pName = getProductName(productId);
 
         if (product.slot !== "consumable" && ownedItems.includes(productId)) {
             toggleEquipItem(productId);
@@ -2068,13 +2449,13 @@
         }
 
         if (!spendCoins(product.price)) {
-            setStoreMessage(`رصيدك غير كافٍ! تحتاج إلى ${product.price - coins} جنيه إضافية لشراء "${product.name}".`, false);
+            setStoreMessage(getTranslation("storeNotEnough")(product.price - coins, pName), false);
             return;
         }
 
         if (product.id === "undo-single") {
             addUndoCharges(1);
-            setStoreMessage(`تم شراء تراجع واحد بنجاح! رصيد التراجع الحالي: ${undoCharges}`, true);
+            setStoreMessage(getTranslation("storeUndoSuccess")(undoCharges), true);
         } else {
             if (!ownedItems.includes(product.id)) {
                 ownedItems.push(product.id);
@@ -2083,7 +2464,7 @@
             localStorage.setItem(OWNED_ITEMS_KEY, JSON.stringify(ownedItems));
             localStorage.setItem(EQUIPPED_ITEMS_KEY, JSON.stringify(equippedItems));
             applyEquippedCosmetics();
-            setStoreMessage(`تم شراء وتفعيل "${product.name}" بنجاح!`, true);
+            setStoreMessage(getTranslation("storeBuySuccess")(pName), true);
         }
 
         renderStore();
@@ -2091,14 +2472,15 @@
 
     function renderStore() {
         storeProductsEl.innerHTML = STORE_PRODUCTS.map(product => {
+            const pName = getProductName(product.id);
             const isOwned = product.slot !== "consumable" && ownedItems.includes(product.id);
             const isEquipped = product.slot !== "consumable" && equippedItems[product.slot] === product.id;
 
-            let actionBtn = `<button type="button" class="btn btn-primary btn-sm" style="margin: 0;" onclick="buyProductDirectly('${product.id}')">شراء الآن (${product.price} جنيه)</button>`;
+            let actionBtn = `<button type="button" class="btn btn-primary btn-sm" style="margin: 0;" onclick="buyProductDirectly('${product.id}')">${getTranslation("buyNowBtn")(product.price)}</button>`;
             if (isOwned) {
                 actionBtn = `
                     <button type="button" class="btn ${isEquipped ? "btn-danger" : "btn-secondary"} btn-sm" style="margin: 0;" onclick="toggleEquipItem('${product.id}')">
-                        ${isEquipped ? "إلغاء التفعيل" : "تفعيل المظهر"}
+                        ${isEquipped ? getTranslation("deactivateBtn") : getTranslation("activateBtn")}
                     </button>
                 `;
             }
@@ -2107,8 +2489,8 @@
                 <div class="product-card">
                     <div>
                         <div class="product-badge">${product.tag}</div>
-                        <h4 style="margin: 6px 0;">${product.name}</h4>
-                        <div class="product-price">${isOwned ? (isEquipped ? "مُفعّل ✓" : "مملوك ✓") : product.price + " جنيه"}</div>
+                        <h4 style="margin: 6px 0;">${pName}</h4>
+                        <div class="product-price">${isOwned ? (isEquipped ? getTranslation("equippedTag") : getTranslation("ownedTag")) : product.price + " " + getTranslation("currencyUnit")}</div>
                     </div>
                     ${actionBtn}
                 </div>
@@ -2116,17 +2498,627 @@
         }).join("");
     }
 
+    document.getElementById("open-hub-btn")?.addEventListener("click", openGamesHub);
+    document.getElementById("play-xoro-btn")?.addEventListener("click", launchXoroGame);
     document.getElementById("open-store-btn")?.addEventListener("click", openStoreView);
-    document.getElementById("back-to-game-btn")?.addEventListener("click", closeStoreView);
+    backToGameBtn?.addEventListener("click", launchXoroGame);
 
     window.buyProductDirectly = buyProductDirectly;
     window.toggleEquipItem = toggleEquipItem;
 
+    applyLanguage(currentLang);
+    applyTheme(currentTheme);
     renderCoins();
     renderPlayerPointsAndRank();
     updateUndoUI();
     applyEquippedCosmetics();
-    resetGame();
+    openGamesHub();
+</script>
+
+<!-- 2. نظام إدارة الحسابات ولوحة الصدارة المحلي (بدون Firebase) -->
+<script>
+    (function () {
+        const ACCOUNTS_KEY = "platform_local_accounts_v1";
+        const SESSION_KEY = "platform_local_session_v1";
+        const LB_KEY = "platform_local_leaderboard_v1";
+
+        const authScreen = document.getElementById("auth-screen");
+        const appScreen = document.getElementById("app-screen");
+        const tabLogin = document.getElementById("tab-login");
+        const tabSignup = document.getElementById("tab-signup");
+        const loginForm = document.getElementById("login-form");
+        const signupForm = document.getElementById("signup-form");
+        const loginEmailInput = document.getElementById("login-email");
+        const signupEmailInput = document.getElementById("signup-email");
+        const signupPassInput = document.getElementById("signup-password");
+        const loginPassInput = document.getElementById("login-password");
+        const guestNameInput = document.getElementById("guest-name");
+        const gmailDatalist = document.getElementById("gmail-suggestions");
+        const forgotPassBtn = document.getElementById("forgot-pass-btn");
+        const anonBtn = document.getElementById("anon-btn");
+        const logoutBtn = document.getElementById("logout-btn");
+        const logoutConfirmModal = document.getElementById("logout-confirm-modal");
+        const logoutConfirmDesc = document.getElementById("logout-confirm-desc");
+        const confirmLogoutYes = document.getElementById("confirm-logout-yes");
+        const confirmLogoutNo = document.getElementById("confirm-logout-no");
+        const authError = document.getElementById("auth-error");
+        const authInfo = document.getElementById("auth-info");
+
+        const usernameDisplay = document.getElementById("username");
+        const userEmailDisplay = document.getElementById("user-email");
+        const initialsDisplay = document.getElementById("initials");
+
+        const editNameTrigger = document.getElementById("edit-name-trigger");
+        const editNameBox = document.getElementById("edit-name-box");
+        const newNameInput = document.getElementById("new-name-input");
+        const saveNameBtn = document.getElementById("save-name-btn");
+        const cancelNameBtn = document.getElementById("cancel-name-btn");
+        const profileMsg = document.getElementById("profile-msg");
+
+        let activeGuestName = "";
+        let currentUserRef = null;
+
+        function t(key) {
+            return typeof window.getTranslation === "function" ? window.getTranslation(key) : key;
+        }
+
+        function clearMessages() {
+            authError.textContent = "";
+            authInfo.textContent = "";
+        }
+
+        function setError(msg) {
+            authInfo.textContent = "";
+            authError.textContent = msg || "";
+        }
+
+        function setInfo(msg) {
+            authError.textContent = "";
+            authInfo.textContent = msg || "";
+        }
+
+        function setProfileMessage(msg, isSuccess = false) {
+            profileMsg.style.color = isSuccess ? "var(--success-color)" : "var(--danger-color)";
+            profileMsg.textContent = msg || "";
+        }
+
+        function formatShortEmail(email) {
+            if (!email) return "";
+            const prefix = email.slice(0, 3);
+            return `${prefix}***`;
+        }
+
+        function applyPlayerName(name) {
+            const cleanName = (name || t("defaultPlayer")).trim();
+            usernameDisplay.textContent = cleanName;
+            initialsDisplay.textContent = cleanName[0] ? cleanName[0].toUpperCase() : "X";
+            if (typeof window.setHumanPlayerName === "function") {
+                window.setHumanPlayerName(cleanName);
+            }
+        }
+
+        function isEnglishOnly(pass) {
+            return /^[A-Za-z0-9!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?~`]+$/.test(pass);
+        }
+
+        function hasUppercase(pass) {
+            return /[A-Z]/.test(pass);
+        }
+
+        function hasLowerAndNumber(pass) {
+            return /[a-z]/.test(pass) && /\d/.test(pass);
+        }
+
+        function hasMinLength8(pass) {
+            return pass.length >= 8;
+        }
+
+        function isValidSignupPassword(pass) {
+            return (
+                isEnglishOnly(pass) &&
+                hasUppercase(pass) &&
+                hasLowerAndNumber(pass) &&
+                hasMinLength8(pass)
+            );
+        }
+
+        function isValidEmailFormat(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        }
+
+        function updateRuleListUI(listId, pass) {
+            const listEl = document.getElementById(listId);
+            if (!listEl) return;
+
+            const checks = {
+                eng: isEnglishOnly(pass),
+                upper: hasUppercase(pass),
+                lowernum: hasLowerAndNumber(pass),
+                len8: hasMinLength8(pass)
+            };
+
+            listEl.querySelectorAll("li[data-rule]").forEach(li => {
+                const ruleKey = li.getAttribute("data-rule");
+                const passed = !!checks[ruleKey];
+                const iconEl = li.querySelector(".pass-rule-icon");
+
+                if (passed) {
+                    li.classList.add("rule-ok");
+                    li.classList.remove("rule-bad");
+                    if (iconEl) iconEl.textContent = "✓";
+                } else {
+                    li.classList.remove("rule-ok");
+                    li.classList.add("rule-bad");
+                    if (iconEl) iconEl.textContent = "✗";
+                }
+            });
+        }
+
+        function refreshAllPasswordRulesUI() {
+            updateRuleListUI("signup-pass-rules", signupPassInput ? signupPassInput.value : "");
+            updateRuleListUI("login-pass-rules", loginPassInput ? loginPassInput.value : "");
+        }
+        window.refreshAllPasswordRulesUI = refreshAllPasswordRulesUI;
+
+        signupPassInput?.addEventListener("input", () => {
+            updateRuleListUI("signup-pass-rules", signupPassInput.value);
+        });
+
+        loginPassInput?.addEventListener("input", () => {
+            updateRuleListUI("login-pass-rules", loginPassInput.value);
+        });
+
+        function getAccounts() {
+            try {
+                return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "[]");
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function saveAccounts(list) {
+            localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(list));
+        }
+
+        function getSession() {
+            try {
+                return JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+            } catch (_) {
+                return null;
+            }
+        }
+
+        function setSession(userObj) {
+            if (userObj) {
+                localStorage.setItem(SESSION_KEY, JSON.stringify(userObj));
+            } else {
+                localStorage.removeItem(SESSION_KEY);
+            }
+        }
+
+        function getLeaderboardRows() {
+            try {
+                return JSON.parse(localStorage.getItem(LB_KEY) || "[]");
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function saveLeaderboardRows(rows) {
+            localStorage.setItem(LB_KEY, JSON.stringify(rows));
+        }
+
+        function handleSignedInUser(user) {
+            currentUserRef = user;
+            if (user) {
+                authScreen.style.display = "none";
+                appScreen.style.display = "flex";
+                editNameBox.style.display = "none";
+                setProfileMessage("");
+
+                if (user.isAnonymous) {
+                    if (typeof window.wipeAllSessionProgress === "function") {
+                        window.wipeAllSessionProgress();
+                    }
+                    const guestLabel = activeGuestName || user.displayName || "Guest";
+                    userEmailDisplay.textContent = t("guestTag");
+                    applyPlayerName(guestLabel);
+                } else {
+                    const displayName = user.displayName || (user.email ? user.email.split("@")[0] : t("defaultPlayer"));
+                    userEmailDisplay.textContent = formatShortEmail(user.email);
+                    applyPlayerName(displayName);
+                }
+
+                syncPlayerToGlobalLeaderboard();
+
+                if (typeof window.openGamesHub === "function") {
+                    window.openGamesHub();
+                }
+            } else {
+                authScreen.style.display = "flex";
+                appScreen.style.display = "none";
+                refreshAllPasswordRulesUI();
+            }
+        }
+
+        function syncPlayerToGlobalLeaderboard(pointsOverride) {
+            if (!currentUserRef) return;
+            const pts = typeof pointsOverride === "number"
+                ? pointsOverride
+                : (typeof window.getCurrentPlayerPoints === "function" ? window.getCurrentPlayerPoints() : 0);
+            const displayName = usernameDisplay.textContent.trim() || t("defaultPlayer");
+
+            const entry = {
+                uid: currentUserRef.uid,
+                name: displayName,
+                points: pts,
+                isGuest: !!currentUserRef.isAnonymous
+            };
+
+            const rows = getLeaderboardRows().filter(r => r.uid !== entry.uid);
+            rows.push(entry);
+            saveLeaderboardRows(rows);
+        }
+        window.syncPlayerToGlobalLeaderboard = syncPlayerToGlobalLeaderboard;
+
+        function fetchGlobalLeaderboard() {
+            const tbody = document.getElementById("global-leaderboard-body");
+            if (!tbody) return;
+
+            let rows = getLeaderboardRows();
+            const currentPts = typeof window.getCurrentPlayerPoints === "function" ? window.getCurrentPlayerPoints() : 0;
+            const currentName = usernameDisplay.textContent.trim() || t("defaultPlayer");
+            const currentUid = currentUserRef ? currentUserRef.uid : "local-user";
+
+            if (!rows.some(r => r.uid === currentUid)) {
+                rows.push({
+                    uid: currentUid,
+                    name: currentName,
+                    points: currentPts,
+                    isGuest: currentUserRef ? !!currentUserRef.isAnonymous : false
+                });
+            } else {
+                rows = rows.map(r => r.uid === currentUid ? { ...r, name: currentName, points: currentPts } : r);
+            }
+
+            rows.sort((a, b) => (b.points || 0) - (a.points || 0));
+            rows = rows.slice(0, 10);
+
+            if (rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--muted-text);">${t("lbEmpty")}</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = rows.map((entry, idx) => {
+                const pos = idx + 1;
+                const posClass = pos === 1 ? "rank-pos-1" : (pos === 2 ? "rank-pos-2" : (pos === 3 ? "rank-pos-3" : ""));
+                const tierName = typeof window.getRankNameForPoints === "function" ? window.getRankNameForPoints(entry.points || 0) : "";
+                const isCurrent = entry.uid === currentUid;
+                const safeName = String(entry.name || t("defaultPlayer")).replace(/[<>&"']/g, "");
+                const guestLabel = entry.isGuest ? ` (${t("guestTag")})` : "";
+                const youTag = isCurrent ? ` • ${t("youTag")}` : "";
+
+                return `
+                    <tr class="${isCurrent ? "current-user-row" : ""}">
+                        <td><span class="rank-pos-badge ${posClass}">${pos}</span></td>
+                        <td>${safeName}${guestLabel}${youTag}</td>
+                        <td>${tierName}</td>
+                        <td style="color: var(--accent-color); font-weight: bold;">${entry.points || 0}</td>
+                    </tr>
+                `;
+            }).join("");
+        }
+        window.fetchGlobalLeaderboard = fetchGlobalLeaderboard;
+
+        document.getElementById("refresh-leaderboard-btn")?.addEventListener("click", () => {
+            syncPlayerToGlobalLeaderboard();
+            fetchGlobalLeaderboard();
+        });
+
+        function updateGmailSuggestions(value) {
+            const clean = value.trim();
+            if (!clean) {
+                gmailDatalist.innerHTML = "";
+                return;
+            }
+            const localPart = clean.includes("@") ? clean.split("@")[0] : clean;
+            if (!localPart) {
+                gmailDatalist.innerHTML = "";
+                return;
+            }
+            gmailDatalist.innerHTML = `<option value="${localPart}@gmail.com"></option>`;
+        }
+
+        loginEmailInput.addEventListener("input", (e) => updateGmailSuggestions(e.target.value));
+        signupEmailInput.addEventListener("input", (e) => updateGmailSuggestions(e.target.value));
+
+        function showSignupTab() {
+            tabSignup.classList.add("active");
+            tabLogin.classList.remove("active");
+            signupForm.style.display = "block";
+            loginForm.style.display = "none";
+            clearMessages();
+            refreshAllPasswordRulesUI();
+        }
+
+        function showLoginTab() {
+            tabLogin.classList.add("active");
+            tabSignup.classList.remove("active");
+            loginForm.style.display = "block";
+            signupForm.style.display = "none";
+            clearMessages();
+            refreshAllPasswordRulesUI();
+        }
+
+        tabSignup.addEventListener("click", showSignupTab);
+        tabLogin.addEventListener("click", showLoginTab);
+
+        document.querySelectorAll(".toggle-pass-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const input = document.getElementById(btn.dataset.target);
+                const isHidden = input.type === "password";
+                input.type = isHidden ? "text" : "password";
+                btn.textContent = isHidden ? t("hidePass") : t("showPass");
+            });
+        });
+
+        function isValidGuestName(name) {
+            return /^[A-Za-z0-9]+$/.test(name);
+        }
+
+        function normalizeUsername(name) {
+            return name.trim().toLowerCase();
+        }
+
+        loginForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            clearMessages();
+
+            const email = loginEmailInput.value.trim().toLowerCase();
+            const password = loginPassInput.value;
+            const agreed = document.getElementById("login-agree").checked;
+
+            if (!email || !isValidEmailFormat(email)) {
+                setError(t("errEnterEmail"));
+                return;
+            }
+
+            if (!password || !isEnglishOnly(password) || !hasUppercase(password)) {
+                setError(t("errPasswordError"));
+                return;
+            }
+
+            if (!agreed) {
+                setError(t("errAgreeTerms"));
+                return;
+            }
+
+            const account = getAccounts().find(a => a.email === email && a.password === password);
+            if (!account) {
+                setError(t("errLoginFailed"));
+                return;
+            }
+
+            const sessionUser = {
+                uid: account.uid,
+                email: account.email,
+                displayName: account.name,
+                isAnonymous: false
+            };
+            setSession(sessionUser);
+            handleSignedInUser(sessionUser);
+        });
+
+        forgotPassBtn.addEventListener("click", () => {
+            clearMessages();
+            const email = loginEmailInput.value.trim();
+            if (!email) {
+                setError(t("errForgotEmpty"));
+                return;
+            }
+            setInfo(t("infoForgotSent"));
+        });
+
+        signupForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            clearMessages();
+
+            const name = document.getElementById("signup-name").value.trim();
+            const email = signupEmailInput.value.trim().toLowerCase();
+            const password = signupPassInput.value;
+            const confirm = document.getElementById("signup-confirm").value;
+            const agreed = document.getElementById("signup-agree").checked;
+
+            if (!name) {
+                setError(t("errEnterName"));
+                return;
+            }
+
+            if (!email || !isValidEmailFormat(email)) {
+                setError(t("errEnterEmail"));
+                return;
+            }
+
+            if (!isValidSignupPassword(password)) {
+                setError(t("errPasswordError"));
+                return;
+            }
+
+            if (password !== confirm) {
+                setError(t("errPassMismatch"));
+                return;
+            }
+
+            if (!agreed) {
+                setError(t("errAgreeTerms"));
+                return;
+            }
+
+            const usernameKey = normalizeUsername(name);
+            const accounts = getAccounts();
+
+            if (accounts.some(a => normalizeUsername(a.name) === usernameKey)) {
+                setError(t("errNameTaken"));
+                return;
+            }
+
+            if (accounts.some(a => a.email === email)) {
+                setError(t("errEmailInUse"));
+                return;
+            }
+
+            const newAccount = {
+                uid: "user_" + Date.now(),
+                name,
+                email,
+                password
+            };
+            accounts.push(newAccount);
+            saveAccounts(accounts);
+
+            const sessionUser = {
+                uid: newAccount.uid,
+                email: newAccount.email,
+                displayName: newAccount.name,
+                isAnonymous: false
+            };
+            setSession(sessionUser);
+            handleSignedInUser(sessionUser);
+        });
+
+        anonBtn.addEventListener("click", () => {
+            clearMessages();
+
+            const guestName = guestNameInput.value.trim();
+            const guestAgreed = document.getElementById("guest-agree").checked;
+
+            if (!guestName) {
+                setError(t("errGuestEmpty"));
+                return;
+            }
+
+            if (!isValidGuestName(guestName)) {
+                setError(t("errGuestInvalid"));
+                return;
+            }
+
+            if (!guestAgreed) {
+                setError(t("errAgreeTerms"));
+                return;
+            }
+
+            if (typeof window.wipeAllSessionProgress === "function") {
+                window.wipeAllSessionProgress();
+            }
+
+            activeGuestName = guestName;
+            const guestUser = {
+                uid: "guest_" + Date.now(),
+                displayName: guestName,
+                email: "",
+                isAnonymous: true
+            };
+            setSession(guestUser);
+            handleSignedInUser(guestUser);
+        });
+
+        editNameTrigger.addEventListener("click", () => {
+            const isOpen = editNameBox.style.display === "block";
+            editNameBox.style.display = isOpen ? "none" : "block";
+            newNameInput.value = usernameDisplay.textContent;
+            setProfileMessage("");
+            if (!isOpen) newNameInput.focus();
+        });
+
+        cancelNameBtn.addEventListener("click", () => {
+            editNameBox.style.display = "none";
+            setProfileMessage("");
+        });
+
+        saveNameBtn.addEventListener("click", () => {
+            const updatedName = newNameInput.value.trim();
+            const currentName = usernameDisplay.textContent.trim();
+
+            if (!updatedName) {
+                setProfileMessage(t("errValidName"));
+                return;
+            }
+
+            if (currentUserRef && currentUserRef.isAnonymous && !isValidGuestName(updatedName)) {
+                setProfileMessage(t("errGuestInvalid"));
+                return;
+            }
+
+            const newKey = normalizeUsername(updatedName);
+            const accounts = getAccounts();
+
+            if (currentUserRef && !currentUserRef.isAnonymous) {
+                if (accounts.some(a => a.uid !== currentUserRef.uid && normalizeUsername(a.name) === newKey)) {
+                    setProfileMessage(t("errNameUsed"));
+                    return;
+                }
+                const updatedAccounts = accounts.map(a => a.uid === currentUserRef.uid ? { ...a, name: updatedName } : a);
+                saveAccounts(updatedAccounts);
+            }
+
+            if (currentUserRef) {
+                currentUserRef.displayName = updatedName;
+                if (currentUserRef.isAnonymous) activeGuestName = updatedName;
+                setSession(currentUserRef);
+            }
+
+            applyPlayerName(updatedName);
+            syncPlayerToGlobalLeaderboard();
+            fetchGlobalLeaderboard();
+            editNameBox.style.display = "none";
+            setProfileMessage(t("infoNameUpdated"), true);
+        });
+
+        logoutBtn.addEventListener("click", () => {
+            if (currentUserRef && currentUserRef.isAnonymous) {
+                logoutConfirmDesc.textContent = t("logoutGuestConfirmMsg");
+            } else {
+                logoutConfirmDesc.textContent = t("logoutConfirmMsg");
+            }
+            logoutConfirmModal.classList.add("open");
+        });
+
+        confirmLogoutNo.addEventListener("click", () => {
+            logoutConfirmModal.classList.remove("open");
+        });
+
+        logoutConfirmModal.addEventListener("click", (e) => {
+            if (e.target === logoutConfirmModal) {
+                logoutConfirmModal.classList.remove("open");
+            }
+        });
+
+        confirmLogoutYes.addEventListener("click", () => {
+            logoutConfirmModal.classList.remove("open");
+
+            const wasGuest = !!(currentUserRef && currentUserRef.isAnonymous);
+            const prevUid = currentUserRef ? currentUserRef.uid : null;
+
+            activeGuestName = "";
+            guestNameInput.value = "";
+            editNameBox.style.display = "none";
+            setSession(null);
+
+            if (wasGuest) {
+                if (prevUid) {
+                    saveLeaderboardRows(getLeaderboardRows().filter(r => r.uid !== prevUid));
+                }
+                if (typeof window.wipeAllSessionProgress === "function") {
+                    window.wipeAllSessionProgress();
+                }
+            }
+
+            handleSignedInUser(null);
+            showSignupTab();
+        });
+
+        handleSignedInUser(getSession());
+    })();
 </script>
 </body>
 </html>
