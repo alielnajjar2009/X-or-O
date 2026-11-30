@@ -1,0 +1,22 @@
+{
+  "name": "x-or-o-gaming-platform",
+  "version": "1.0.0",
+  "description": "X OR O Gaming Platform with Vercel Web Analytics",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve .",
+    "build": "echo 'No build step required for static HTML'",
+    "lint": "echo 'No linter configured'"
+  },
+  "keywords": [
+    "game",
+    "tic-tac-toe",
+    "x-or-o",
+    "gaming"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@vercel/analytics": "^1.3.1"
+  }
+}
