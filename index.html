@@ -980,29 +980,6 @@
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5625876781365288"
      crossorigin="anonymous"></script>
 </head>
-<script type="module">
-  // Import the functions you need from the SDKs you need
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
-  // TODO: Add SDKs for Firebase products that you want to use
-  // https://firebase.google.com/docs/web/setup#available-libraries
-
-  // Your web app's Firebase configuration
-  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-  const firebaseConfig = {
-    apiKey: "AIzaSyBemOqY8Y6pqYQ682TIj7YckVwhy-W1dHM",
-    authDomain: "yassen-gaming-platform.firebaseapp.com",
-    projectId: "yassen-gaming-platform",
-    storageBucket: "yassen-gaming-platform.firebasestorage.app",
-    messagingSenderId: "954403616176",
-    appId: "1:954403616176:web:2ee1e65d7d7501c7269275",
-    measurementId: "G-BB98GXJ8JH"
-  };
-
-  // Initialize Firebase
-  const app = initializeApp(firebaseConfig);
-  const analytics = getAnalytics(app);
-</script>
 <body>
 
 <div class="global-controls">
@@ -2541,460 +2518,561 @@
     openGamesHub();
 </script>
 
-<!-- 2. نظام إدارة الحسابات ولوحة الصدارة المحلي (بدون Firebase) -->
-<script>
-    (function () {
-        const ACCOUNTS_KEY = "platform_local_accounts_v1";
-        const SESSION_KEY = "platform_local_session_v1";
-        const LB_KEY = "platform_local_leaderboard_v1";
+<!-- 2. نظام إدارة الحسابات ولوحة الصدارة بـ Firebase Authentication (مع دعم احتياطي محلي) -->
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
+    import {
+        getAuth,
+        createUserWithEmailAndPassword,
+        signInWithEmailAndPassword,
+        signInAnonymously,
+        sendPasswordResetEmail,
+        onAuthStateChanged,
+        updateProfile,
+        signOut,
+        deleteUser
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
-        const authScreen = document.getElementById("auth-screen");
-        const appScreen = document.getElementById("app-screen");
-        const tabLogin = document.getElementById("tab-login");
-        const tabSignup = document.getElementById("tab-signup");
-        const loginForm = document.getElementById("login-form");
-        const signupForm = document.getElementById("signup-form");
-        const loginEmailInput = document.getElementById("login-email");
-        const signupEmailInput = document.getElementById("signup-email");
-        const signupPassInput = document.getElementById("signup-password");
-        const loginPassInput = document.getElementById("login-password");
-        const guestNameInput = document.getElementById("guest-name");
-        const gmailDatalist = document.getElementById("gmail-suggestions");
-        const forgotPassBtn = document.getElementById("forgot-pass-btn");
-        const anonBtn = document.getElementById("anon-btn");
-        const logoutBtn = document.getElementById("logout-btn");
-        const logoutConfirmModal = document.getElementById("logout-confirm-modal");
-        const logoutConfirmDesc = document.getElementById("logout-confirm-desc");
-        const confirmLogoutYes = document.getElementById("confirm-logout-yes");
-        const confirmLogoutNo = document.getElementById("confirm-logout-no");
-        const authError = document.getElementById("auth-error");
-        const authInfo = document.getElementById("auth-info");
+    const firebaseConfig = {
+        apiKey: "AIzaSyBemOqY8Y6pqYQ682TIj7YckVwhy-W1dHM",
+        authDomain: "yassen-gaming-platform.firebaseapp.com",
+        projectId: "yassen-gaming-platform",
+        storageBucket: "yassen-gaming-platform.firebasestorage.app",
+        messagingSenderId: "954403616176",
+        appId: "1:954403616176:web:2ee1e65d7d7501c7269275",
+        measurementId: "G-BB98GXJ8JH"
+    };
 
-        const usernameDisplay = document.getElementById("username");
-        const userEmailDisplay = document.getElementById("user-email");
-        const initialsDisplay = document.getElementById("initials");
+    const app = initializeApp(firebaseConfig);
+    try {
+        getAnalytics(app);
+    } catch (_) {}
 
-        const editNameTrigger = document.getElementById("edit-name-trigger");
-        const editNameBox = document.getElementById("edit-name-box");
-        const newNameInput = document.getElementById("new-name-input");
-        const saveNameBtn = document.getElementById("save-name-btn");
-        const cancelNameBtn = document.getElementById("cancel-name-btn");
-        const profileMsg = document.getElementById("profile-msg");
+    const auth = getAuth(app);
 
-        let activeGuestName = "";
-        let currentUserRef = null;
+    const ACCOUNTS_KEY = "platform_local_accounts_v1";
+    const SESSION_KEY = "platform_local_session_v1";
+    const LB_KEY = "platform_local_leaderboard_v1";
 
-        function t(key) {
-            return typeof window.getTranslation === "function" ? window.getTranslation(key) : key;
+    const authScreen = document.getElementById("auth-screen");
+    const appScreen = document.getElementById("app-screen");
+    const tabLogin = document.getElementById("tab-login");
+    const tabSignup = document.getElementById("tab-signup");
+    const loginForm = document.getElementById("login-form");
+    const signupForm = document.getElementById("signup-form");
+    const loginEmailInput = document.getElementById("login-email");
+    const signupEmailInput = document.getElementById("signup-email");
+    const signupPassInput = document.getElementById("signup-password");
+    const loginPassInput = document.getElementById("login-password");
+    const guestNameInput = document.getElementById("guest-name");
+    const gmailDatalist = document.getElementById("gmail-suggestions");
+    const forgotPassBtn = document.getElementById("forgot-pass-btn");
+    const anonBtn = document.getElementById("anon-btn");
+    const logoutBtn = document.getElementById("logout-btn");
+    const logoutConfirmModal = document.getElementById("logout-confirm-modal");
+    const logoutConfirmDesc = document.getElementById("logout-confirm-desc");
+    const confirmLogoutYes = document.getElementById("confirm-logout-yes");
+    const confirmLogoutNo = document.getElementById("confirm-logout-no");
+    const authError = document.getElementById("auth-error");
+    const authInfo = document.getElementById("auth-info");
+
+    const usernameDisplay = document.getElementById("username");
+    const userEmailDisplay = document.getElementById("user-email");
+    const initialsDisplay = document.getElementById("initials");
+
+    const editNameTrigger = document.getElementById("edit-name-trigger");
+    const editNameBox = document.getElementById("edit-name-box");
+    const newNameInput = document.getElementById("new-name-input");
+    const saveNameBtn = document.getElementById("save-name-btn");
+    const cancelNameBtn = document.getElementById("cancel-name-btn");
+    const profileMsg = document.getElementById("profile-msg");
+
+    let activeGuestName = "";
+    let currentUserRef = null;
+    let pendingSignupName = "";
+
+    function t(key) {
+        return typeof window.getTranslation === "function" ? window.getTranslation(key) : key;
+    }
+
+    function clearMessages() {
+        authError.textContent = "";
+        authInfo.textContent = "";
+    }
+
+    function setError(msg) {
+        authInfo.textContent = "";
+        authError.textContent = msg || "";
+    }
+
+    function setInfo(msg) {
+        authError.textContent = "";
+        authInfo.textContent = msg || "";
+    }
+
+    function setProfileMessage(msg, isSuccess = false) {
+        profileMsg.style.color = isSuccess ? "var(--success-color)" : "var(--danger-color)";
+        profileMsg.textContent = msg || "";
+    }
+
+    function formatShortEmail(email) {
+        if (!email) return "";
+        const prefix = email.slice(0, 3);
+        return `${prefix}***`;
+    }
+
+    function applyPlayerName(name) {
+        const cleanName = (name || t("defaultPlayer")).trim();
+        usernameDisplay.textContent = cleanName;
+        initialsDisplay.textContent = cleanName[0] ? cleanName[0].toUpperCase() : "X";
+        if (typeof window.setHumanPlayerName === "function") {
+            window.setHumanPlayerName(cleanName);
         }
+    }
 
-        function clearMessages() {
-            authError.textContent = "";
-            authInfo.textContent = "";
-        }
+    function isEnglishOnly(pass) {
+        return /^[A-Za-z0-9!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?~`]+$/.test(pass);
+    }
 
-        function setError(msg) {
-            authInfo.textContent = "";
-            authError.textContent = msg || "";
-        }
+    function hasUppercase(pass) {
+        return /[A-Z]/.test(pass);
+    }
 
-        function setInfo(msg) {
-            authError.textContent = "";
-            authInfo.textContent = msg || "";
-        }
+    function hasLowerAndNumber(pass) {
+        return /[a-z]/.test(pass) && /\d/.test(pass);
+    }
 
-        function setProfileMessage(msg, isSuccess = false) {
-            profileMsg.style.color = isSuccess ? "var(--success-color)" : "var(--danger-color)";
-            profileMsg.textContent = msg || "";
-        }
+    function hasMinLength8(pass) {
+        return pass.length >= 8;
+    }
 
-        function formatShortEmail(email) {
-            if (!email) return "";
-            const prefix = email.slice(0, 3);
-            return `${prefix}***`;
-        }
+    function isValidSignupPassword(pass) {
+        return (
+            isEnglishOnly(pass) &&
+            hasUppercase(pass) &&
+            hasLowerAndNumber(pass) &&
+            hasMinLength8(pass)
+        );
+    }
 
-        function applyPlayerName(name) {
-            const cleanName = (name || t("defaultPlayer")).trim();
-            usernameDisplay.textContent = cleanName;
-            initialsDisplay.textContent = cleanName[0] ? cleanName[0].toUpperCase() : "X";
-            if (typeof window.setHumanPlayerName === "function") {
-                window.setHumanPlayerName(cleanName);
+    function isValidEmailFormat(email) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    function updateRuleListUI(listId, pass) {
+        const listEl = document.getElementById(listId);
+        if (!listEl) return;
+
+        const checks = {
+            eng: isEnglishOnly(pass),
+            upper: hasUppercase(pass),
+            lowernum: hasLowerAndNumber(pass),
+            len8: hasMinLength8(pass)
+        };
+
+        listEl.querySelectorAll("li[data-rule]").forEach(li => {
+            const ruleKey = li.getAttribute("data-rule");
+            const passed = !!checks[ruleKey];
+            const iconEl = li.querySelector(".pass-rule-icon");
+
+            if (passed) {
+                li.classList.add("rule-ok");
+                li.classList.remove("rule-bad");
+                if (iconEl) iconEl.textContent = "✓";
+            } else {
+                li.classList.remove("rule-ok");
+                li.classList.add("rule-bad");
+                if (iconEl) iconEl.textContent = "✗";
             }
-        }
-
-        function isEnglishOnly(pass) {
-            return /^[A-Za-z0-9!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?~`]+$/.test(pass);
-        }
-
-        function hasUppercase(pass) {
-            return /[A-Z]/.test(pass);
-        }
-
-        function hasLowerAndNumber(pass) {
-            return /[a-z]/.test(pass) && /\d/.test(pass);
-        }
-
-        function hasMinLength8(pass) {
-            return pass.length >= 8;
-        }
-
-        function isValidSignupPassword(pass) {
-            return (
-                isEnglishOnly(pass) &&
-                hasUppercase(pass) &&
-                hasLowerAndNumber(pass) &&
-                hasMinLength8(pass)
-            );
-        }
-
-        function isValidEmailFormat(email) {
-            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-        }
-
-        function updateRuleListUI(listId, pass) {
-            const listEl = document.getElementById(listId);
-            if (!listEl) return;
-
-            const checks = {
-                eng: isEnglishOnly(pass),
-                upper: hasUppercase(pass),
-                lowernum: hasLowerAndNumber(pass),
-                len8: hasMinLength8(pass)
-            };
-
-            listEl.querySelectorAll("li[data-rule]").forEach(li => {
-                const ruleKey = li.getAttribute("data-rule");
-                const passed = !!checks[ruleKey];
-                const iconEl = li.querySelector(".pass-rule-icon");
-
-                if (passed) {
-                    li.classList.add("rule-ok");
-                    li.classList.remove("rule-bad");
-                    if (iconEl) iconEl.textContent = "✓";
-                } else {
-                    li.classList.remove("rule-ok");
-                    li.classList.add("rule-bad");
-                    if (iconEl) iconEl.textContent = "✗";
-                }
-            });
-        }
-
-        function refreshAllPasswordRulesUI() {
-            updateRuleListUI("signup-pass-rules", signupPassInput ? signupPassInput.value : "");
-            updateRuleListUI("login-pass-rules", loginPassInput ? loginPassInput.value : "");
-        }
-        window.refreshAllPasswordRulesUI = refreshAllPasswordRulesUI;
-
-        signupPassInput?.addEventListener("input", () => {
-            updateRuleListUI("signup-pass-rules", signupPassInput.value);
         });
+    }
 
-        loginPassInput?.addEventListener("input", () => {
-            updateRuleListUI("login-pass-rules", loginPassInput.value);
-        });
+    function refreshAllPasswordRulesUI() {
+        updateRuleListUI("signup-pass-rules", signupPassInput ? signupPassInput.value : "");
+        updateRuleListUI("login-pass-rules", loginPassInput ? loginPassInput.value : "");
+    }
+    window.refreshAllPasswordRulesUI = refreshAllPasswordRulesUI;
 
-        function getAccounts() {
-            try {
-                return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "[]");
-            } catch (_) {
-                return [];
-            }
+    signupPassInput?.addEventListener("input", () => {
+        updateRuleListUI("signup-pass-rules", signupPassInput.value);
+    });
+
+    loginPassInput?.addEventListener("input", () => {
+        updateRuleListUI("login-pass-rules", loginPassInput.value);
+    });
+
+    function getAccounts() {
+        try {
+            return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "[]");
+        } catch (_) {
+            return [];
         }
+    }
 
-        function saveAccounts(list) {
-            localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(list));
+    function saveAccounts(list) {
+        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(list));
+    }
+
+    function getSession() {
+        try {
+            return JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+        } catch (_) {
+            return null;
         }
+    }
 
-        function getSession() {
-            try {
-                return JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
-            } catch (_) {
-                return null;
-            }
+    function setSession(userObj) {
+        if (userObj) {
+            localStorage.setItem(SESSION_KEY, JSON.stringify(userObj));
+        } else {
+            localStorage.removeItem(SESSION_KEY);
         }
+    }
 
-        function setSession(userObj) {
-            if (userObj) {
-                localStorage.setItem(SESSION_KEY, JSON.stringify(userObj));
-            } else {
-                localStorage.removeItem(SESSION_KEY);
-            }
+    function getLeaderboardRows() {
+        try {
+            return JSON.parse(localStorage.getItem(LB_KEY) || "[]");
+        } catch (_) {
+            return [];
         }
+    }
 
-        function getLeaderboardRows() {
-            try {
-                return JSON.parse(localStorage.getItem(LB_KEY) || "[]");
-            } catch (_) {
-                return [];
-            }
-        }
+    function saveLeaderboardRows(rows) {
+        localStorage.setItem(LB_KEY, JSON.stringify(rows));
+    }
 
-        function saveLeaderboardRows(rows) {
-            localStorage.setItem(LB_KEY, JSON.stringify(rows));
-        }
+    function handleSignedInUser(user) {
+        currentUserRef = user;
+        if (user) {
+            authScreen.style.display = "none";
+            appScreen.style.display = "flex";
+            editNameBox.style.display = "none";
+            setProfileMessage("");
 
-        function handleSignedInUser(user) {
-            currentUserRef = user;
-            if (user) {
-                authScreen.style.display = "none";
-                appScreen.style.display = "flex";
-                editNameBox.style.display = "none";
-                setProfileMessage("");
-
-                if (user.isAnonymous) {
-                    if (typeof window.wipeAllSessionProgress === "function") {
-                        window.wipeAllSessionProgress();
-                    }
-                    const guestLabel = activeGuestName || user.displayName || "Guest";
-                    userEmailDisplay.textContent = t("guestTag");
-                    applyPlayerName(guestLabel);
-                } else {
-                    const displayName = user.displayName || (user.email ? user.email.split("@")[0] : t("defaultPlayer"));
-                    userEmailDisplay.textContent = formatShortEmail(user.email);
-                    applyPlayerName(displayName);
+            if (user.isAnonymous) {
+                if (typeof window.wipeAllSessionProgress === "function") {
+                    window.wipeAllSessionProgress();
                 }
-
-                syncPlayerToGlobalLeaderboard();
-
-                if (typeof window.openGamesHub === "function") {
-                    window.openGamesHub();
-                }
+                const guestLabel = activeGuestName || user.displayName || "Guest";
+                userEmailDisplay.textContent = t("guestTag");
+                applyPlayerName(guestLabel);
             } else {
-                authScreen.style.display = "flex";
-                appScreen.style.display = "none";
-                refreshAllPasswordRulesUI();
-            }
-        }
-
-        function syncPlayerToGlobalLeaderboard(pointsOverride) {
-            if (!currentUserRef) return;
-            const pts = typeof pointsOverride === "number"
-                ? pointsOverride
-                : (typeof window.getCurrentPlayerPoints === "function" ? window.getCurrentPlayerPoints() : 0);
-            const displayName = usernameDisplay.textContent.trim() || t("defaultPlayer");
-
-            const entry = {
-                uid: currentUserRef.uid,
-                name: displayName,
-                points: pts,
-                isGuest: !!currentUserRef.isAnonymous
-            };
-
-            const rows = getLeaderboardRows().filter(r => r.uid !== entry.uid);
-            rows.push(entry);
-            saveLeaderboardRows(rows);
-        }
-        window.syncPlayerToGlobalLeaderboard = syncPlayerToGlobalLeaderboard;
-
-        function fetchGlobalLeaderboard() {
-            const tbody = document.getElementById("global-leaderboard-body");
-            if (!tbody) return;
-
-            let rows = getLeaderboardRows();
-            const currentPts = typeof window.getCurrentPlayerPoints === "function" ? window.getCurrentPlayerPoints() : 0;
-            const currentName = usernameDisplay.textContent.trim() || t("defaultPlayer");
-            const currentUid = currentUserRef ? currentUserRef.uid : "local-user";
-
-            if (!rows.some(r => r.uid === currentUid)) {
-                rows.push({
-                    uid: currentUid,
-                    name: currentName,
-                    points: currentPts,
-                    isGuest: currentUserRef ? !!currentUserRef.isAnonymous : false
-                });
-            } else {
-                rows = rows.map(r => r.uid === currentUid ? { ...r, name: currentName, points: currentPts } : r);
+                const displayName = user.displayName || (user.email ? user.email.split("@")[0] : t("defaultPlayer"));
+                userEmailDisplay.textContent = formatShortEmail(user.email);
+                applyPlayerName(displayName);
             }
 
-            rows.sort((a, b) => (b.points || 0) - (a.points || 0));
-            rows = rows.slice(0, 10);
-
-            if (rows.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--muted-text);">${t("lbEmpty")}</td></tr>`;
-                return;
-            }
-
-            tbody.innerHTML = rows.map((entry, idx) => {
-                const pos = idx + 1;
-                const posClass = pos === 1 ? "rank-pos-1" : (pos === 2 ? "rank-pos-2" : (pos === 3 ? "rank-pos-3" : ""));
-                const tierName = typeof window.getRankNameForPoints === "function" ? window.getRankNameForPoints(entry.points || 0) : "";
-                const isCurrent = entry.uid === currentUid;
-                const safeName = String(entry.name || t("defaultPlayer")).replace(/[<>&"']/g, "");
-                const guestLabel = entry.isGuest ? ` (${t("guestTag")})` : "";
-                const youTag = isCurrent ? ` • ${t("youTag")}` : "";
-
-                return `
-                    <tr class="${isCurrent ? "current-user-row" : ""}">
-                        <td><span class="rank-pos-badge ${posClass}">${pos}</span></td>
-                        <td>${safeName}${guestLabel}${youTag}</td>
-                        <td>${tierName}</td>
-                        <td style="color: var(--accent-color); font-weight: bold;">${entry.points || 0}</td>
-                    </tr>
-                `;
-            }).join("");
-        }
-        window.fetchGlobalLeaderboard = fetchGlobalLeaderboard;
-
-        document.getElementById("refresh-leaderboard-btn")?.addEventListener("click", () => {
             syncPlayerToGlobalLeaderboard();
-            fetchGlobalLeaderboard();
-        });
 
-        function updateGmailSuggestions(value) {
-            const clean = value.trim();
-            if (!clean) {
-                gmailDatalist.innerHTML = "";
-                return;
+            if (typeof window.openGamesHub === "function") {
+                window.openGamesHub();
             }
-            const localPart = clean.includes("@") ? clean.split("@")[0] : clean;
-            if (!localPart) {
-                gmailDatalist.innerHTML = "";
-                return;
-            }
-            gmailDatalist.innerHTML = `<option value="${localPart}@gmail.com"></option>`;
-        }
-
-        loginEmailInput.addEventListener("input", (e) => updateGmailSuggestions(e.target.value));
-        signupEmailInput.addEventListener("input", (e) => updateGmailSuggestions(e.target.value));
-
-        function showSignupTab() {
-            tabSignup.classList.add("active");
-            tabLogin.classList.remove("active");
-            signupForm.style.display = "block";
-            loginForm.style.display = "none";
-            clearMessages();
+        } else {
+            authScreen.style.display = "flex";
+            appScreen.style.display = "none";
             refreshAllPasswordRulesUI();
         }
+    }
 
-        function showLoginTab() {
-            tabLogin.classList.add("active");
-            tabSignup.classList.remove("active");
-            loginForm.style.display = "block";
-            signupForm.style.display = "none";
-            clearMessages();
-            refreshAllPasswordRulesUI();
-        }
+    function syncPlayerToGlobalLeaderboard(pointsOverride) {
+        if (!currentUserRef) return;
+        const pts = typeof pointsOverride === "number"
+            ? pointsOverride
+            : (typeof window.getCurrentPlayerPoints === "function" ? window.getCurrentPlayerPoints() : 0);
+        const displayName = usernameDisplay.textContent.trim() || t("defaultPlayer");
 
-        tabSignup.addEventListener("click", showSignupTab);
-        tabLogin.addEventListener("click", showLoginTab);
+        const entry = {
+            uid: currentUserRef.uid,
+            name: displayName,
+            points: pts,
+            isGuest: !!currentUserRef.isAnonymous
+        };
 
-        document.querySelectorAll(".toggle-pass-btn").forEach(btn => {
-            btn.addEventListener("click", () => {
-                const input = document.getElementById(btn.dataset.target);
-                const isHidden = input.type === "password";
-                input.type = isHidden ? "text" : "password";
-                btn.textContent = isHidden ? t("hidePass") : t("showPass");
+        const rows = getLeaderboardRows().filter(r => r.uid !== entry.uid);
+        rows.push(entry);
+        saveLeaderboardRows(rows);
+    }
+    window.syncPlayerToGlobalLeaderboard = syncPlayerToGlobalLeaderboard;
+
+    function fetchGlobalLeaderboard() {
+        const tbody = document.getElementById("global-leaderboard-body");
+        if (!tbody) return;
+
+        let rows = getLeaderboardRows();
+        const currentPts = typeof window.getCurrentPlayerPoints === "function" ? window.getCurrentPlayerPoints() : 0;
+        const currentName = usernameDisplay.textContent.trim() || t("defaultPlayer");
+        const currentUid = currentUserRef ? currentUserRef.uid : "local-user";
+
+        if (!rows.some(r => r.uid === currentUid)) {
+            rows.push({
+                uid: currentUid,
+                name: currentName,
+                points: currentPts,
+                isGuest: currentUserRef ? !!currentUserRef.isAnonymous : false
             });
+        } else {
+            rows = rows.map(r => r.uid === currentUid ? { ...r, name: currentName, points: currentPts } : r);
+        }
+
+        rows.sort((a, b) => (b.points || 0) - (a.points || 0));
+        rows = rows.slice(0, 10);
+
+        if (rows.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--muted-text);">${t("lbEmpty")}</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = rows.map((entry, idx) => {
+            const pos = idx + 1;
+            const posClass = pos === 1 ? "rank-pos-1" : (pos === 2 ? "rank-pos-2" : (pos === 3 ? "rank-pos-3" : ""));
+            const tierName = typeof window.getRankNameForPoints === "function" ? window.getRankNameForPoints(entry.points || 0) : "";
+            const isCurrent = entry.uid === currentUid;
+            const safeName = String(entry.name || t("defaultPlayer")).replace(/[<>&"']/g, "");
+            const guestLabel = entry.isGuest ? ` (${t("guestTag")})` : "";
+            const youTag = isCurrent ? ` • ${t("youTag")}` : "";
+
+            return `
+                <tr class="${isCurrent ? "current-user-row" : ""}">
+                    <td><span class="rank-pos-badge ${posClass}">${pos}</span></td>
+                    <td>${safeName}${guestLabel}${youTag}</td>
+                    <td>${tierName}</td>
+                    <td style="color: var(--accent-color); font-weight: bold;">${entry.points || 0}</td>
+                </tr>
+            `;
+        }).join("");
+    }
+    window.fetchGlobalLeaderboard = fetchGlobalLeaderboard;
+
+    document.getElementById("refresh-leaderboard-btn")?.addEventListener("click", () => {
+        syncPlayerToGlobalLeaderboard();
+        fetchGlobalLeaderboard();
+    });
+
+    function updateGmailSuggestions(value) {
+        const clean = value.trim();
+        if (!clean) {
+            gmailDatalist.innerHTML = "";
+            return;
+        }
+        const localPart = clean.includes("@") ? clean.split("@")[0] : clean;
+        if (!localPart) {
+            gmailDatalist.innerHTML = "";
+            return;
+        }
+        gmailDatalist.innerHTML = `<option value="${localPart}@gmail.com"></option>`;
+    }
+
+    loginEmailInput.addEventListener("input", (e) => updateGmailSuggestions(e.target.value));
+    signupEmailInput.addEventListener("input", (e) => updateGmailSuggestions(e.target.value));
+
+    function showSignupTab() {
+        tabSignup.classList.add("active");
+        tabLogin.classList.remove("active");
+        signupForm.style.display = "block";
+        loginForm.style.display = "none";
+        clearMessages();
+        refreshAllPasswordRulesUI();
+    }
+
+    function showLoginTab() {
+        tabLogin.classList.add("active");
+        tabSignup.classList.remove("active");
+        loginForm.style.display = "block";
+        signupForm.style.display = "none";
+        clearMessages();
+        refreshAllPasswordRulesUI();
+    }
+
+    tabSignup.addEventListener("click", showSignupTab);
+    tabLogin.addEventListener("click", showLoginTab);
+
+    document.querySelectorAll(".toggle-pass-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            const input = document.getElementById(btn.dataset.target);
+            const isHidden = input.type === "password";
+            input.type = isHidden ? "text" : "password";
+            btn.textContent = isHidden ? t("hidePass") : t("showPass");
         });
+    });
 
-        function isValidGuestName(name) {
-            return /^[A-Za-z0-9]+$/.test(name);
+    function isValidGuestName(name) {
+        return /^[A-Za-z0-9]+$/.test(name);
+    }
+
+    function normalizeUsername(name) {
+        return name.trim().toLowerCase();
+    }
+
+    function mapFirebaseAuthError(err) {
+        const code = err?.code || "";
+        if (code === "auth/email-already-in-use") return t("errEmailInUse");
+        if (code === "auth/invalid-email") return t("errEnterEmail");
+        if (code === "auth/weak-password") return t("errPasswordError");
+        if (
+            code === "auth/invalid-credential" ||
+            code === "auth/user-not-found" ||
+            code === "auth/wrong-password"
+        ) {
+            return t("errLoginFailed");
+        }
+        return err?.message || t("errLoginFailed");
+    }
+
+    function isOfflineOrNetworkError(err) {
+        const code = err?.code || "";
+        return (
+            !navigator.onLine ||
+            code === "auth/network-request-failed" ||
+            code === "auth/internal-error"
+        );
+    }
+
+    loginForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        clearMessages();
+
+        const email = loginEmailInput.value.trim().toLowerCase();
+        const password = loginPassInput.value;
+        const agreed = document.getElementById("login-agree").checked;
+
+        if (!email || !isValidEmailFormat(email)) {
+            setError(t("errEnterEmail"));
+            return;
         }
 
-        function normalizeUsername(name) {
-            return name.trim().toLowerCase();
+        if (!password || !isEnglishOnly(password) || !hasUppercase(password)) {
+            setError(t("errPasswordError"));
+            return;
         }
 
-        loginForm.addEventListener("submit", (e) => {
-            e.preventDefault();
-            clearMessages();
+        if (!agreed) {
+            setError(t("errAgreeTerms"));
+            return;
+        }
 
-            const email = loginEmailInput.value.trim().toLowerCase();
-            const password = loginPassInput.value;
-            const agreed = document.getElementById("login-agree").checked;
+        const submitBtn = document.getElementById("login-submit-btn");
+        submitBtn.disabled = true;
 
-            if (!email || !isValidEmailFormat(email)) {
-                setError(t("errEnterEmail"));
-                return;
-            }
-
-            if (!password || !isEnglishOnly(password) || !hasUppercase(password)) {
-                setError(t("errPasswordError"));
-                return;
-            }
-
-            if (!agreed) {
-                setError(t("errAgreeTerms"));
-                return;
-            }
-
-            const account = getAccounts().find(a => a.email === email && a.password === password);
-            if (!account) {
-                setError(t("errLoginFailed"));
-                return;
-            }
-
+        try {
+            const cred = await signInWithEmailAndPassword(auth, email, password);
+            const fbUser = cred.user;
+            const localMatch = getAccounts().find(a => a.email === email);
+            const resolvedName = fbUser.displayName || localMatch?.name || email.split("@")[0];
             const sessionUser = {
-                uid: account.uid,
-                email: account.email,
-                displayName: account.name,
+                uid: fbUser.uid,
+                email: fbUser.email || email,
+                displayName: resolvedName,
                 isAnonymous: false
             };
             setSession(sessionUser);
             handleSignedInUser(sessionUser);
-        });
-
-        forgotPassBtn.addEventListener("click", () => {
-            clearMessages();
-            const email = loginEmailInput.value.trim();
-            if (!email) {
-                setError(t("errForgotEmpty"));
-                return;
+        } catch (err) {
+            if (isOfflineOrNetworkError(err)) {
+                const account = getAccounts().find(a => a.email === email && a.password === password);
+                if (account) {
+                    const sessionUser = {
+                        uid: account.uid,
+                        email: account.email,
+                        displayName: account.name,
+                        isAnonymous: false
+                    };
+                    setSession(sessionUser);
+                    handleSignedInUser(sessionUser);
+                } else {
+                    setError(t("errLoginFailed"));
+                }
+            } else {
+                setError(mapFirebaseAuthError(err));
             }
+        } finally {
+            submitBtn.disabled = false;
+        }
+    });
+
+    forgotPassBtn.addEventListener("click", async () => {
+        clearMessages();
+        const email = loginEmailInput.value.trim();
+        if (!email) {
+            setError(t("errForgotEmpty"));
+            return;
+        }
+        if (!isValidEmailFormat(email)) {
+            setError(t("errEnterEmail"));
+            return;
+        }
+
+        try {
+            await sendPasswordResetEmail(auth, email);
             setInfo(t("infoForgotSent"));
-        });
-
-        signupForm.addEventListener("submit", (e) => {
-            e.preventDefault();
-            clearMessages();
-
-            const name = document.getElementById("signup-name").value.trim();
-            const email = signupEmailInput.value.trim().toLowerCase();
-            const password = signupPassInput.value;
-            const confirm = document.getElementById("signup-confirm").value;
-            const agreed = document.getElementById("signup-agree").checked;
-
-            if (!name) {
-                setError(t("errEnterName"));
-                return;
+        } catch (err) {
+            if (isOfflineOrNetworkError(err)) {
+                setInfo(t("infoForgotSent"));
+            } else {
+                setError(mapFirebaseAuthError(err));
             }
+        }
+    });
 
-            if (!email || !isValidEmailFormat(email)) {
-                setError(t("errEnterEmail"));
-                return;
-            }
+    signupForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        clearMessages();
 
-            if (!isValidSignupPassword(password)) {
-                setError(t("errPasswordError"));
-                return;
-            }
+        const name = document.getElementById("signup-name").value.trim();
+        const email = signupEmailInput.value.trim().toLowerCase();
+        const password = signupPassInput.value;
+        const confirm = document.getElementById("signup-confirm").value;
+        const agreed = document.getElementById("signup-agree").checked;
 
-            if (password !== confirm) {
-                setError(t("errPassMismatch"));
-                return;
-            }
+        if (!name) {
+            setError(t("errEnterName"));
+            return;
+        }
 
-            if (!agreed) {
-                setError(t("errAgreeTerms"));
-                return;
-            }
+        if (!email || !isValidEmailFormat(email)) {
+            setError(t("errEnterEmail"));
+            return;
+        }
 
-            const usernameKey = normalizeUsername(name);
-            const accounts = getAccounts();
+        if (!isValidSignupPassword(password)) {
+            setError(t("errPasswordError"));
+            return;
+        }
 
-            if (accounts.some(a => normalizeUsername(a.name) === usernameKey)) {
-                setError(t("errNameTaken"));
-                return;
-            }
+        if (password !== confirm) {
+            setError(t("errPassMismatch"));
+            return;
+        }
 
-            if (accounts.some(a => a.email === email)) {
-                setError(t("errEmailInUse"));
-                return;
-            }
+        if (!agreed) {
+            setError(t("errAgreeTerms"));
+            return;
+        }
+
+        const usernameKey = normalizeUsername(name);
+        const accounts = getAccounts();
+
+        if (accounts.some(a => normalizeUsername(a.name) === usernameKey)) {
+            setError(t("errNameTaken"));
+            return;
+        }
+
+        if (accounts.some(a => a.email === email)) {
+            setError(t("errEmailInUse"));
+            return;
+        }
+
+        const submitBtn = document.getElementById("signup-submit-btn");
+        submitBtn.disabled = true;
+        pendingSignupName = name;
+
+        try {
+            const cred = await createUserWithEmailAndPassword(auth, email, password);
+            await updateProfile(cred.user, { displayName: name });
+            pendingSignupName = "";
 
             const newAccount = {
-                uid: "user_" + Date.now(),
+                uid: cred.user.uid,
                 name,
                 email,
                 password
@@ -3003,148 +3081,239 @@
             saveAccounts(accounts);
 
             const sessionUser = {
-                uid: newAccount.uid,
-                email: newAccount.email,
-                displayName: newAccount.name,
+                uid: cred.user.uid,
+                email: cred.user.email || email,
+                displayName: name,
                 isAnonymous: false
             };
             setSession(sessionUser);
             handleSignedInUser(sessionUser);
-        });
+        } catch (err) {
+            pendingSignupName = "";
+            if (isOfflineOrNetworkError(err)) {
+                const newAccount = {
+                    uid: "user_" + Date.now(),
+                    name,
+                    email,
+                    password
+                };
+                accounts.push(newAccount);
+                saveAccounts(accounts);
 
-        anonBtn.addEventListener("click", () => {
-            clearMessages();
-
-            const guestName = guestNameInput.value.trim();
-            const guestAgreed = document.getElementById("guest-agree").checked;
-
-            if (!guestName) {
-                setError(t("errGuestEmpty"));
-                return;
+                const sessionUser = {
+                    uid: newAccount.uid,
+                    email: newAccount.email,
+                    displayName: newAccount.name,
+                    isAnonymous: false
+                };
+                setSession(sessionUser);
+                handleSignedInUser(sessionUser);
+            } else {
+                setError(mapFirebaseAuthError(err));
             }
+        } finally {
+            submitBtn.disabled = false;
+        }
+    });
 
-            if (!isValidGuestName(guestName)) {
-                setError(t("errGuestInvalid"));
-                return;
-            }
+    anonBtn.addEventListener("click", async () => {
+        clearMessages();
 
-            if (!guestAgreed) {
-                setError(t("errAgreeTerms"));
-                return;
-            }
+        const guestName = guestNameInput.value.trim();
+        const guestAgreed = document.getElementById("guest-agree").checked;
 
-            if (typeof window.wipeAllSessionProgress === "function") {
-                window.wipeAllSessionProgress();
-            }
+        if (!guestName) {
+            setError(t("errGuestEmpty"));
+            return;
+        }
 
-            activeGuestName = guestName;
+        if (!isValidGuestName(guestName)) {
+            setError(t("errGuestInvalid"));
+            return;
+        }
+
+        if (!guestAgreed) {
+            setError(t("errAgreeTerms"));
+            return;
+        }
+
+        if (typeof window.wipeAllSessionProgress === "function") {
+            window.wipeAllSessionProgress();
+        }
+
+        activeGuestName = guestName;
+        anonBtn.disabled = true;
+
+        try {
+            const cred = await signInAnonymously(auth);
+            try {
+                await updateProfile(cred.user, { displayName: guestName });
+            } catch (_) {}
             const guestUser = {
-                uid: "guest_" + Date.now(),
+                uid: cred.user.uid,
                 displayName: guestName,
                 email: "",
                 isAnonymous: true
             };
             setSession(guestUser);
             handleSignedInUser(guestUser);
-        });
-
-        editNameTrigger.addEventListener("click", () => {
-            const isOpen = editNameBox.style.display === "block";
-            editNameBox.style.display = isOpen ? "none" : "block";
-            newNameInput.value = usernameDisplay.textContent;
-            setProfileMessage("");
-            if (!isOpen) newNameInput.focus();
-        });
-
-        cancelNameBtn.addEventListener("click", () => {
-            editNameBox.style.display = "none";
-            setProfileMessage("");
-        });
-
-        saveNameBtn.addEventListener("click", () => {
-            const updatedName = newNameInput.value.trim();
-            const currentName = usernameDisplay.textContent.trim();
-
-            if (!updatedName) {
-                setProfileMessage(t("errValidName"));
-                return;
-            }
-
-            if (currentUserRef && currentUserRef.isAnonymous && !isValidGuestName(updatedName)) {
-                setProfileMessage(t("errGuestInvalid"));
-                return;
-            }
-
-            const newKey = normalizeUsername(updatedName);
-            const accounts = getAccounts();
-
-            if (currentUserRef && !currentUserRef.isAnonymous) {
-                if (accounts.some(a => a.uid !== currentUserRef.uid && normalizeUsername(a.name) === newKey)) {
-                    setProfileMessage(t("errNameUsed"));
-                    return;
-                }
-                const updatedAccounts = accounts.map(a => a.uid === currentUserRef.uid ? { ...a, name: updatedName } : a);
-                saveAccounts(updatedAccounts);
-            }
-
-            if (currentUserRef) {
-                currentUserRef.displayName = updatedName;
-                if (currentUserRef.isAnonymous) activeGuestName = updatedName;
-                setSession(currentUserRef);
-            }
-
-            applyPlayerName(updatedName);
-            syncPlayerToGlobalLeaderboard();
-            fetchGlobalLeaderboard();
-            editNameBox.style.display = "none";
-            setProfileMessage(t("infoNameUpdated"), true);
-        });
-
-        logoutBtn.addEventListener("click", () => {
-            if (currentUserRef && currentUserRef.isAnonymous) {
-                logoutConfirmDesc.textContent = t("logoutGuestConfirmMsg");
+        } catch (err) {
+            if (isOfflineOrNetworkError(err)) {
+                const guestUser = {
+                    uid: "guest_" + Date.now(),
+                    displayName: guestName,
+                    email: "",
+                    isAnonymous: true
+                };
+                setSession(guestUser);
+                handleSignedInUser(guestUser);
             } else {
-                logoutConfirmDesc.textContent = t("logoutConfirmMsg");
+                setError(mapFirebaseAuthError(err));
             }
-            logoutConfirmModal.classList.add("open");
-        });
+        } finally {
+            anonBtn.disabled = false;
+        }
+    });
 
-        confirmLogoutNo.addEventListener("click", () => {
+    editNameTrigger.addEventListener("click", () => {
+        const isOpen = editNameBox.style.display === "block";
+        editNameBox.style.display = isOpen ? "none" : "block";
+        newNameInput.value = usernameDisplay.textContent;
+        setProfileMessage("");
+        if (!isOpen) newNameInput.focus();
+    });
+
+    cancelNameBtn.addEventListener("click", () => {
+        editNameBox.style.display = "none";
+        setProfileMessage("");
+    });
+
+    saveNameBtn.addEventListener("click", async () => {
+        const updatedName = newNameInput.value.trim();
+
+        if (!updatedName) {
+            setProfileMessage(t("errValidName"));
+            return;
+        }
+
+        if (currentUserRef && currentUserRef.isAnonymous && !isValidGuestName(updatedName)) {
+            setProfileMessage(t("errGuestInvalid"));
+            return;
+        }
+
+        const newKey = normalizeUsername(updatedName);
+        const accounts = getAccounts();
+
+        if (currentUserRef && !currentUserRef.isAnonymous) {
+            if (accounts.some(a => a.uid !== currentUserRef.uid && normalizeUsername(a.name) === newKey)) {
+                setProfileMessage(t("errNameUsed"));
+                return;
+            }
+            const updatedAccounts = accounts.map(a => a.uid === currentUserRef.uid ? { ...a, name: updatedName } : a);
+            saveAccounts(updatedAccounts);
+        }
+
+        if (auth.currentUser) {
+            try {
+                await updateProfile(auth.currentUser, { displayName: updatedName });
+            } catch (_) {}
+        }
+
+        if (currentUserRef) {
+            currentUserRef.displayName = updatedName;
+            if (currentUserRef.isAnonymous) activeGuestName = updatedName;
+            setSession(currentUserRef);
+        }
+
+        applyPlayerName(updatedName);
+        syncPlayerToGlobalLeaderboard();
+        fetchGlobalLeaderboard();
+        editNameBox.style.display = "none";
+        setProfileMessage(t("infoNameUpdated"), true);
+    });
+
+    logoutBtn.addEventListener("click", () => {
+        if (currentUserRef && currentUserRef.isAnonymous) {
+            logoutConfirmDesc.textContent = t("logoutGuestConfirmMsg");
+        } else {
+            logoutConfirmDesc.textContent = t("logoutConfirmMsg");
+        }
+        logoutConfirmModal.classList.add("open");
+    });
+
+    confirmLogoutNo.addEventListener("click", () => {
+        logoutConfirmModal.classList.remove("open");
+    });
+
+    logoutConfirmModal.addEventListener("click", (e) => {
+        if (e.target === logoutConfirmModal) {
             logoutConfirmModal.classList.remove("open");
-        });
+        }
+    });
 
-        logoutConfirmModal.addEventListener("click", (e) => {
-            if (e.target === logoutConfirmModal) {
-                logoutConfirmModal.classList.remove("open");
+    confirmLogoutYes.addEventListener("click", async () => {
+        logoutConfirmModal.classList.remove("open");
+
+        const wasGuest = !!(currentUserRef && currentUserRef.isAnonymous);
+        const prevUid = currentUserRef ? currentUserRef.uid : null;
+
+        activeGuestName = "";
+        guestNameInput.value = "";
+        editNameBox.style.display = "none";
+        setSession(null);
+
+        if (wasGuest) {
+            if (prevUid) {
+                saveLeaderboardRows(getLeaderboardRows().filter(r => r.uid !== prevUid));
             }
-        });
+            if (typeof window.wipeAllSessionProgress === "function") {
+                window.wipeAllSessionProgress();
+            }
+            if (auth.currentUser && auth.currentUser.isAnonymous) {
+                try {
+                    await deleteUser(auth.currentUser);
+                } catch (_) {}
+            }
+        }
 
-        confirmLogoutYes.addEventListener("click", () => {
-            logoutConfirmModal.classList.remove("open");
+        try {
+            await signOut(auth);
+        } catch (_) {}
 
-            const wasGuest = !!(currentUserRef && currentUserRef.isAnonymous);
-            const prevUid = currentUserRef ? currentUserRef.uid : null;
+        handleSignedInUser(null);
+        showSignupTab();
+    });
 
-            activeGuestName = "";
-            guestNameInput.value = "";
-            editNameBox.style.display = "none";
-            setSession(null);
+    onAuthStateChanged(auth, (fbUser) => {
+        if (fbUser) {
+            const isAnon = !!fbUser.isAnonymous;
+            const localMatch = !isAnon && fbUser.email
+                ? getAccounts().find(a => a.email === fbUser.email.toLowerCase())
+                : null;
+            const displayName =
+                pendingSignupName ||
+                fbUser.displayName ||
+                localMatch?.name ||
+                (isAnon ? (activeGuestName || "Guest") : (fbUser.email ? fbUser.email.split("@")[0] : t("defaultPlayer")));
 
-            if (wasGuest) {
-                if (prevUid) {
-                    saveLeaderboardRows(getLeaderboardRows().filter(r => r.uid !== prevUid));
-                }
-                if (typeof window.wipeAllSessionProgress === "function") {
-                    window.wipeAllSessionProgress();
-                }
+            if (isAnon && activeGuestName) {
+                activeGuestName = displayName;
             }
 
-            handleSignedInUser(null);
-            showSignupTab();
-        });
-
-        handleSignedInUser(getSession());
-    })();
+            const syncedUser = {
+                uid: fbUser.uid,
+                email: isAnon ? "" : (fbUser.email || ""),
+                displayName,
+                isAnonymous: isAnon
+            };
+            setSession(syncedUser);
+            handleSignedInUser(syncedUser);
+        } else {
+            const savedSession = getSession();
+            handleSignedInUser(savedSession);
+        }
+    });
+})();
 </script>
 </body>
 </html>
