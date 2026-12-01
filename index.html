@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="google-adsense-account" content="ca-pub-5625876781365288">
-    <title>منصة الألعاب - X OR O</title>
+    <title>Yassen Gaming Platform - منصة ياسين للألعاب</title>
     <style>
         :root {
             --bg-color: #161625;
@@ -121,8 +121,8 @@
 
         .brand-title {
             margin: 0;
-            font-size: 2.4rem;
-            letter-spacing: 2px;
+            font-size: 2.2rem;
+            letter-spacing: 1px;
             color: var(--accent-color);
         }
 
@@ -994,7 +994,7 @@
         <!-- شاشة إنشاء الحساب وتسجيل الدخول -->
         <div id="auth-screen">
             <div class="brand-header">
-                <h1 class="brand-title" data-i18n="brandTitle">منصة الألعاب</h1>
+                <h1 class="brand-title" data-i18n="brandTitle">Yassen Gaming Platform — منصة ياسين للألعاب</h1>
                 <p class="brand-subtitle" data-i18n="brandSubtitle">سجّل دخولك للوصول إلى مكتبة الألعاب وبدء التحدي</p>
             </div>
 
@@ -1303,8 +1303,8 @@
 <script>
     const TRANSLATIONS = {
         ar: {
-            pageTitle: "منصة الألعاب - X OR O",
-            brandTitle: "منصة الألعاب",
+            pageTitle: "Yassen Gaming Platform - منصة ياسين للألعاب",
+            brandTitle: "Yassen Gaming Platform — منصة ياسين للألعاب",
             brandSubtitle: "سجّل دخولك للوصول إلى مكتبة الألعاب وبدء التحدي",
             tabSignup: "إنشاء حساب",
             tabLogin: "دخول",
@@ -1433,8 +1433,8 @@
             }
         },
         en: {
-            pageTitle: "Games Platform - X OR O",
-            brandTitle: "Games Platform",
+            pageTitle: "Yassen Gaming Platform",
+            brandTitle: "Yassen Gaming Platform",
             brandSubtitle: "Sign in to access the games library and start playing",
             tabSignup: "Sign Up",
             tabLogin: "Login",
@@ -1724,7 +1724,13 @@
 
     const PLAYER_POINTS_KEY = "xoro_game_points_v1";
     const CLAIMED_RANKS_KEY = "xoro_game_claimed_ranks_v1";
-    let playerPoints = parseInt(localStorage.getItem(PLAYER_POINTS_KEY) || "0", 10);
+
+    function parseSafeInt(rawValue, fallback = 0) {
+        const parsed = parseInt(rawValue ?? String(fallback), 10);
+        return Number.isFinite(parsed) ? parsed : fallback;
+    }
+
+    let playerPoints = parseSafeInt(localStorage.getItem(PLAYER_POINTS_KEY), 0);
     let claimedRanks = JSON.parse(localStorage.getItem(CLAIMED_RANKS_KEY) || "[]");
 
     const RANK_TIERS = [
@@ -1856,8 +1862,8 @@
     const OWNED_ITEMS_KEY = "xoro_owned_items_v1";
     const EQUIPPED_ITEMS_KEY = "xoro_equipped_items_v1";
 
-    let coins = parseInt(localStorage.getItem(SHARED_COINS_KEY) || "0", 10);
-    let undoCharges = parseInt(localStorage.getItem(UNDO_CHARGES_KEY) || "0", 10);
+    let coins = parseSafeInt(localStorage.getItem(SHARED_COINS_KEY), 0);
+    let undoCharges = parseSafeInt(localStorage.getItem(UNDO_CHARGES_KEY), 0);
     let ownedItems = JSON.parse(localStorage.getItem(OWNED_ITEMS_KEY) || "[]");
     let equippedItems = JSON.parse(localStorage.getItem(EQUIPPED_ITEMS_KEY) || "{}");
 
@@ -1872,12 +1878,12 @@
         matchWinsO = 0;
         matchDraws = 0;
 
-        localStorage.removeItem(SHARED_COINS_KEY);
-        localStorage.removeItem(PLAYER_POINTS_KEY);
-        localStorage.removeItem(CLAIMED_RANKS_KEY);
-        localStorage.removeItem(UNDO_CHARGES_KEY);
-        localStorage.removeItem(OWNED_ITEMS_KEY);
-        localStorage.removeItem(EQUIPPED_ITEMS_KEY);
+        localStorage.setItem(SHARED_COINS_KEY, "0");
+        localStorage.setItem(PLAYER_POINTS_KEY, "0");
+        localStorage.setItem(CLAIMED_RANKS_KEY, "[]");
+        localStorage.setItem(UNDO_CHARGES_KEY, "0");
+        localStorage.setItem(OWNED_ITEMS_KEY, "[]");
+        localStorage.setItem(EQUIPPED_ITEMS_KEY, "{}");
 
         renderCoins();
         renderPlayerPointsAndRank();
@@ -2518,7 +2524,7 @@
     openGamesHub();
 </script>
 
-<!-- 2. نظام إدارة الحسابات ولوحة الصدارة بـ Firebase Authentication (مع دعم احتياطي محلي) -->
+<!-- 2. نظام إدارة الحسابات ولوحة الصدارة بـ Firebase Auth + Cloud Firestore (مع دعم احتياطي محلي) -->
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
@@ -2533,6 +2539,17 @@
         signOut,
         deleteUser
     } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import {
+        getFirestore,
+        collection,
+        doc,
+        setDoc,
+        getDocs,
+        deleteDoc,
+        query,
+        orderBy,
+        limit
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
     const firebaseConfig = {
         apiKey: "AIzaSyBemOqY8Y6pqYQ682TIj7YckVwhy-W1dHM",
@@ -2550,6 +2567,7 @@
     } catch (_) {}
 
     const auth = getAuth(app);
+    const db = getFirestore(app);
 
     const ACCOUNTS_KEY = "platform_local_accounts_v1";
     const SESSION_KEY = "platform_local_session_v1";
@@ -2742,41 +2760,8 @@
         localStorage.setItem(LB_KEY, JSON.stringify(rows));
     }
 
-    function handleSignedInUser(user) {
-        currentUserRef = user;
-        if (user) {
-            authScreen.style.display = "none";
-            appScreen.style.display = "flex";
-            editNameBox.style.display = "none";
-            setProfileMessage("");
-
-            if (user.isAnonymous) {
-                if (typeof window.wipeAllSessionProgress === "function") {
-                    window.wipeAllSessionProgress();
-                }
-                const guestLabel = activeGuestName || user.displayName || "Guest";
-                userEmailDisplay.textContent = t("guestTag");
-                applyPlayerName(guestLabel);
-            } else {
-                const displayName = user.displayName || (user.email ? user.email.split("@")[0] : t("defaultPlayer"));
-                userEmailDisplay.textContent = formatShortEmail(user.email);
-                applyPlayerName(displayName);
-            }
-
-            syncPlayerToGlobalLeaderboard();
-
-            if (typeof window.openGamesHub === "function") {
-                window.openGamesHub();
-            }
-        } else {
-            authScreen.style.display = "flex";
-            appScreen.style.display = "none";
-            refreshAllPasswordRulesUI();
-        }
-    }
-
-    function syncPlayerToGlobalLeaderboard(pointsOverride) {
-        if (!currentUserRef) return;
+    async function syncPlayerToGlobalLeaderboard(pointsOverride) {
+        if (!currentUserRef || !currentUserRef.uid) return;
         const pts = typeof pointsOverride === "number"
             ? pointsOverride
             : (typeof window.getCurrentPlayerPoints === "function" ? window.getCurrentPlayerPoints() : 0);
@@ -2786,32 +2771,52 @@
             uid: currentUserRef.uid,
             name: displayName,
             points: pts,
-            isGuest: !!currentUserRef.isAnonymous
+            isGuest: !!currentUserRef.isAnonymous,
+            updatedAt: Date.now()
         };
 
         const rows = getLeaderboardRows().filter(r => r.uid !== entry.uid);
         rows.push(entry);
         saveLeaderboardRows(rows);
+
+        try {
+            await setDoc(doc(db, "leaderboard", entry.uid), entry, { merge: true });
+        } catch (_) {
+            // الاحتفاظ بالنسخة المحلية عند تعذر الاتصال بالخادم
+        }
     }
     window.syncPlayerToGlobalLeaderboard = syncPlayerToGlobalLeaderboard;
 
-    function fetchGlobalLeaderboard() {
+    async function fetchGlobalLeaderboard() {
         const tbody = document.getElementById("global-leaderboard-body");
         if (!tbody) return;
 
-        let rows = getLeaderboardRows();
         const currentPts = typeof window.getCurrentPlayerPoints === "function" ? window.getCurrentPlayerPoints() : 0;
         const currentName = usernameDisplay.textContent.trim() || t("defaultPlayer");
         const currentUid = currentUserRef ? currentUserRef.uid : "local-user";
 
-        if (!rows.some(r => r.uid === currentUid)) {
+        let rows = [];
+        try {
+            const q = query(collection(db, "leaderboard"), orderBy("points", "desc"), limit(10));
+            const snap = await getDocs(q);
+            snap.forEach(docSnap => {
+                rows.push(docSnap.data());
+            });
+            if (rows.length > 0) {
+                saveLeaderboardRows(rows);
+            }
+        } catch (_) {
+            rows = getLeaderboardRows();
+        }
+
+        if (!rows.some(r => r.uid === currentUid) && currentUserRef) {
             rows.push({
                 uid: currentUid,
                 name: currentName,
                 points: currentPts,
-                isGuest: currentUserRef ? !!currentUserRef.isAnonymous : false
+                isGuest: !!currentUserRef.isAnonymous
             });
-        } else {
+        } else if (currentUserRef) {
             rows = rows.map(r => r.uid === currentUid ? { ...r, name: currentName, points: currentPts } : r);
         }
 
@@ -2844,9 +2849,50 @@
     }
     window.fetchGlobalLeaderboard = fetchGlobalLeaderboard;
 
-    document.getElementById("refresh-leaderboard-btn")?.addEventListener("click", () => {
-        syncPlayerToGlobalLeaderboard();
-        fetchGlobalLeaderboard();
+    function handleSignedInUser(user, options = {}) {
+        const previousUid = currentUserRef ? currentUserRef.uid : null;
+        currentUserRef = user;
+
+        if (user) {
+            authScreen.style.display = "none";
+            appScreen.style.display = "flex";
+            editNameBox.style.display = "none";
+            setProfileMessage("");
+
+            const isNewSessionOrDifferentUser =
+                !!options.freshSignup ||
+                (previousUid !== null && previousUid !== user.uid) ||
+                !!user.isAnonymous;
+
+            if (isNewSessionOrDifferentUser && typeof window.wipeAllSessionProgress === "function") {
+                window.wipeAllSessionProgress();
+            }
+
+            if (user.isAnonymous) {
+                const guestLabel = activeGuestName || user.displayName || "Guest";
+                userEmailDisplay.textContent = t("guestTag");
+                applyPlayerName(guestLabel);
+            } else {
+                const displayName = user.displayName || (user.email ? user.email.split("@")[0] : t("defaultPlayer"));
+                userEmailDisplay.textContent = formatShortEmail(user.email);
+                applyPlayerName(displayName);
+            }
+
+            syncPlayerToGlobalLeaderboard();
+
+            if (typeof window.openGamesHub === "function") {
+                window.openGamesHub();
+            }
+        } else {
+            authScreen.style.display = "flex";
+            appScreen.style.display = "none";
+            refreshAllPasswordRulesUI();
+        }
+    }
+
+    document.getElementById("refresh-leaderboard-btn")?.addEventListener("click", async () => {
+        await syncPlayerToGlobalLeaderboard();
+        await fetchGlobalLeaderboard();
     });
 
     function updateGmailSuggestions(value) {
@@ -3087,7 +3133,7 @@
                 isAnonymous: false
             };
             setSession(sessionUser);
-            handleSignedInUser(sessionUser);
+            handleSignedInUser(sessionUser, { freshSignup: true });
         } catch (err) {
             pendingSignupName = "";
             if (isOfflineOrNetworkError(err)) {
@@ -3107,7 +3153,7 @@
                     isAnonymous: false
                 };
                 setSession(sessionUser);
-                handleSignedInUser(sessionUser);
+                handleSignedInUser(sessionUser, { freshSignup: true });
             } else {
                 setError(mapFirebaseAuthError(err));
             }
@@ -3156,7 +3202,7 @@
                 isAnonymous: true
             };
             setSession(guestUser);
-            handleSignedInUser(guestUser);
+            handleSignedInUser(guestUser, { freshSignup: true });
         } catch (err) {
             if (isOfflineOrNetworkError(err)) {
                 const guestUser = {
@@ -3166,7 +3212,7 @@
                     isAnonymous: true
                 };
                 setSession(guestUser);
-                handleSignedInUser(guestUser);
+                handleSignedInUser(guestUser, { freshSignup: true });
             } else {
                 setError(mapFirebaseAuthError(err));
             }
@@ -3226,8 +3272,8 @@
         }
 
         applyPlayerName(updatedName);
-        syncPlayerToGlobalLeaderboard();
-        fetchGlobalLeaderboard();
+        await syncPlayerToGlobalLeaderboard();
+        await fetchGlobalLeaderboard();
         editNameBox.style.display = "none";
         setProfileMessage(t("infoNameUpdated"), true);
     });
@@ -3265,6 +3311,9 @@
         if (wasGuest) {
             if (prevUid) {
                 saveLeaderboardRows(getLeaderboardRows().filter(r => r.uid !== prevUid));
+                try {
+                    await deleteDoc(doc(db, "leaderboard", prevUid));
+                } catch (_) {}
             }
             if (typeof window.wipeAllSessionProgress === "function") {
                 window.wipeAllSessionProgress();
@@ -3313,7 +3362,6 @@
             handleSignedInUser(savedSession);
         }
     });
-})();
 </script>
 </body>
 </html>
