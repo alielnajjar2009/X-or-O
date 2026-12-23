@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول - منصة الألعاب</title>
+    <style>
+        :root {
+            --bg-color: #161625;
+            --card-bg: #232338;
+            --input-bg: #1a1a2e;
+            --text-color: #ffffff;
+            --muted-text: #a0a0b8;
+            --accent-color: #00d2ff;
+            --danger-color: #ff4b5c;
+            --success-color: #4cd137;
+            --border-color: rgba(255, 255, 255, 0.12);
+            --btn-sec-bg: #363652;
+        }
+        body.light-theme {
+            --bg-color: #f0f2f8;
+            --card-bg: #ffffff;
+            --input-bg: #f8f9fc;
+            --text-color: #161625;
+            --muted-text: #5a5d72;
+            --accent-color: #0088cc;
+            --danger-color: #e63946;
+            --success-color: #2b9348;
+            --border-color: rgba(0, 0, 0, 0.12);
+            --btn-sec-bg: #e2e6f0;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .global-controls {
+            position: fixed;
+            top: 14px;
+            inset-inline-end: 18px;
+            display: flex;
+            gap: 8px;
+            z-index: 20;
+        }
+        .ctrl-pill-btn {
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            border-radius: 999px;
+            padding: 7px 14px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .brand-header { text-align: center; margin-bottom: 22px; }
+        .brand-title { margin: 0; font-size: 2.3rem; color: var(--accent-color); }
+        .brand-subtitle { margin: 6px 0 0; color: var(--muted-text); }
+        .auth-box {
+            background-color: var(--card-bg);
+            padding: 28px;
+            border-radius: 14px;
+            width: 100%;
+            max-width: 420px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+        }
+        .auth-tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+        .tab-btn {
+            flex: 1; padding: 10px; border: 1px solid var(--border-color);
+            background: transparent; color: var(--muted-text);
+            border-radius: 8px; cursor: pointer; font-weight: bold;
+        }
+        .tab-btn.active { background-color: var(--accent-color); color: #0b0b14; border-color: var(--accent-color); }
+        .form-group { margin-bottom: 14px; text-align: start; }
+        input[type="text"], input[type="email"], input[type="password"] {
+            width: 100%; padding: 12px; border-radius: 8px;
+            border: 1px solid var(--border-color); background-color: var(--input-bg);
+            color: var(--text-color); font-size: 0.95rem;
+        }
+        .password-wrapper { position: relative; display: flex; align-items: center; }
+        html[dir="rtl"] .password-wrapper input { padding-left: 56px; }
+        html[dir="ltr"] .password-wrapper input { padding-right: 56px; }
+        .toggle-pass-btn {
+            position: absolute; background: none; border: none;
+            color: var(--muted-text); cursor: pointer; font-size: 0.85rem;
+        }
+        html[dir="rtl"] .toggle-pass-btn { left: 10px; }
+        html[dir="ltr"] .toggle-pass-btn { right: 10px; }
+        .pass-rules { font-size: 0.82rem; color: var(--muted-text); margin: 8px 0 0; padding: 0; list-style: none; line-height: 1.65; }
+        .pass-rules li { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+        .pass-rules li.rule-ok { color: var(--success-color); font-weight: 600; }
+        .pass-rules li.rule-bad .pass-rule-icon { color: var(--danger-color); }
+        .checkbox-group { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 14px; font-size: 0.86rem; color: var(--muted-text); }
+        .checkbox-group input[type="checkbox"] { width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; }
+        .inline-link-btn { background: none; border: none; color: var(--accent-color); padding: 0; cursor: pointer; text-decoration: underline; }
+        .forgot-row { margin-bottom: 12px; }
+        .guest-box { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-color); }
+        .error-msg { color: var(--danger-color); font-size: 0.85rem; margin-bottom: 10px; min-height: 18px; font-weight: 600; }
+        .info-msg { color: var(--success-color); font-size: 0.85rem; margin-bottom: 10px; min-height: 18px; font-weight: 600; }
+        .btn { padding: 12px 20px; border: none; border-radius: 8px; cursor: pointer; font-size: 0.98rem; font-weight: bold; width: 100%; margin-bottom: 10px; }
+        .btn-primary { background-color: var(--accent-color); color: #090910; }
+        .btn-secondary { background-color: var(--btn-sec-bg); color: var(--text-color); }
+        .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); justify-content: center; align-items: center; padding: 16px; z-index: 100; }
+        .modal-backdrop.open { display: flex; }
+        .modal-card { background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 14px; max-width: 480px; width: 100%; padding: 24px; line-height: 1.7; }
+    </style>
+</head>
+<body>
+    <div class="global-controls">
+        <button type="button" class="ctrl-pill-btn" id="theme-toggle-btn">☀️ الوضع الفاتح</button>
+        <button type="button" class="ctrl-pill-btn" id="lang-toggle-btn">🌐 English</button>
+    </div>
+
+    <div class="brand-header">
+        <h1 class="brand-title">منصة الألعاب</h1>
+        <p class="brand-subtitle">سجّل دخولك للوصول إلى مكتبة الألعاب وبدء التحدي</p>
+    </div>
+
+    <div class="auth-box">
+        <div class="auth-tabs">
+            <button type="button" class="tab-btn active" id="tab-signup">إنشاء حساب</button>
+            <button type="button" class="tab-btn" id="tab-login">دخول</button>
+        </div>
+
+        <div id="auth-error" class="error-msg"></div>
+        <div id="auth-info" class="info-msg"></div>
+
+        <form id="signup-form" novalidate autocomplete="on">
+            <div class="form-group">
+                <input type="text" id="signup-name" name="name" autocomplete="name" placeholder="الاسم">
+            </div>
+            <div class="form-group">
+                <input type="email" id="signup-email" name="email" list="gmail-suggestions" autocomplete="email username" placeholder="البريد الإلكتروني (مثال: name@gmail.com)">
+            </div>
+            <div class="form-group">
+                <div class="password-wrapper">
+                    <input type="password" id="signup-password" name="new-password" autocomplete="new-password" placeholder="كلمة المرور">
+                    <button type="button" class="toggle-pass-btn" data-target="signup-password">إظهار</button>
+                </div>
+                <ul class="pass-rules" id="signup-pass-rules">
+                    <li data-rule="eng" class="rule-bad"><span class="pass-rule-icon">✗</span><span>حروف إنجليزية فقط (بدون حروف عربية).</span></li>
+                    <li data-rule="upper" class="rule-bad"><span class="pass-rule-icon">✗</span><span>تحتوي على حرف كبير واحد على الأقل (A–Z).</span></li>
+                    <li data-rule="lowernum" class="rule-bad"><span class="pass-rule-icon">✗</span><span>تحتوي على حرف صغير واحد على الأقل (a–z) ورقم واحد على الأقل (0–9).</span></li>
+                    <li data-rule="len8" class="rule-bad"><span class="pass-rule-icon">✗</span><span>8 أحرف على الأقل.</span></li>
+                </ul>
+            </div>
+            <div class="form-group">
+                <div class="password-wrapper">
+                    <input type="password" id="signup-confirm" name="confirm-password" autocomplete="new-password" placeholder="تأكيد كلمة المرور">
+                    <button type="button" class="toggle-pass-btn" data-target="signup-confirm">إظهار</button>
+                </div>
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="signup-agree">
+                <label for="signup-agree">أوافق على <button type="button" class="inline-link-btn open-privacy-btn">الشروط والسياسات</button> الخاصة بالمنصة.</label>
+            </div>
+            <button type="submit" class="btn btn-primary" id="signup-submit-btn">إنشاء حساب</button>
+
+            <div class="guest-box">
+                <div class="form-group">
+                    <input type="text" id="guest-name" name="guest-name" autocomplete="off" placeholder="اسم الضيف (حروف إنجليزية وأرقام فقط، بدون علامات)">
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="guest-agree">
+                    <label for="guest-agree">أوافق على <button type="button" class="inline-link-btn open-privacy-btn">الشروط والسياسات</button> الخاصة بالمنصة.</label>
+                </div>
+                <button type="button" class="btn btn-secondary" id="anon-btn">دخول كضيف</button>
+            </div>
+        </form>
+
+        <form id="login-form" novalidate autocomplete="on" style="display: none;">
+            <div class="form-group">
+                <input type="email" id="login-email" name="email" list="gmail-suggestions" autocomplete="email username" placeholder="البريد الإلكتروني (مثال: name@gmail.com)">
+            </div>
+            <div class="form-group">
+                <div class="password-wrapper">
+                    <input type="password" id="login-password" name="password" autocomplete="current-password" placeholder="كلمة المرور">
+                    <button type="button" class="toggle-pass-btn" data-target="login-password">إظهار</button>
+                </div>
+                <ul class="pass-rules" id="login-pass-rules">
+                    <li data-rule="eng" class="rule-bad"><span class="pass-rule-icon">✗</span><span>حروف إنجليزية فقط (بدون حروف عربية).</span></li>
+                    <li data-rule="upper" class="rule-bad"><span class="pass-rule-icon">✗</span><span>تحتوي على حرف كبير واحد على الأقل (A–Z).</span></li>
+                </ul>
+            </div>
+            <div class="forgot-row">
+                <button type="button" class="inline-link-btn" id="forgot-pass-btn">نسيت كلمة المرور؟ استرجاع عبر البريد</button>
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="login-agree">
+                <label for="login-agree">أوافق على <button type="button" class="inline-link-btn open-privacy-btn">الشروط والسياسات</button> الخاصة بالمنصة.</label>
+            </div>
+            <button type="submit" class="btn btn-primary" id="login-submit-btn">دخول</button>
+        </form>
+    </div>
+
+    <datalist id="gmail-suggestions"></datalist>
+
+    <div class="modal-backdrop" id="privacy-modal">
+        <div class="modal-card">
+            <h2>سياسة الخصوصية والشروط</h2>
+            <p>نحترم خصوصيتك في المنصة. تُستخدم بيانات الحساب (الاسم والبريد الإلكتروني أو جلسة الضيف) لإدارة تسجيل الدخول واسترجاع كلمة المرور وعرض ملفك الشخصي.</p>
+            <button type="button" class="btn btn-primary" id="close-privacy-btn">إغلاق</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        (function () {
+            const ACCOUNTS_KEY = "platform_local_accounts_v1";
+            const SESSION_KEY = "platform_local_session_v1";
+            const LANG_KEY = "platform_lang_v1";
+            const THEME_KEY = "platform_theme_v1";
+            const PLATFORM_URL = "./platform.html";
+
+            const supabaseUrl = 'https://qxqlhlwvgsewliraaibf.supabase.co';
+            const supabaseKey = 'sb_publishable_XslpKd9KR-_y0K7QnQddGw_-h7abgQQ';
+            const supabaseClient = window.supabase.createClient(supabaseUrl, supabaseKey);
+            window.supabaseClient = supabaseClient;
+
+            const authError = document.getElementById("auth-error");
+            const authInfo = document.getElementById("auth-info");
+            const tabLogin = document.getElementById("tab-login");
+            const tabSignup = document.getElementById("tab-signup");
+            const loginForm = document.getElementById("login-form");
+            const signupForm = document.getElementById("signup-form");
+            const loginEmailInput = document.getElementById("login-email");
+            const signupEmailInput = document.getElementById("signup-email");
+            const signupPassInput = document.getElementById("signup-password");
+            const loginPassInput = document.getElementById("login-password");
+            const guestNameInput = document.getElementById("guest-name");
+            const gmailDatalist = document.getElementById("gmail-suggestions");
+
+            const clearMessages = () => { authError.textContent = ""; authInfo.textContent = ""; };
+            const setError = (m) => { authInfo.textContent = ""; authError.textContent = m || ""; };
+            const setInfo = (m) => { authError.textContent = ""; authInfo.textContent = m || ""; };
+
+            const isEnglishOnly = (p) => /^[A-Za-z0-9!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?~`]+$/.test(p);
+            const hasUppercase = (p) => /[A-Z]/.test(p);
+            const hasLowerAndNumber = (p) => /[a-z]/.test(p) && /\d/.test(p);
+            const hasMinLength8 = (p) => p.length >= 8;
+            const isValidSignupPassword = (p) => isEnglishOnly(p) && hasUppercase(p) && hasLowerAndNumber(p) && hasMinLength8(p);
+            const isValidEmailFormat = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+
+            function updateRuleListUI(listId, pass) {
+                const listEl = document.getElementById(listId);
+                if (!listEl) return;
+                const checks = { eng: isEnglishOnly(pass), upper: hasUppercase(pass), lowernum: hasLowerAndNumber(pass), len8: hasMinLength8(pass) };
+                listEl.querySelectorAll("li[data-rule]").forEach(li => {
+                    const ok = !!checks[li.getAttribute("data-rule")];
+                    li.classList.toggle("rule-ok", ok);
+                    li.classList.toggle("rule-bad", !ok);
+                    const icon = li.querySelector(".pass-rule-icon");
+                    if (icon) icon.textContent = ok ? "✓" : "✗";
+                });
+            }
+
+            signupPassInput.addEventListener("input", () => updateRuleListUI("signup-pass-rules", signupPassInput.value));
+            loginPassInput.addEventListener("input", () => updateRuleListUI("login-pass-rules", loginPassInput.value));
+
+            const getAccounts = () => { try { return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "[]"); } catch (_) { return []; } };
+            const saveAccounts = (list) => localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(list));
+            const setSession = (u) => u ? localStorage.setItem(SESSION_KEY, JSON.stringify(u)) : localStorage.removeItem(SESSION_KEY);
+
+            function updateGmailSuggestions(val) {
+                const clean = val.trim();
+                if (!clean) { gmailDatalist.innerHTML = ""; return; }
+                const localPart = clean.includes("@") ? clean.split("@")[0] : clean;
+                gmailDatalist.innerHTML = localPart ? `<option value="${localPart}@gmail.com"></option>` : "";
+            }
+            loginEmailInput.addEventListener("input", (e) => updateGmailSuggestions(e.target.value));
+            signupEmailInput.addEventListener("input", (e) => updateGmailSuggestions(e.target.value));
+
+            const showSignupTab = () => { tabSignup.classList.add("active"); tabLogin.classList.remove("active"); signupForm.style.display = "block"; loginForm.style.display = "none"; clearMessages(); };
+            const showLoginTab = () => { tabLogin.classList.add("active"); tabSignup.classList.remove("active"); loginForm.style.display = "block"; signupForm.style.display = "none"; clearMessages(); };
+            tabSignup.addEventListener("click", showSignupTab);
+            tabLogin.addEventListener("click", showLoginTab);
+
+            document.querySelectorAll(".toggle-pass-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const input = document.getElementById(btn.dataset.target);
+                    const hidden = input.type === "password";
+                    input.type = hidden ? "text" : "password";
+                    btn.textContent = hidden ? "إخفاء" : "إظهار";
+                });
+            });
+
+            const privacyModal = document.getElementById("privacy-modal");
+            document.querySelectorAll(".open-privacy-btn").forEach(btn => btn.addEventListener("click", () => privacyModal.classList.add("open")));
+            document.getElementById("close-privacy-btn").addEventListener("click", () => privacyModal.classList.remove("open"));
+            privacyModal.addEventListener("click", (e) => { if (e.target === privacyModal) privacyModal.classList.remove("open"); });
+
+            loginForm.addEventListener("submit", async (e) => {
+                e.preventDefault(); clearMessages();
+                const email = loginEmailInput.value.trim().toLowerCase();
+                const password = loginPassInput.value;
+                if (!email || !isValidEmailFormat(email)) return setError("يرجى إدخال بريد إلكتروني صحيح.");
+                if (!password || !isEnglishOnly(password) || !hasUppercase(password)) return setError("هناك خطأ في كلمة المرور!");
+                if (!document.getElementById("login-agree").checked) return setError("يرجى الموافقة على الشروط والسياسات أولاً.");
+
+                const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+                if (!error && data?.user) {
+                    setSession({ uid: data.user.id, email: data.user.email, displayName: data.user.user_metadata?.full_name || email.split("@")[0], isAnonymous: false });
+                    return window.location.replace(PLATFORM_URL);
+                }
+
+                const account = getAccounts().find(a => a.email === email && a.password === password);
+                if (!account) return setError(error?.message || "هناك خطأ في البريد الإلكتروني أو كلمة المرور.");
+                setSession({ uid: account.uid, email: account.email, displayName: account.name, isAnonymous: false });
+                window.location.replace(PLATFORM_URL);
+            });
+
+            document.getElementById("forgot-pass-btn").addEventListener("click", async () => {
+                clearMessages();
+                const email = loginEmailInput.value.trim().toLowerCase();
+                if (!email) return setError("اكتب بريدك الإلكتروني في خانة البريد أولاً.");
+                const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+                if (error) return setError(error.message);
+                setInfo("تم إرسال رابط استرجاع كلمة المرور إلى بريدك الإلكتروني.");
+            });
+
+            signupForm.addEventListener("submit", async (e) => {
+                e.preventDefault(); clearMessages();
+                const name = document.getElementById("signup-name").value.trim();
+                const email = signupEmailInput.value.trim().toLowerCase();
+                const password = signupPassInput.value;
+                const confirm = document.getElementById("signup-confirm").value;
+                if (!name) return setError("يرجى إدخال الاسم.");
+                if (!email || !isValidEmailFormat(email)) return setError("يرجى إدخال بريد إلكتروني صحيح.");
+                if (!isValidSignupPassword(password)) return setError("هناك خطأ في كلمة المرور!");
+                if (password !== confirm) return setError("كلمة المرور وتأكيد كلمة المرور غير متطابقين.");
+                if (!document.getElementById("signup-agree").checked) return setError("يرجى الموافقة على الشروط والسياسات أولاً.");
+
+                const { data, error } = await supabaseClient.auth.signUp({ email, password, options: { data: { full_name: name } } });
+                if (error) {
+                    const accounts = getAccounts();
+                    if (accounts.some(a => a.email === email)) return setError("البريد الإلكتروني موجود بالفعل.");
+                    const newAccount = { uid: "user_" + Date.now(), name, email, password };
+                    accounts.push(newAccount);
+                    saveAccounts(accounts);
+                    setSession({ uid: newAccount.uid, email: newAccount.email, displayName: newAccount.name, isAnonymous: false });
+                    return window.location.replace(PLATFORM_URL);
+                }
+
+                if (data?.session) {
+                    setSession({ uid: data.user.id, email: data.user.email, displayName: name, isAnonymous: false });
+                    window.location.replace(PLATFORM_URL);
+                } else {
+                    setInfo("تم إنشاء الحساب! فعّل بريدك الإلكتروني ثم سجّل الدخول.");
+                    showLoginTab();
+                    loginEmailInput.value = email;
+                }
+            });
+
+            document.getElementById("anon-btn").addEventListener("click", () => {
+                clearMessages();
+                const guestName = guestNameInput.value.trim();
+                if (!guestName) return setError("يرجى إدخال اسم الضيف أولاً.");
+                if (!/^[A-Za-z0-9]+$/.test(guestName)) return setError("اسم الضيف يجب أن يحتوي على حروف إنجليزية وأرقام فقط.");
+                if (!document.getElementById("guest-agree").checked) return setError("يرجى الموافقة على الشروط والسياسات أولاً.");
+                setSession({ uid: "guest_" + Date.now(), displayName: guestName, email: "", isAnonymous: true });
+                window.location.replace(PLATFORM_URL);
+            });
+
+            const themeBtn = document.getElementById("theme-toggle-btn");
+            let theme = localStorage.getItem(THEME_KEY) || "dark";
+            const applyTheme = () => {
+                document.body.classList.toggle("light-theme", theme === "light");
+                themeBtn.textContent = theme === "light" ? "🌙 الوضع الداكن" : "☀️ الوضع الفاتح";
+            };
+            themeBtn.addEventListener("click", () => { theme = theme === "light" ? "dark" : "light"; localStorage.setItem(THEME_KEY, theme); applyTheme(); });
+            applyTheme();
+
+            const langBtn = document.getElementById("lang-toggle-btn");
+            let lang = localStorage.getItem(LANG_KEY) || "ar";
+            const applyLang = () => {
+                document.documentElement.lang = lang;
+                document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+                langBtn.textContent = lang === "ar" ? "🌐 English" : "🌐 العربية";
+            };
+            langBtn.addEventListener("click", () => { lang = lang === "ar" ? "en" : "ar"; localStorage.setItem(LANG_KEY, lang); applyLang(); });
+            applyLang();
+
+            (async () => {
+                const { data } = await supabaseClient.auth.getSession();
+                const localSession = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+                if (data?.session?.user || localSession) {
+                    window.location.replace(PLATFORM_URL);
+                }
+            })();
+        })();
+    </script>
+</body>
+</html>
