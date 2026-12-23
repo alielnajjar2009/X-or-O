@@ -1876,22 +1876,13 @@
     langToggleBtn.addEventListener("click", () => applyLanguage(currentLang === "ar" ? "en" : "ar"));
 
     /* ========================
-       Coins, Points, Ranks, Missions & Store
+       Per-User Coins, Points, Ranks, Missions & Store
     ======================== */
-    const SHARED_COINS_KEY = "platform_shared_coins_v1";
-    const UNDO_CHARGES_KEY = "xoro_undo_charges_v1";
-    const OWNED_ITEMS_KEY = "xoro_owned_items_v1";
-    const EQUIPPED_ITEMS_KEY = "xoro_equipped_items_v1";
-    const PLAYER_POINTS_KEY = "xoro_game_points_v1";
-    const CLAIMED_RANKS_KEY = "xoro_game_claimed_ranks_v1";
-    const MISSIONS_STATE_KEY = "platform_missions_v1";
+    let activeProgressOwnerId = "default";
 
-    let coins = parseInt(localStorage.getItem(SHARED_COINS_KEY) || "0", 10);
-    let undoCharges = parseInt(localStorage.getItem(UNDO_CHARGES_KEY) || "0", 10);
-    let ownedItems = JSON.parse(localStorage.getItem(OWNED_ITEMS_KEY) || "[]");
-    let equippedItems = JSON.parse(localStorage.getItem(EQUIPPED_ITEMS_KEY) || "{}");
-    let playerPoints = parseInt(localStorage.getItem(PLAYER_POINTS_KEY) || "0", 10);
-    let claimedRanks = JSON.parse(localStorage.getItem(CLAIMED_RANKS_KEY) || "[]");
+    function progressKey(base) {
+        return `${base}__${activeProgressOwnerId}`;
+    }
 
     const DEFAULT_MISSIONS = {
         win_any_1: { target: 1, progress: 0, rewardCoins: 40, claimed: false },
@@ -1899,9 +1890,17 @@
         win_xoro_2: { target: 2, progress: 0, rewardCoins: 75, claimed: false }
     };
 
-    function loadMissions() {
+    let coins = 0;
+    let undoCharges = 0;
+    let ownedItems = [];
+    let equippedItems = {};
+    let playerPoints = 0;
+    let claimedRanks = [];
+    let missionsState = JSON.parse(JSON.stringify(DEFAULT_MISSIONS));
+
+    function loadMissionsForOwner() {
         try {
-            const saved = JSON.parse(localStorage.getItem(MISSIONS_STATE_KEY) || "null");
+            const saved = JSON.parse(localStorage.getItem(progressKey("platform_missions_v1")) || "null");
             return {
                 win_any_1: { ...DEFAULT_MISSIONS.win_any_1, ...(saved?.win_any_1 || {}) },
                 play_chess_1: { ...DEFAULT_MISSIONS.play_chess_1, ...(saved?.play_chess_1 || {}) },
@@ -1912,8 +1911,32 @@
         }
     }
 
-    let missionsState = loadMissions();
-    const saveMissions = () => localStorage.setItem(MISSIONS_STATE_KEY, JSON.stringify(missionsState));
+    function loadUserProgress(ownerId) {
+        activeProgressOwnerId = ownerId || "default";
+        coins = parseInt(localStorage.getItem(progressKey("platform_shared_coins_v1")) || "0", 10) || 0;
+        undoCharges = parseInt(localStorage.getItem(progressKey("xoro_undo_charges_v1")) || "0", 10) || 0;
+        playerPoints = parseInt(localStorage.getItem(progressKey("xoro_game_points_v1")) || "0", 10) || 0;
+        try {
+            ownedItems = JSON.parse(localStorage.getItem(progressKey("xoro_owned_items_v1")) || "[]") || [];
+        } catch (_) { ownedItems = []; }
+        try {
+            equippedItems = JSON.parse(localStorage.getItem(progressKey("xoro_equipped_items_v1")) || "{}") || {};
+        } catch (_) { equippedItems = {}; }
+        try {
+            claimedRanks = JSON.parse(localStorage.getItem(progressKey("xoro_game_claimed_ranks_v1")) || "[]") || [];
+        } catch (_) { claimedRanks = []; }
+        missionsState = loadMissionsForOwner();
+
+        renderCoins();
+        renderPlayerPointsAndRank();
+        renderMissions();
+        updateUndoUI();
+        applyEquippedCosmetics();
+        if (currentActiveView === "store") renderStore();
+    }
+    window.loadUserProgress = loadUserProgress;
+
+    const saveMissions = () => localStorage.setItem(progressKey("platform_missions_v1"), JSON.stringify(missionsState));
 
     function incrementMission(id, amount = 1) {
         if (!missionsState[id]) return;
@@ -2007,7 +2030,7 @@
         const tier = getRankTierByPoints(playerPoints);
         if (tier.reward > 0 && !claimedRanks.includes(tier.id)) {
             claimedRanks.push(tier.id);
-            localStorage.setItem(CLAIMED_RANKS_KEY, JSON.stringify(claimedRanks));
+            localStorage.setItem(progressKey("xoro_game_claimed_ranks_v1"), JSON.stringify(claimedRanks));
             addCoins(tier.reward);
             showRankPromoBanner(getTranslation("rankPromoMsg")(getLocalizedRankName(tier.id), tier.reward));
             return tier.reward;
@@ -2017,7 +2040,7 @@
 
     function applyPlayerPointsDelta(delta) {
         playerPoints += delta;
-        localStorage.setItem(PLAYER_POINTS_KEY, String(playerPoints));
+        localStorage.setItem(progressKey("xoro_game_points_v1"), String(playerPoints));
         renderPlayerPointsAndRank();
         if (typeof window.syncPlayerToGlobalLeaderboard === "function") {
             window.syncPlayerToGlobalLeaderboard(playerPoints);
@@ -2032,7 +2055,7 @@
     function addCoins(amount) {
         if (!amount || amount <= 0) return;
         coins += amount;
-        localStorage.setItem(SHARED_COINS_KEY, String(coins));
+        localStorage.setItem(progressKey("platform_shared_coins_v1"), String(coins));
         renderCoins();
     }
 
@@ -2040,7 +2063,7 @@
         if (amount <= 0) return true;
         if (coins < amount) return false;
         coins -= amount;
-        localStorage.setItem(SHARED_COINS_KEY, String(coins));
+        localStorage.setItem(progressKey("platform_shared_coins_v1"), String(coins));
         renderCoins();
         return true;
     }
@@ -2049,7 +2072,7 @@
         if (amount <= 0) return true;
         if (playerPoints < amount) return false;
         playerPoints -= amount;
-        localStorage.setItem(PLAYER_POINTS_KEY, String(playerPoints));
+        localStorage.setItem(progressKey("xoro_game_points_v1"), String(playerPoints));
         renderPlayerPointsAndRank();
         if (typeof window.syncPlayerToGlobalLeaderboard === "function") {
             window.syncPlayerToGlobalLeaderboard(playerPoints);
@@ -2060,7 +2083,7 @@
     function addUndoCharges(amount) {
         if (!amount || amount <= 0) return;
         undoCharges += amount;
-        localStorage.setItem(UNDO_CHARGES_KEY, String(undoCharges));
+        localStorage.setItem(progressKey("xoro_undo_charges_v1"), String(undoCharges));
         updateUndoUI();
     }
 
@@ -2100,28 +2123,23 @@
         document.documentElement.style.setProperty("--chess-board-bg", chessBgUrl ? `url("${chessBgUrl}")` : "none");
     }
 
-    function wipeAllSessionProgress() {
-        coins = 0;
-        playerPoints = 0;
-        claimedRanks = [];
-        undoCharges = 0;
-        ownedItems = [];
-        equippedItems = {};
-        missionsState = JSON.parse(JSON.stringify(DEFAULT_MISSIONS));
-        localStorage.removeItem(SHARED_COINS_KEY);
-        localStorage.removeItem(PLAYER_POINTS_KEY);
-        localStorage.removeItem(CLAIMED_RANKS_KEY);
-        localStorage.removeItem(UNDO_CHARGES_KEY);
-        localStorage.removeItem(OWNED_ITEMS_KEY);
-        localStorage.removeItem(EQUIPPED_ITEMS_KEY);
-        localStorage.removeItem(MISSIONS_STATE_KEY);
-        renderCoins();
-        renderPlayerPointsAndRank();
-        renderMissions();
-        updateUndoUI();
-        applyEquippedCosmetics();
+    function wipeUserProgress(ownerId) {
+        const targetId = ownerId || activeProgressOwnerId;
+        const keys = [
+            "platform_shared_coins_v1",
+            "xoro_game_points_v1",
+            "xoro_game_claimed_ranks_v1",
+            "xoro_undo_charges_v1",
+            "xoro_owned_items_v1",
+            "xoro_equipped_items_v1",
+            "platform_missions_v1"
+        ];
+        keys.forEach(k => localStorage.removeItem(`${k}__${targetId}`));
+        if (targetId === activeProgressOwnerId) {
+            loadUserProgress(targetId);
+        }
     }
-    window.wipeAllSessionProgress = wipeAllSessionProgress;
+    window.wipeUserProgress = wipeUserProgress;
 
     /* ========================
        Navigation Views
@@ -2556,7 +2574,7 @@
             if (last) { boardState[last.index] = ""; currentPlayer = last.symbol; }
         }
         undoCharges -= 1;
-        localStorage.setItem(UNDO_CHARGES_KEY, String(undoCharges));
+        localStorage.setItem(progressKey("xoro_undo_charges_v1"), String(undoCharges));
         document.getElementById("status").textContent = `${getTranslation("turnStatus")} ${getPlayerLabel(currentPlayer)}`;
         renderBoard();
         updateUndoUI();
@@ -2884,7 +2902,7 @@
             equippedItems[product.slot] = productId;
             setStoreMessage(getTranslation("storeEquipped")(pName), true);
         }
-        localStorage.setItem(EQUIPPED_ITEMS_KEY, JSON.stringify(equippedItems));
+        localStorage.setItem(progressKey("xoro_equipped_items_v1"), JSON.stringify(equippedItems));
         applyEquippedCosmetics();
         renderStore();
     }
@@ -2926,8 +2944,8 @@
         } else {
             if (!ownedItems.includes(product.id)) ownedItems.push(product.id);
             equippedItems[product.slot] = product.id;
-            localStorage.setItem(OWNED_ITEMS_KEY, JSON.stringify(ownedItems));
-            localStorage.setItem(EQUIPPED_ITEMS_KEY, JSON.stringify(equippedItems));
+            localStorage.setItem(progressKey("xoro_owned_items_v1"), JSON.stringify(ownedItems));
+            localStorage.setItem(progressKey("xoro_equipped_items_v1"), JSON.stringify(equippedItems));
             applyEquippedCosmetics();
             setStoreMessage(getTranslation("storeBuySuccess")(pName), true);
         }
@@ -3126,11 +3144,13 @@
                 appScreen.style.display = "flex";
                 editNameBox.style.display = "none";
                 setProfileMessage("");
+
                 if (user.isAnonymous) {
-                    if (typeof window.wipeAllSessionProgress === "function") window.wipeAllSessionProgress();
+                    if (typeof window.wipeUserProgress === "function") window.wipeUserProgress(user.uid);
                     userEmailDisplay.textContent = t("guestTag");
                     applyPlayerName(activeGuestName || user.displayName || "Guest");
                 } else {
+                    if (typeof window.loadUserProgress === "function") window.loadUserProgress(user.uid);
                     userEmailDisplay.textContent = user.email ? `${user.email.slice(0, 3)}***` : "";
                     applyPlayerName(user.displayName || (user.email ? user.email.split("@")[0] : t("defaultPlayer")));
                 }
@@ -3214,9 +3234,9 @@
             if (!guestName) return setError(t("errGuestEmpty"));
             if (!/^[A-Za-z0-9]+$/.test(guestName)) return setError(t("errGuestInvalid"));
             if (!document.getElementById("guest-agree").checked) return setError(t("errAgreeTerms"));
-            if (typeof window.wipeAllSessionProgress === "function") window.wipeAllSessionProgress();
-            activeGuestName = guestName;
             const guestUser = { uid: "guest_" + Date.now(), displayName: guestName, email: "", isAnonymous: true };
+            if (typeof window.wipeUserProgress === "function") window.wipeUserProgress(guestUser.uid);
+            activeGuestName = guestName;
             setSession(guestUser);
             handleSignedInUser(guestUser);
         });
@@ -3257,9 +3277,9 @@
             const wasGuest = !!currentUserRef?.isAnonymous;
             const prevUid = currentUserRef?.uid;
             activeGuestName = ""; guestNameInput.value = ""; editNameBox.style.display = "none"; setSession(null);
-            if (wasGuest) {
-                if (prevUid) saveLeaderboardRows(getLeaderboardRows().filter(r => r.uid !== prevUid));
-                if (typeof window.wipeAllSessionProgress === "function") window.wipeAllSessionProgress();
+            if (wasGuest && prevUid) {
+                saveLeaderboardRows(getLeaderboardRows().filter(r => r.uid !== prevUid));
+                if (typeof window.wipeUserProgress === "function") window.wipeUserProgress(prevUid);
             }
             handleSignedInUser(null);
             showSignupTab();
