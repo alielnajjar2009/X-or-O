@@ -3,8 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="google-adsense-account" content="ca-pub-5625876781365288">
-    <title>Yassen Gaming Platform - منصة ياسين للألعاب</title>
+    <title>منصة الألعاب - X OR O & الشطرنج</title>
     <style>
         :root {
             --bg-color: #161625;
@@ -19,6 +18,9 @@
             --border-color: rgba(255, 255, 255, 0.1);
             --btn-sec-bg: #363652;
             --cell-hover: #2f2f4a;
+            --bg-photo: none;
+            --bg-overlay: rgba(22, 22, 37, 0.84);
+            --board-bg-photo: none;
         }
 
         body.light-theme {
@@ -34,6 +36,7 @@
             --border-color: rgba(0, 0, 0, 0.12);
             --btn-sec-bg: #e2e6f0;
             --cell-hover: #e6ecf5;
+            --bg-overlay: rgba(240, 242, 248, 0.86);
         }
 
         * {
@@ -48,6 +51,10 @@
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             margin: 0;
             background-color: var(--bg-color);
+            background-image: linear-gradient(var(--bg-overlay), var(--bg-overlay)), var(--bg-photo);
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
             color: var(--text-color);
             display: flex;
             flex-direction: column;
@@ -55,16 +62,16 @@
             transition: background-color 0.25s, color 0.25s;
         }
 
-        /* Top Settings Bar (Language & Theme) */
         .global-controls {
             display: flex;
             justify-content: flex-end;
             align-items: center;
             gap: 8px;
             padding: 12px 20px 0;
-            max-width: 1112px;
+            max-width: 1320px;
             width: 100%;
             margin: 0 auto;
+            flex-wrap: wrap;
         }
 
         .ctrl-pill-btn {
@@ -94,13 +101,13 @@
 
         .container {
             width: 100%;
-            max-width: 1080px;
+            max-width: 1280px;
             background-color: var(--card-bg);
             border-radius: 16px;
             overflow: hidden;
             box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
             border: 1px solid var(--border-color);
-            min-height: 640px;
+            min-height: 700px;
             display: flex;
         }
 
@@ -121,8 +128,8 @@
 
         .brand-title {
             margin: 0;
-            font-size: 2.2rem;
-            letter-spacing: 1px;
+            font-size: 2.4rem;
+            letter-spacing: 2px;
             color: var(--accent-color);
         }
 
@@ -251,10 +258,6 @@
             font-weight: 600;
         }
 
-        .pass-rules li.rule-ok .pass-rule-icon {
-            color: var(--success-color);
-        }
-
         .pass-rules li.rule-bad {
             color: var(--muted-text);
         }
@@ -368,7 +371,7 @@
             transform: none;
         }
 
-        /* Main App */
+        /* 3-Column App Layout */
         #app-screen {
             display: none;
             flex-direction: row;
@@ -376,12 +379,31 @@
         }
 
         .sidebar {
-            width: 31%;
+            width: 24%;
             background-color: var(--input-bg);
-            padding: 22px;
+            padding: 20px;
             border-inline-end: 1px solid var(--border-color);
             display: flex;
             flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .center-panel {
+            width: 52%;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .right-leaderboard-panel {
+            width: 24%;
+            background-color: var(--input-bg);
+            padding: 20px;
+            border-inline-start: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            overflow-y: auto;
         }
 
         #profile-section {
@@ -397,15 +419,15 @@
         }
 
         .profile-pic {
-            width: 72px;
-            height: 72px;
+            width: 68px;
+            height: 68px;
             border-radius: 50%;
             background-color: var(--accent-color);
             color: #090910;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.8rem;
+            font-size: 1.7rem;
             font-weight: bold;
             margin-bottom: 10px;
         }
@@ -432,7 +454,24 @@
 
         .profile-name {
             margin: 0;
-            font-size: 1.15rem;
+            font-size: 1.1rem;
+        }
+
+        .vip-inline-badge {
+            display: none;
+            background: linear-gradient(135deg, #ffd700, #ff9f1c);
+            color: #14141f;
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 999px;
+            letter-spacing: 0.5px;
+        }
+
+        .vip-inline-badge.active {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
         }
 
         .pencil-edit-btn {
@@ -442,18 +481,10 @@
             cursor: pointer;
             font-size: 1rem;
             padding: 2px 4px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            transition: transform 0.15s;
-        }
-
-        .pencil-edit-btn:hover {
-            transform: scale(1.18);
         }
 
         .profile-sub {
-            margin: 0 0 12px;
+            margin: 0 0 10px;
             font-size: 0.85rem;
             color: var(--muted-text);
             direction: ltr;
@@ -463,9 +494,9 @@
             background-color: rgba(255, 215, 0, 0.14);
             border: 1px solid rgba(255, 215, 0, 0.45);
             color: var(--gold-color);
-            padding: 6px 14px;
+            padding: 6px 12px;
             border-radius: 20px;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             font-weight: bold;
             margin-bottom: 8px;
             text-align: center;
@@ -476,9 +507,9 @@
             background-color: rgba(0, 210, 255, 0.14);
             border: 1px solid rgba(0, 210, 255, 0.45);
             color: var(--accent-color);
-            padding: 6px 14px;
+            padding: 6px 12px;
             border-radius: 20px;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             font-weight: bold;
             margin-bottom: 8px;
             text-align: center;
@@ -488,9 +519,9 @@
             background-color: rgba(76, 209, 55, 0.14);
             border: 1px solid rgba(76, 209, 55, 0.45);
             color: var(--success-color);
-            padding: 6px 14px;
+            padding: 6px 12px;
             border-radius: 20px;
-            font-size: 0.86rem;
+            font-size: 0.84rem;
             font-weight: bold;
             margin-bottom: 10px;
             text-align: center;
@@ -506,7 +537,6 @@
             font-weight: bold;
             text-align: center;
             margin-bottom: 10px;
-            min-height: 20px;
             display: none;
         }
 
@@ -527,76 +557,72 @@
             width: 100%;
             border: none;
             border-top: 1px solid var(--border-color);
-            margin: 14px 0;
+            margin: 12px 0;
         }
 
         label {
             display: block;
             margin-bottom: 6px;
-            font-size: 0.88rem;
+            font-size: 0.86rem;
             color: var(--muted-text);
         }
 
         select {
             width: 100%;
-            padding: 10px;
-            margin-bottom: 14px;
+            padding: 9px;
+            margin-bottom: 12px;
             border-radius: 8px;
             background-color: var(--bg-color);
             color: var(--text-color);
             border: 1px solid var(--border-color);
-            font-size: 0.92rem;
+            font-size: 0.9rem;
         }
 
         .win-rule-badge {
-            font-size: 0.85rem;
+            font-size: 0.84rem;
             color: var(--accent-color);
             margin-bottom: 12px;
             text-align: center;
             font-weight: bold;
+            line-height: 1.5;
         }
 
-        /* Games Hub */
+        /* Games Hub & Missions */
         .hub-panel {
-            width: 69%;
-            padding: 28px;
+            padding: 24px;
             overflow-y: auto;
             display: flex;
             flex-direction: column;
-            gap: 24px;
-        }
-
-        .hub-header {
-            margin-bottom: 16px;
+            gap: 22px;
         }
 
         .hub-header h2 {
             margin: 0 0 6px;
-            font-size: 1.5rem;
+            font-size: 1.45rem;
             color: var(--accent-color);
         }
 
         .hub-header p {
             margin: 0;
             color: var(--muted-text);
-            font-size: 0.92rem;
+            font-size: 0.9rem;
         }
 
         .hub-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-            gap: 16px;
+            grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
+            gap: 14px;
         }
 
         .game-card {
             background-color: var(--input-bg);
             border: 1px solid var(--border-color);
             border-radius: 14px;
-            padding: 20px;
+            padding: 18px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            gap: 14px;
+            gap: 12px;
             transition: transform 0.2s, border-color 0.2s;
         }
 
@@ -606,12 +632,12 @@
         }
 
         .game-card.coming-soon {
-            opacity: 0.78;
+            opacity: 0.85;
             border-style: dashed;
             justify-content: center;
             align-items: center;
             text-align: center;
-            min-height: 200px;
+            min-height: 175px;
         }
 
         .game-card-top {
@@ -622,7 +648,7 @@
         }
 
         .game-icon {
-            font-size: 1.6rem;
+            font-size: 1.5rem;
             font-weight: bold;
             color: var(--accent-color);
         }
@@ -633,7 +659,7 @@
             border: 1px solid rgba(76, 209, 55, 0.45);
             padding: 3px 10px;
             border-radius: 999px;
-            font-size: 0.78rem;
+            font-size: 0.75rem;
             font-weight: bold;
         }
 
@@ -643,70 +669,116 @@
             border: 1px solid rgba(255, 215, 0, 0.45);
             padding: 6px 14px;
             border-radius: 999px;
-            font-size: 0.88rem;
+            font-size: 0.85rem;
             font-weight: bold;
+        }
+
+        .soon-title {
+            margin: 10px 0 4px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: var(--text-color);
         }
 
         .game-card h3 {
             margin: 8px 0 6px;
-            font-size: 1.15rem;
+            font-size: 1.1rem;
         }
 
         .game-card p {
             margin: 0;
-            font-size: 0.86rem;
+            font-size: 0.84rem;
             color: var(--muted-text);
-            line-height: 1.55;
+            line-height: 1.5;
         }
 
-        /* Global Leaderboard Section */
-        .leaderboard-box {
+        /* Missions */
+        .missions-box {
             background-color: var(--input-bg);
             border: 1px solid var(--border-color);
             border-radius: 14px;
-            padding: 20px;
+            padding: 18px;
         }
 
-        .leaderboard-header {
+        .missions-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 10px;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
             flex-wrap: wrap;
+        }
+
+        .missions-header h3 {
+            margin: 0;
+            font-size: 1.1rem;
+            color: var(--accent-color);
+        }
+
+        .missions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .mission-card {
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 12px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .mission-title {
+            font-weight: bold;
+            font-size: 0.92rem;
+            margin-bottom: 4px;
+        }
+
+        .mission-reward {
+            color: var(--gold-color);
+            font-weight: bold;
+            font-size: 0.84rem;
+        }
+
+        /* Right Leaderboard */
+        .leaderboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
         }
 
         .leaderboard-header h3 {
             margin: 0;
-            font-size: 1.15rem;
+            font-size: 1.05rem;
             color: var(--gold-color);
         }
 
         .leaderboard-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 0.9rem;
+            font-size: 0.84rem;
         }
 
         .leaderboard-table th,
         .leaderboard-table td {
-            padding: 10px 12px;
+            padding: 8px 6px;
             text-align: start;
             border-bottom: 1px solid var(--border-color);
         }
 
         .leaderboard-table th {
             color: var(--muted-text);
-            font-weight: bold;
-            font-size: 0.84rem;
-        }
-
-        .leaderboard-table tr:last-child td {
-            border-bottom: none;
+            font-size: 0.78rem;
         }
 
         .leaderboard-table tr.current-user-row {
-            background-color: rgba(0, 210, 255, 0.1);
+            background-color: rgba(0, 210, 255, 0.12);
             font-weight: bold;
         }
 
@@ -714,11 +786,11 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            min-width: 26px;
-            height: 26px;
+            min-width: 24px;
+            height: 24px;
             border-radius: 50%;
             font-weight: bold;
-            font-size: 0.82rem;
+            font-size: 0.78rem;
             background-color: var(--btn-sec-bg);
         }
 
@@ -740,7 +812,7 @@
             border: 1px solid #d97706;
         }
 
-        /* Game Board Section */
+        /* X OR O Board Section */
         .scoreboard {
             display: flex;
             justify-content: space-between;
@@ -752,7 +824,7 @@
             border: 1px solid var(--border-color);
             border-radius: 10px;
             padding: 10px 14px;
-            font-size: 0.92rem;
+            font-size: 0.88rem;
             font-weight: bold;
         }
 
@@ -762,17 +834,17 @@
         }
 
         .main-content {
-            width: 69%;
-            padding: 28px 32px;
+            padding: 24px;
             display: none;
             flex-direction: column;
             align-items: center;
             justify-content: center;
+            overflow-y: auto;
         }
 
         #status {
-            margin: 0 0 16px;
-            font-size: 1.45rem;
+            margin: 0 0 14px;
+            font-size: 1.3rem;
             text-align: center;
         }
 
@@ -780,12 +852,18 @@
             display: grid;
             gap: 8px;
             width: 100%;
-            max-width: 420px;
+            max-width: 400px;
             aspect-ratio: 1 / 1;
+            padding: 8px;
+            border-radius: 14px;
+            background-color: var(--input-bg);
+            background-image: linear-gradient(rgba(22, 22, 37, 0.72), rgba(22, 22, 37, 0.72)), var(--xoro-board-bg, none);
+            background-size: cover;
+            background-position: center;
         }
 
         .cell {
-            background-color: var(--input-bg);
+            background-color: rgba(26, 26, 46, 0.86);
             border: 1px solid var(--border-color);
             border-radius: 10px;
             display: flex;
@@ -795,6 +873,10 @@
             cursor: pointer;
             user-select: none;
             transition: background-color 0.15s;
+        }
+
+        body.light-theme .cell {
+            background-color: rgba(248, 249, 252, 0.88);
         }
 
         .cell:hover {
@@ -812,9 +894,9 @@
         .game-actions {
             display: flex;
             gap: 12px;
-            margin-top: 24px;
+            margin-top: 20px;
             width: 100%;
-            max-width: 420px;
+            max-width: 400px;
             justify-content: center;
         }
 
@@ -823,9 +905,78 @@
             flex: 1;
         }
 
+        /* Chess Board Section */
+        #chess-section {
+            padding: 24px;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            overflow-y: auto;
+        }
+
+        .chess-board-frame {
+            width: 100%;
+            max-width: 460px;
+            padding: 10px;
+            border-radius: 12px;
+            background-color: var(--input-bg);
+            background-image: linear-gradient(rgba(22, 22, 37, 0.65), rgba(22, 22, 37, 0.65)), var(--chess-board-bg, none);
+            background-size: cover;
+            background-position: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .chess-board {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .chess-sq {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(1.4rem, 4vw, 2.3rem);
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+        }
+
+        .chess-sq.light {
+            background-color: rgba(232, 222, 200, 0.92);
+            color: #1f2430;
+        }
+
+        .chess-sq.dark {
+            background-color: rgba(107, 142, 110, 0.92);
+            color: #11161f;
+        }
+
+        .chess-sq.selected {
+            outline: 3px solid var(--accent-color);
+            outline-offset: -3px;
+        }
+
+        .chess-sq.legal::after {
+            content: "";
+            width: 28%;
+            height: 28%;
+            border-radius: 50%;
+            background-color: rgba(0, 210, 255, 0.6);
+        }
+
+        .chess-sq.last-move {
+            box-shadow: inset 0 0 0 3px rgba(255, 215, 0, 0.75);
+        }
+
         /* Store Section */
         .store-panel {
-            width: 69%;
             padding: 24px;
             overflow-y: auto;
             display: none;
@@ -843,13 +994,13 @@
         .store-feedback {
             min-height: 22px;
             margin-bottom: 14px;
-            font-size: 0.95rem;
+            font-size: 0.92rem;
             font-weight: bold;
         }
 
         .store-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
             gap: 14px;
         }
 
@@ -857,15 +1008,23 @@
             background-color: var(--input-bg);
             border: 1px solid var(--border-color);
             border-radius: 12px;
-            padding: 16px;
+            padding: 14px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            gap: 12px;
+            gap: 10px;
+        }
+
+        .product-thumb {
+            width: 100%;
+            height: 92px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
         }
 
         .product-badge {
-            font-size: 1.6rem;
+            font-size: 1.4rem;
             font-weight: bold;
             color: var(--accent-color);
         }
@@ -873,7 +1032,13 @@
         .product-price {
             color: var(--gold-color);
             font-weight: bold;
-            font-size: 1rem;
+            font-size: 0.92rem;
+        }
+
+        .store-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
         }
 
         /* Footer */
@@ -941,44 +1106,24 @@
             flex: 1;
         }
 
-        /* Mobile Responsive */
-        @media (max-width: 768px) {
-            .container {
-                flex-direction: column;
-                min-height: auto;
-            }
-
+        @media (max-width: 992px) {
             #app-screen {
                 flex-direction: column;
             }
 
-            .sidebar {
+            .sidebar,
+            .center-panel,
+            .right-leaderboard-panel {
                 width: 100%;
-                border-inline-end: none;
+                border: none;
                 border-bottom: 1px solid var(--border-color);
-                padding: 18px;
             }
 
-            .hub-panel,
-            .main-content,
-            .store-panel {
-                width: 100%;
-                padding: 22px 16px;
-            }
-
-            .board,
-            .game-actions,
-            .scoreboard {
-                max-width: 340px;
-            }
-
-            #status {
-                font-size: 1.2rem;
+            .right-leaderboard-panel {
+                border-bottom: none;
             }
         }
     </style>
-    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5625876781365288"
-     crossorigin="anonymous"></script>
 </head>
 <body>
 
@@ -991,10 +1136,10 @@
     <div class="container">
         <datalist id="gmail-suggestions"></datalist>
 
-        <!-- شاشة إنشاء الحساب وتسجيل الدخول -->
+        <!-- Auth Screen -->
         <div id="auth-screen">
             <div class="brand-header">
-                <h1 class="brand-title" data-i18n="brandTitle">Yassen Gaming Platform — منصة ياسين للألعاب</h1>
+                <h1 class="brand-title" data-i18n="brandTitle">منصة الألعاب</h1>
                 <p class="brand-subtitle" data-i18n="brandSubtitle">سجّل دخولك للوصول إلى مكتبة الألعاب وبدء التحدي</p>
             </div>
 
@@ -1007,7 +1152,6 @@
                 <div id="auth-error" class="error-msg"></div>
                 <div id="auth-info" class="info-msg"></div>
 
-                <!-- نموذج إنشاء حساب جديد -->
                 <form id="signup-form" novalidate autocomplete="on">
                     <div class="form-group">
                         <input type="text" id="signup-name" name="name" autocomplete="name" data-i18n-placeholder="placeholderName" placeholder="الاسم">
@@ -1043,7 +1187,6 @@
 
                     <button type="submit" class="btn btn-primary" id="signup-submit-btn" data-i18n="tabSignup">إنشاء حساب</button>
 
-                    <!-- دخول كضيف -->
                     <div class="guest-box">
                         <div class="form-group">
                             <input type="text" id="guest-name" name="guest-name" autocomplete="off" data-i18n-placeholder="placeholderGuest" placeholder="اسم الضيف (حروف إنجليزية وأرقام فقط، بدون علامات)">
@@ -1058,7 +1201,6 @@
                     </div>
                 </form>
 
-                <!-- نموذج تسجيل الدخول -->
                 <form id="login-form" novalidate autocomplete="on" style="display: none;">
                     <div class="form-group">
                         <input type="email" id="login-email" name="email" list="gmail-suggestions" autocomplete="email username" data-i18n-placeholder="placeholderEmail" placeholder="البريد الإلكتروني (مثال: name@gmail.com)">
@@ -1090,17 +1232,18 @@
             </div>
         </div>
 
-        <!-- التطبيق الرئيسي -->
+        <!-- Main App -->
         <div id="app-screen">
+            <!-- Left Sidebar -->
             <aside class="sidebar">
-                <button type="button" class="btn btn-secondary" id="toggle-profile-btn" data-i18n="toggleProfile">إخفاء / إظهار الملف الشخصي</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="toggle-profile-btn" data-i18n="toggleProfile">إخفاء / إظهار الملف الشخصي</button>
 
-                <!-- قسم الملف الشخصي متضمن الاسم + أيقونة القلم + زر تسجيل الخروج -->
                 <div id="profile-section">
                     <div class="profile-pic" id="initials">X</div>
 
                     <div class="profile-name-row" id="edit-name-trigger" title="تعديل الاسم">
                         <h3 class="profile-name" id="username">اللاعب</h3>
+                        <span class="vip-inline-badge" id="vip-badge-el">★ VIP</span>
                         <button type="button" class="pencil-edit-btn" id="edit-name-pencil-btn" aria-label="تعديل الاسم">✏️</button>
                     </div>
                     <p class="profile-sub" id="user-email"></p>
@@ -1117,10 +1260,8 @@
                     <button type="button" class="btn btn-danger btn-sm" id="logout-btn" style="margin-top: 6px; margin-bottom: 10px;" data-i18n="logoutBtn">تسجيل الخروج</button>
                 </div>
 
-                <!-- الرصيد المشترك لجميع الألعاب -->
                 <div class="coins-badge">💵 <span data-i18n="balanceLabel">الرصيد:</span> <span class="coins-count">0</span> <span data-i18n="currencyUnit">جنيه</span></div>
 
-                <!-- عناصر خاصة باللعبة المحددة فقط (تظهر عند دخول اللعبة) -->
                 <div id="game-specific-stats" style="display: none;">
                     <div class="points-badge">⭐ <span data-i18n="gamePointsLabel">نقاط اللعبة:</span> <span class="player-points-count">0</span> <span data-i18n="pointUnit">نقطة</span></div>
                     <div class="rank-badge">🏆 <span data-i18n="gameRankLabel">تصنيف اللعبة:</span> <span class="player-rank-label">جديد</span></div>
@@ -1131,19 +1272,18 @@
 
                 <div>
                     <button type="button" class="btn btn-secondary btn-sm" id="open-hub-btn" data-i18n="gamesPageBtn">صفحة الألعاب</button>
+                    <button type="button" class="btn btn-primary btn-sm" id="open-store-btn" data-i18n="platformStoreBtn">المتجر والخلفيات</button>
 
-                    <!-- أدوات ومتجر لعبة X OR O (تظهر فقط عند دخول اللعبة) -->
-                    <div id="xoro-controls" style="display: none;">
-                        <button type="button" class="btn btn-primary btn-sm" id="open-store-btn" data-i18n="gameStoreBtn">متجر اللعبة</button>
-
+                    <!-- Shared Opponent & Difficulty Controls for X OR O and Chess -->
+                    <div id="shared-match-controls" style="display: none;">
                         <label for="opponent-select" data-i18n="opponentLabel">المنافس:</label>
                         <select id="opponent-select">
                             <option value="bot" data-i18n="oppBot">ضد الكمبيوتر</option>
                             <option value="human" data-i18n="oppHuman">لاعبان على نفس الجهاز</option>
                         </select>
 
-                        <div id="player2-group" style="display: none; margin-bottom: 14px;">
-                            <label for="player2-name-input" data-i18n="player2Label">اسم اللاعب الثاني (O):</label>
+                        <div id="player2-group" style="display: none; margin-bottom: 12px;">
+                            <label for="player2-name-input" data-i18n="player2Label">اسم اللاعب الثاني:</label>
                             <input type="text" id="player2-name-input" data-i18n-placeholder="placeholderPlayer2" placeholder="اكتب اسم اللاعب الثاني">
                         </div>
 
@@ -1153,9 +1293,12 @@
                                 <option value="easy" data-i18n="diffEasy">سهل</option>
                                 <option value="medium" selected data-i18n="diffMedium">متوسط</option>
                                 <option value="hard" data-i18n="diffHard">صعب</option>
+                                <option value="very_hard" data-i18n="diffVeryHard">صعب جداً</option>
                             </select>
                         </div>
+                    </div>
 
+                    <div id="xoro-controls" style="display: none;">
                         <label for="mode-select" data-i18n="modeLabel">اختر مود اللعبة:</label>
                         <select id="mode-select">
                             <option value="3">3 × 3</option>
@@ -1166,109 +1309,150 @@
 
                         <div class="win-rule-badge" id="win-rule-badge">المطلوب للفوز: 3 متتالية</div>
                     </div>
+
+                    <div id="chess-controls" style="display: none;">
+                        <div class="win-rule-badge" data-i18n="chessRulesBadge">فوز: +10 نقط، +100 جنيه | تعادل: +5 نقط، +50 جنيه | خسارة: -2 نقط</div>
+                        <button type="button" class="btn btn-secondary btn-sm" id="chess-claim-draw-btn" data-i18n="chessDrawBtn">إنهاء بتعادل</button>
+                        <button type="button" class="btn btn-danger btn-sm" id="chess-resign-btn" data-i18n="chessResignBtn">استسلام (خسارة)</button>
+                    </div>
                 </div>
             </aside>
 
-            <!-- الصفحة الوسطى: اختيار الألعاب + قريباً + لوحة الصدارة العامة -->
-            <section id="games-hub-section" class="hub-panel">
-                <div>
-                    <div class="hub-header">
-                        <h2 data-i18n="hubTitle">اختر اللعبة التي تريد لعبها</h2>
-                        <p data-i18n="hubSubtitle">العب X OR O الآن واكسب النقاط والعملات المشتركة بين الألعاب.</p>
-                    </div>
-
-                    <div class="hub-grid">
-                        <article class="game-card playable">
-                            <div>
-                                <div class="game-card-top">
-                                    <span class="game-icon">X / O</span>
-                                    <span class="tag-live" data-i18n="availableNow">متاحة الآن</span>
-                                </div>
-                                <h3>X OR O</h3>
-                                <p data-i18n="xoroDesc">تحدّى الكمبيوتر أو صديقك على شبكات من 3×3 حتى 6×6، وارتقِ في تصنيف اللعبة ومتجرها الخاص.</p>
-                            </div>
-                            <button type="button" class="btn btn-primary" id="play-xoro-btn" style="margin: 0;" data-i18n="enterGame">دخول اللعبة</button>
-                        </article>
-
-                        <article class="game-card coming-soon">
-                            <span class="tag-soon" data-i18n="comingSoon">قريباً</span>
-                            <button type="button" class="btn btn-secondary" disabled style="margin: 0; max-width: 180px;" data-i18n="comingSoon">قريباً</button>
-                        </article>
-
-                        <article class="game-card coming-soon">
-                            <span class="tag-soon" data-i18n="comingSoon">قريباً</span>
-                            <button type="button" class="btn btn-secondary" disabled style="margin: 0; max-width: 180px;" data-i18n="comingSoon">قريباً</button>
-                        </article>
-                    </div>
-                </div>
-
-                <!-- لوحة الصدارة العامة -->
-                <div class="leaderboard-box">
-                    <div class="leaderboard-header">
-                        <h3>🏆 <span data-i18n="globalLeaderboardTitle">لوحة الصدارة العامة</span></h3>
-                        <button type="button" class="btn btn-secondary btn-sm" id="refresh-leaderboard-btn" style="width: auto; margin: 0;" data-i18n="refreshLeaderboard">تحديث الترتيب</button>
-                    </div>
-                    <table class="leaderboard-table">
-                        <thead>
-                            <tr>
-                                <th data-i18n="lbColRank">#</th>
-                                <th data-i18n="lbColPlayer">اللاعب</th>
-                                <th data-i18n="lbColTier">التصنيف</th>
-                                <th data-i18n="lbColPoints">النقاط</th>
-                            </tr>
-                        </thead>
-                        <tbody id="global-leaderboard-body">
-                            <tr><td colspan="4" style="text-align: center; color: var(--muted-text);" data-i18n="lbLoading">جاري تحميل لوحة الصدارة...</td></tr>
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-
-            <!-- شاشة لعبة X OR O -->
-            <main class="main-content" id="game-main-content">
-                <div class="scoreboard" id="scoreboard">
-                    <div class="score-item" style="color: var(--danger-color);">
-                        <span id="score-x-label">اللاعب</span> (X): <span id="score-x-val">0</span>
-                    </div>
-                    <div class="score-item" style="color: var(--muted-text);">
-                        <span data-i18n="drawLabel">تعادل:</span> <span id="score-draw-val">0</span>
-                    </div>
-                    <div class="score-item" style="color: var(--accent-color);">
-                        <span id="score-o-label">الكمبيوتر</span> (O): <span id="score-o-val">0</span>
-                    </div>
-                </div>
-
-                <h2 id="status">دور اللاعب: </h2>
-                <div class="board" id="board"></div>
-                <div class="game-actions">
-                    <button type="button" class="btn btn-primary" id="reset-game-btn" data-i18n="restartBtn">إعادة اللعب</button>
-                    <button type="button" class="btn btn-secondary" id="undo-move-btn"><span data-i18n="undoBtn">تراجع</span> (<span id="undo-count-display">0</span>)</button>
-                </div>
-            </main>
-
-            <!-- شاشة متجر لعبة X OR O -->
-            <section id="store-section" class="store-panel">
-                <div class="store-header">
+            <!-- Center Panel -->
+            <div class="center-panel">
+                <section id="games-hub-section" class="hub-panel">
                     <div>
-                        <h2 style="margin: 0; color: var(--accent-color);" data-i18n="xoroStoreTitle">متجر لعبة X OR O</h2>
-                        <p style="margin: 4px 0 0; color: var(--muted-text); font-size: 0.9rem;">
-                            <span data-i18n="balanceLabel">الرصيد:</span> <strong style="color: var(--gold-color);"><span class="coins-count">0</span> <span data-i18n="currencyUnit">جنيه</span></strong> |
-                            <span data-i18n="gamePointsLabel">نقاط اللعبة:</span> <strong style="color: var(--accent-color);"><span class="player-points-count">0</span> <span data-i18n="pointUnit">نقطة</span></strong> |
-                            <span data-i18n="undoBtn">تراجع</span>: <strong style="color: var(--success-color);"><span id="store-undo-count">0</span></strong>
-                        </p>
+                        <div class="hub-header">
+                            <h2 data-i18n="hubTitle">اختر اللعبة التي تريد لعبها</h2>
+                            <p data-i18n="hubSubtitle">العب X OR O أو الشطرنج الآن، وأنجز المهام واكسب النقاط والعملات المشتركة.</p>
+                        </div>
+
+                        <div class="hub-grid">
+                            <article class="game-card playable">
+                                <div>
+                                    <div class="game-card-top">
+                                        <span class="game-icon">X / O</span>
+                                        <span class="tag-live" data-i18n="availableNow">متاحة الآن</span>
+                                    </div>
+                                    <h3>X OR O</h3>
+                                    <p data-i18n="xoroDesc">تحدّى الكمبيوتر أو صديقك على شبكات من 3×3 حتى 6×6.</p>
+                                </div>
+                                <button type="button" class="btn btn-primary" id="play-xoro-btn" style="margin: 0;" data-i18n="enterGame">دخول اللعبة</button>
+                            </article>
+
+                            <article class="game-card playable">
+                                <div>
+                                    <div class="game-card-top">
+                                        <span class="game-icon">♟️</span>
+                                        <span class="tag-live" data-i18n="availableNow">متاحة الآن</span>
+                                    </div>
+                                    <h3 data-i18n="chessTitle">الشطرنج</h3>
+                                    <p data-i18n="chessDesc">فوز: +10 نقط و+100 جنيه • تعادل: +5 نقط و+50 جنيه • خسارة: -2 نقط.</p>
+                                </div>
+                                <button type="button" class="btn btn-primary" id="play-chess-btn" style="margin: 0;" data-i18n="enterGame">دخول اللعبة</button>
+                            </article>
+
+                            <article class="game-card coming-soon">
+                                <span class="tag-soon" data-i18n="comingSoon">قريباً</span>
+                                <div class="soon-title" data-i18n="snakesSoon">انتظروا لعبة السلم والثعبان قريباً</div>
+                                <button type="button" class="btn btn-secondary btn-sm" disabled style="margin: 6px 0 0; max-width: 180px;" data-i18n="comingSoon">قريباً</button>
+                            </article>
+
+                            <article class="game-card coming-soon">
+                                <span class="tag-soon" data-i18n="comingSoon">قريباً</span>
+                                <div class="soon-title" data-i18n="cardsSoon">انتظروا لعبة الكوتشينة قريباً</div>
+                                <button type="button" class="btn btn-secondary btn-sm" disabled style="margin: 6px 0 0; max-width: 180px;" data-i18n="comingSoon">قريباً</button>
+                            </article>
+                        </div>
                     </div>
-                    <button type="button" class="btn btn-secondary" id="back-to-game-btn" style="width: auto; margin: 0;" data-i18n="backToGameBtn">العودة للعبة</button>
+
+                    <!-- Missions Section -->
+                    <div class="missions-box">
+                        <div class="missions-header">
+                            <h3>🎯 <span data-i18n="missionsTitle">مهام الألعاب</span></h3>
+                        </div>
+                        <div class="missions-list" id="missions-list"></div>
+                    </div>
+                </section>
+
+                <!-- X OR O Game -->
+                <main class="main-content" id="game-main-content">
+                    <div class="scoreboard" id="scoreboard">
+                        <div class="score-item" style="color: var(--danger-color);">
+                            <span id="score-x-label">اللاعب</span> (X): <span id="score-x-val">0</span>
+                        </div>
+                        <div class="score-item" style="color: var(--muted-text);">
+                            <span data-i18n="drawLabel">تعادل:</span> <span id="score-draw-val">0</span>
+                        </div>
+                        <div class="score-item" style="color: var(--accent-color);">
+                            <span id="score-o-label">الكمبيوتر</span> (O): <span id="score-o-val">0</span>
+                        </div>
+                    </div>
+
+                    <h2 id="status">دور اللاعب: </h2>
+                    <div class="board" id="board"></div>
+                    <div class="game-actions">
+                        <button type="button" class="btn btn-primary" id="reset-game-btn" data-i18n="restartBtn">إعادة اللعب</button>
+                        <button type="button" class="btn btn-secondary" id="undo-move-btn"><span data-i18n="undoBtn">تراجع</span> (<span id="undo-count-display">0</span>)</button>
+                    </div>
+                </main>
+
+                <!-- Chess Game -->
+                <section id="chess-section">
+                    <h2 id="chess-status" style="margin: 0; text-align: center;">دور الأبيض</h2>
+                    <div class="chess-board-frame">
+                        <div class="chess-board" id="chess-board"></div>
+                    </div>
+                    <div class="game-actions" style="max-width: 440px;">
+                        <button type="button" class="btn btn-primary" id="chess-reset-btn" data-i18n="restartBtn">إعادة اللعب</button>
+                        <button type="button" class="btn btn-secondary" id="chess-undo-btn" data-i18n="undoBtn">تراجع</button>
+                    </div>
+                </section>
+
+                <!-- Store & Wallpapers -->
+                <section id="store-section" class="store-panel">
+                    <div class="store-header">
+                        <div>
+                            <h2 style="margin: 0; color: var(--accent-color);" data-i18n="platformStoreTitle">المتجر والخلفيات</h2>
+                            <p style="margin: 4px 0 0; color: var(--muted-text); font-size: 0.88rem;">
+                                <span data-i18n="balanceLabel">الرصيد:</span> <strong style="color: var(--gold-color);"><span class="coins-count">0</span> <span data-i18n="currencyUnit">جنيه</span></strong> |
+                                <span data-i18n="gamePointsLabel">نقاط اللعبة:</span> <strong style="color: var(--accent-color);"><span class="player-points-count">0</span> <span data-i18n="pointUnit">نقطة</span></strong> |
+                                <span data-i18n="undoBtn">تراجع</span>: <strong style="color: var(--success-color);"><span id="store-undo-count">0</span></strong>
+                            </p>
+                        </div>
+                        <button type="button" class="btn btn-secondary" id="back-to-hub-from-store-btn" style="width: auto; margin: 0;" data-i18n="gamesPageBtn">صفحة الألعاب</button>
+                    </div>
+
+                    <div id="store-msg" class="store-feedback"></div>
+                    <div class="store-grid" id="store-products"></div>
+                </section>
+            </div>
+
+            <!-- Right Leaderboard -->
+            <aside class="right-leaderboard-panel">
+                <div class="leaderboard-header">
+                    <h3>🏆 <span data-i18n="globalLeaderboardTitle">لوحة الصدارة</span></h3>
+                    <button type="button" class="btn btn-secondary btn-sm" id="refresh-leaderboard-btn" style="width: auto; margin: 0;" data-i18n="refreshLeaderboard">تحديث</button>
                 </div>
-
-                <div id="store-msg" class="store-feedback"></div>
-
-                <div class="store-grid" id="store-products"></div>
-            </section>
+                <table class="leaderboard-table">
+                    <thead>
+                        <tr>
+                            <th data-i18n="lbColRank">#</th>
+                            <th data-i18n="lbColPlayer">اللاعب</th>
+                            <th data-i18n="lbColTier">التصنيف</th>
+                            <th data-i18n="lbColPoints">النقاط</th>
+                        </tr>
+                    </thead>
+                    <tbody id="global-leaderboard-body">
+                        <tr><td colspan="4" style="text-align: center; color: var(--muted-text);" data-i18n="lbLoading">جاري التحميل...</td></tr>
+                    </tbody>
+                </table>
+            </aside>
         </div>
     </div>
 </div>
 
-<!-- نافذة تأكيد تسجيل الخروج -->
+<!-- Logout Confirm Modal -->
 <div class="modal-backdrop" id="logout-confirm-modal">
     <div class="modal-card" style="max-width: 400px; text-align: center;">
         <h2 data-i18n="logoutConfirmTitle">تأكيد تسجيل الخروج</h2>
@@ -1280,7 +1464,7 @@
     </div>
 </div>
 
-<!-- نافذة سياسات الخصوصية -->
+<!-- Privacy Modal -->
 <div class="modal-backdrop" id="privacy-modal">
     <div class="modal-card">
         <h2 data-i18n="privacyTitle">سياسة الخصوصية والشروط</h2>
@@ -1291,7 +1475,6 @@
     </div>
 </div>
 
-<!-- التذييل -->
 <footer>
     <div data-i18n="footerCopy">جميع الحقوق محفوظة 2026 — تطوير المهندس علي النجار</div>
     <div class="footer-links">
@@ -1299,12 +1482,11 @@
     </div>
 </footer>
 
-<!-- 1. محرك الترجمة واللعبة والواجهة الأساسي -->
 <script>
     const TRANSLATIONS = {
         ar: {
-            pageTitle: "Yassen Gaming Platform - منصة ياسين للألعاب",
-            brandTitle: "Yassen Gaming Platform — منصة ياسين للألعاب",
+            pageTitle: "منصة الألعاب - X OR O & الشطرنج",
+            brandTitle: "منصة الألعاب",
             brandSubtitle: "سجّل دخولك للوصول إلى مكتبة الألعاب وبدء التحدي",
             tabSignup: "إنشاء حساب",
             tabLogin: "دخول",
@@ -1335,15 +1517,16 @@
             pointUnit: "نقطة",
             gameRankLabel: "تصنيف اللعبة:",
             gamesPageBtn: "صفحة الألعاب",
-            gameStoreBtn: "متجر اللعبة",
+            platformStoreBtn: "المتجر والخلفيات",
             opponentLabel: "المنافس:",
             oppBot: "ضد الكمبيوتر",
             oppHuman: "لاعبان على نفس الجهاز",
-            player2Label: "اسم اللاعب الثاني (O):",
+            player2Label: "اسم اللاعب الثاني:",
             difficultyLabel: "صعوبة الكمبيوتر:",
             diffEasy: "سهل",
             diffMedium: "متوسط",
             diffHard: "صعب",
+            diffVeryHard: "صعب جداً",
             modeLabel: "اختر مود اللعبة:",
             logoutBtn: "تسجيل الخروج",
             logoutConfirmTitle: "تأكيد تسجيل الخروج",
@@ -1351,25 +1534,34 @@
             logoutGuestConfirmMsg: "هل أنت متأكد من تسجيل الخروج؟ سيتم حذف حساب الضيف وبياناته نهائياً.",
             confirmYes: "نعم، تسجيل الخروج",
             hubTitle: "اختر اللعبة التي تريد لعبها",
-            hubSubtitle: "العب X OR O الآن واكسب النقاط والعملات المشتركة بين الألعاب.",
+            hubSubtitle: "العب X OR O أو الشطرنج الآن، وأنجز المهام واكسب النقاط والعملات المشتركة.",
             availableNow: "متاحة الآن",
-            xoroDesc: "تحدّى الكمبيوتر أو صديقك على شبكات من 3×3 حتى 6×6، وارتقِ في تصنيف اللعبة ومتجرها الخاص.",
+            xoroDesc: "تحدّى الكمبيوتر أو صديقك على شبكات من 3×3 حتى 6×6.",
+            chessTitle: "الشطرنج",
+            chessDesc: "فوز: +10 نقط و+100 جنيه • تعادل: +5 نقط و+50 جنيه • خسارة: -2 نقط.",
+            chessRulesBadge: "فوز: +10 نقط، +100 جنيه | تعادل: +5 نقط، +50 جنيه | خسارة: -2 نقط",
+            chessDrawBtn: "إنهاء بتعادل",
+            chessResignBtn: "استسلام (خسارة)",
             enterGame: "دخول اللعبة",
             comingSoon: "قريباً",
-            globalLeaderboardTitle: "لوحة الصدارة العامة",
-            refreshLeaderboard: "تحديث الترتيب",
+            snakesSoon: "انتظروا لعبة السلم والثعبان قريباً",
+            cardsSoon: "انتظروا لعبة الكوتشينة قريباً",
+            missionsTitle: "مهام الألعاب",
+            claimRewardBtn: "استلام المكافأة",
+            claimedBtn: "تم الاستلام ✓",
+            globalLeaderboardTitle: "لوحة الصدارة",
+            refreshLeaderboard: "تحديث",
             lbColRank: "#",
             lbColPlayer: "اللاعب",
             lbColTier: "التصنيف",
             lbColPoints: "النقاط",
-            lbLoading: "جاري تحميل لوحة الصدارة...",
-            lbEmpty: "لا يوجد لاعبون في لوحة الصدارة بعد.",
+            lbLoading: "جاري التحميل...",
+            lbEmpty: "لا يوجد لاعبون بعد.",
             youTag: "أنت",
             drawLabel: "تعادل:",
             restartBtn: "إعادة اللعب",
             undoBtn: "تراجع",
-            xoroStoreTitle: "متجر لعبة X OR O",
-            backToGameBtn: "العودة للعبة",
+            platformStoreTitle: "المتجر والخلفيات",
             privacyTitle: "سياسة الخصوصية والشروط",
             privacyBody: "نحترم خصوصيتك في المنصة. تُستخدم بيانات الحساب (الاسم والبريد الإلكتروني أو جلسة الضيف) لإدارة تسجيل الدخول واسترجاع كلمة المرور وعرض ملفك الشخصي، ولا يتم بيع بياناتك أو مشاركتها لأغراض إعلانية خارجية.",
             closeBtn: "إغلاق",
@@ -1386,13 +1578,20 @@
             winHumanStatus: (name) => `🎉 الفائز هو: ${name}`,
             drawBotStatus: (earned) => `🤝 تعادل! (+1 نقطة، +${earned} جنيه)`,
             drawHumanStatus: "🤝 تعادل!",
+            chessWhiteTurn: (name) => `دور الأبيض (${name})`,
+            chessBlackTurn: (name) => `دور الأسود (${name})`,
+            chessWinMsg: "🎉 فزت في الشطرنج! (+10 نقاط، +100 جنيه)",
+            chessDrawMsg: "🤝 تعادل في الشطرنج! (+5 نقاط، +50 جنيه)",
+            chessLossMsg: "❌ خسرت في الشطرنج! (-2 نقطة، 0 جنيه)",
             rankPromoMsg: (rankName, reward) => `🏅 ترقيت في اللعبة إلى "${rankName}"! مكافأة: +${reward} جنيه`,
-            buyNowBtn: (price) => `شراء الآن (${price} جنيه)`,
-            activateBtn: "تفعيل المظهر",
+            buyCoinsBtn: (price) => `شراء بـ ${price} جنيه`,
+            buyPointsBtn: (pts) => `شراء بـ ${pts} نقطة`,
+            activateBtn: "تفعيل",
             deactivateBtn: "إلغاء التفعيل",
             equippedTag: "مُفعّل ✓",
             ownedTag: "مملوك ✓",
-            storeNotEnough: (diff, name) => `رصيدك غير كافٍ! تحتاج إلى ${diff} جنيه إضافية لشراء "${name}".`,
+            storeNotEnoughCoins: (diff, name) => `رصيدك غير كافٍ! تحتاج إلى ${diff} جنيه إضافية لشراء "${name}".`,
+            storeNotEnoughPts: (diff, name) => `نقاطك غير كافية! تحتاج إلى ${diff} نقطة إضافية لشراء "${name}".`,
             storeUndoSuccess: (count) => `تم شراء تراجع واحد بنجاح! رصيد التراجع الحالي: ${count}`,
             storeBuySuccess: (name) => `تم شراء وتفعيل "${name}" بنجاح!`,
             storeEquipped: (name) => `تم تفعيل: ${name}`,
@@ -1429,12 +1628,22 @@
                 "neon-x": "ثيم X النيون",
                 "royal-o": "ثيم O الملكي",
                 "undo-single": "تراجع مرة واحدة",
-                "vip-badge": "شارة اللاعب المميز"
+                "vip-badge": "شارة اللاعب المميز",
+                "bg-cyber": "خلفية نيون فضائية",
+                "bg-galaxy": "خلفية مجرة داكنة",
+                "bg-xoro-neon": "خلفية لوحة X OR O نيون",
+                "bg-chess-wood": "خلفية شطرنج خشبية كلاسيكية",
+                "bg-chess-marble": "خلفية شطرنج رخامية"
+            },
+            missions: {
+                win_any_1: { title: "فوز واحد في أي لعبة", reward: "مكافأة: +40 جنيه" },
+                play_chess_1: { title: "العب مباراة شطرنج واحدة", reward: "مكافأة: +30 جنيه" },
+                win_xoro_2: { title: "فوز بمباراتين في X OR O", reward: "مكافأة: +75 جنيه" }
             }
         },
         en: {
-            pageTitle: "Yassen Gaming Platform",
-            brandTitle: "Yassen Gaming Platform",
+            pageTitle: "Games Platform - X OR O & Chess",
+            brandTitle: "Games Platform",
             brandSubtitle: "Sign in to access the games library and start playing",
             tabSignup: "Sign Up",
             tabLogin: "Login",
@@ -1465,15 +1674,16 @@
             pointUnit: "pts",
             gameRankLabel: "Game Rank:",
             gamesPageBtn: "Games Hub",
-            gameStoreBtn: "Game Store",
+            platformStoreBtn: "Store & Wallpapers",
             opponentLabel: "Opponent:",
             oppBot: "Vs Computer",
             oppHuman: "2 Players (Local)",
-            player2Label: "Player 2 Name (O):",
+            player2Label: "Player 2 Name:",
             difficultyLabel: "Bot Difficulty:",
             diffEasy: "Easy",
             diffMedium: "Medium",
             diffHard: "Hard",
+            diffVeryHard: "Very Hard",
             modeLabel: "Select Board Mode:",
             logoutBtn: "Logout",
             logoutConfirmTitle: "Confirm Logout",
@@ -1481,25 +1691,34 @@
             logoutGuestConfirmMsg: "Are you sure you want to log out? Your guest account and progress will be permanently deleted.",
             confirmYes: "Yes, Logout",
             hubTitle: "Choose a Game to Play",
-            hubSubtitle: "Play X OR O now and earn game points and shared platform coins.",
+            hubSubtitle: "Play X OR O or Chess now, complete missions, and earn shared points & coins.",
             availableNow: "Available Now",
-            xoroDesc: "Challenge the computer or a friend on 3×3 up to 6×6 boards, and climb the game rank and store.",
+            xoroDesc: "Challenge the computer or a friend on 3×3 up to 6×6 boards.",
+            chessTitle: "Chess",
+            chessDesc: "Win: +10 pts & +100 EGP • Draw: +5 pts & +50 EGP • Loss: -2 pts.",
+            chessRulesBadge: "Win: +10 pts, +100 EGP | Draw: +5 pts, +50 EGP | Loss: -2 pts",
+            chessDrawBtn: "End as Draw",
+            chessResignBtn: "Resign (Loss)",
             enterGame: "Play Now",
             comingSoon: "Coming Soon",
-            globalLeaderboardTitle: "Global Leaderboard",
+            snakesSoon: "Snakes & Ladders coming soon",
+            cardsSoon: "Card game coming soon",
+            missionsTitle: "Game Missions",
+            claimRewardBtn: "Claim Reward",
+            claimedBtn: "Claimed ✓",
+            globalLeaderboardTitle: "Leaderboard",
             refreshLeaderboard: "Refresh",
             lbColRank: "#",
             lbColPlayer: "Player",
             lbColTier: "Rank",
             lbColPoints: "Points",
-            lbLoading: "Loading leaderboard...",
-            lbEmpty: "No players on the leaderboard yet.",
+            lbLoading: "Loading...",
+            lbEmpty: "No players yet.",
             youTag: "You",
             drawLabel: "Draws:",
             restartBtn: "Restart",
             undoBtn: "Undo",
-            xoroStoreTitle: "X OR O Game Store",
-            backToGameBtn: "Back to Game",
+            platformStoreTitle: "Store & Wallpapers",
             privacyTitle: "Privacy Policy & Terms",
             privacyBody: "We respect your privacy. Account details (name, email, or guest session) are used solely for login, password recovery, and profile display, and are never sold or shared for external ads.",
             closeBtn: "Close",
@@ -1516,13 +1735,20 @@
             winHumanStatus: (name) => `🎉 Winner: ${name}`,
             drawBotStatus: (earned) => `🤝 Draw! (+1 pt, +${earned} EGP)`,
             drawHumanStatus: "🤝 Draw!",
+            chessWhiteTurn: (name) => `White's Turn (${name})`,
+            chessBlackTurn: (name) => `Black's Turn (${name})`,
+            chessWinMsg: "🎉 You won Chess! (+10 pts, +100 EGP)",
+            chessDrawMsg: "🤝 Chess Draw! (+5 pts, +50 EGP)",
+            chessLossMsg: "❌ You lost Chess! (-2 pts, 0 EGP)",
             rankPromoMsg: (rankName, reward) => `🏅 Ranked up to "${rankName}"! Bonus: +${reward} EGP`,
-            buyNowBtn: (price) => `Buy Now (${price} EGP)`,
-            activateBtn: "Equip Item",
+            buyCoinsBtn: (price) => `Buy (${price} EGP)`,
+            buyPointsBtn: (pts) => `Buy (${pts} pts)`,
+            activateBtn: "Equip",
             deactivateBtn: "Unequip",
             equippedTag: "Equipped ✓",
             ownedTag: "Owned ✓",
-            storeNotEnough: (diff, name) => `Insufficient balance! You need ${diff} more EGP to buy "${name}".`,
+            storeNotEnoughCoins: (diff, name) => `Insufficient balance! You need ${diff} more EGP to buy "${name}".`,
+            storeNotEnoughPts: (diff, name) => `Not enough points! You need ${diff} more pts to buy "${name}".`,
             storeUndoSuccess: (count) => `Purchased 1 Undo charge! Current Undo charges: ${count}`,
             storeBuySuccess: (name) => `Purchased and equipped "${name}"!`,
             storeEquipped: (name) => `Equipped: ${name}`,
@@ -1559,7 +1785,17 @@
                 "neon-x": "Neon X Theme",
                 "royal-o": "Royal O Theme",
                 "undo-single": "Single Undo Move",
-                "vip-badge": "VIP Player Badge"
+                "vip-badge": "VIP Player Badge",
+                "bg-cyber": "Cyber Neon Wallpaper",
+                "bg-galaxy": "Dark Galaxy Wallpaper",
+                "bg-xoro-neon": "X OR O Neon Board Wallpaper",
+                "bg-chess-wood": "Classic Wood Chess Board",
+                "bg-chess-marble": "Marble Chess Board"
+            },
+            missions: {
+                win_any_1: { title: "Win 1 match in any game", reward: "Reward: +40 EGP" },
+                play_chess_1: { title: "Play 1 Chess match", reward: "Reward: +30 EGP" },
+                win_xoro_2: { title: "Win 2 X OR O matches", reward: "Reward: +75 EGP" }
             }
         }
     };
@@ -1602,17 +1838,13 @@
         document.querySelectorAll("[data-i18n]").forEach(el => {
             const key = el.getAttribute("data-i18n");
             const val = getTranslation(key);
-            if (typeof val === "string") {
-                el.textContent = val;
-            }
+            if (typeof val === "string") el.textContent = val;
         });
 
         document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
             const key = el.getAttribute("data-i18n-placeholder");
             const val = getTranslation(key);
-            if (typeof val === "string") {
-                el.placeholder = val;
-            }
+            if (typeof val === "string") el.placeholder = val;
         });
 
         document.querySelectorAll(".toggle-pass-btn").forEach(btn => {
@@ -1626,6 +1858,7 @@
         if (typeof window.refreshAllPasswordRulesUI === "function") window.refreshAllPasswordRulesUI();
         if (typeof renderScoreboard === "function") renderScoreboard();
         if (typeof renderPlayerPointsAndRank === "function") renderPlayerPointsAndRank();
+        if (typeof renderMissions === "function") renderMissions();
         if (typeof renderStore === "function") renderStore();
         if (typeof window.fetchGlobalLeaderboard === "function") window.fetchGlobalLeaderboard();
         if (typeof winRuleBadge !== "undefined" && winRuleBadge) {
@@ -1634,104 +1867,96 @@
         if (typeof gameActive !== "undefined" && gameActive && currentActiveView === "xoro") {
             document.getElementById("status").textContent = `${getTranslation("turnStatus")} ${getPlayerLabel(currentPlayer)}`;
         }
+        if (typeof updateChessStatusLabel === "function" && currentActiveView === "chess" && !chessGameOver) {
+            updateChessStatusLabel();
+        }
     }
 
-    themeToggleBtn.addEventListener("click", () => {
-        applyTheme(currentTheme === "dark" ? "light" : "dark");
-    });
-
-    langToggleBtn.addEventListener("click", () => {
-        applyLanguage(currentLang === "ar" ? "en" : "ar");
-    });
+    themeToggleBtn.addEventListener("click", () => applyTheme(currentTheme === "dark" ? "light" : "dark"));
+    langToggleBtn.addEventListener("click", () => applyLanguage(currentLang === "ar" ? "en" : "ar"));
 
     /* ========================
-       2. X OR O Engine, Shared Coins & Game-Specific Store/Ranks/Points
+       Coins, Points, Ranks, Missions & Store
     ======================== */
-    const WIN_LENGTH_BY_SIZE = {
-        3: 3,
-        4: 3,
-        5: 4,
-        6: 5
-    };
-
-    let humanPlayerName = getTranslation("defaultPlayer");
-    let secondPlayerName = getTranslation("defaultPlayer2");
-    let opponentType = "bot";
-    let botDifficulty = "medium";
-    let currentPlayer = "X";
-    let boardState = [];
-    let moveHistory = [];
-    let gameActive = true;
-    let boardSize = 3;
-    let winLength = 3;
-    let botTimer = null;
-    let autoResetTimer = null;
-
-    const gamesHubSection = document.getElementById("games-hub-section");
-    const gameMainContent = document.getElementById("game-main-content");
-    const storeSection = document.getElementById("store-section");
-    const xoroControlsEl = document.getElementById("xoro-controls");
-    const gameSpecificStatsEl = document.getElementById("game-specific-stats");
-    const backToGameBtn = document.getElementById("back-to-game-btn");
-    const profileSectionEl = document.getElementById("profile-section");
-    const toggleProfileBtnEl = document.getElementById("toggle-profile-btn");
-    let currentActiveView = "hub";
-
-    function clearPendingGameTimers() {
-        if (botTimer) {
-            clearTimeout(botTimer);
-            botTimer = null;
-        }
-        if (autoResetTimer) {
-            clearTimeout(autoResetTimer);
-            autoResetTimer = null;
-        }
-    }
-
-    function openGamesHub() {
-        clearPendingGameTimers();
-        currentActiveView = "hub";
-        if (gamesHubSection) gamesHubSection.style.display = "flex";
-        if (gameMainContent) gameMainContent.style.display = "none";
-        if (storeSection) storeSection.style.display = "none";
-        if (xoroControlsEl) xoroControlsEl.style.display = "none";
-        if (gameSpecificStatsEl) gameSpecificStatsEl.style.display = "none";
-        if (profileSectionEl) profileSectionEl.classList.remove("hidden");
-        if (toggleProfileBtnEl) toggleProfileBtnEl.style.display = "block";
-        renderCoins();
-        if (typeof window.fetchGlobalLeaderboard === "function") {
-            window.fetchGlobalLeaderboard();
-        }
-    }
-    window.openGamesHub = openGamesHub;
-
-    function launchXoroGame() {
-        currentActiveView = "xoro";
-        if (gamesHubSection) gamesHubSection.style.display = "none";
-        if (storeSection) storeSection.style.display = "none";
-        if (gameMainContent) gameMainContent.style.display = "flex";
-        if (xoroControlsEl) xoroControlsEl.style.display = "block";
-        if (gameSpecificStatsEl) gameSpecificStatsEl.style.display = "block";
-        if (profileSectionEl) profileSectionEl.classList.add("hidden");
-        if (toggleProfileBtnEl) toggleProfileBtnEl.style.display = "none";
-        resetGame();
-    }
-    window.launchXoroGame = launchXoroGame;
-
-    let matchWinsX = 0;
-    let matchWinsO = 0;
-    let matchDraws = 0;
-
+    const SHARED_COINS_KEY = "platform_shared_coins_v1";
+    const UNDO_CHARGES_KEY = "xoro_undo_charges_v1";
+    const OWNED_ITEMS_KEY = "xoro_owned_items_v1";
+    const EQUIPPED_ITEMS_KEY = "xoro_equipped_items_v1";
     const PLAYER_POINTS_KEY = "xoro_game_points_v1";
     const CLAIMED_RANKS_KEY = "xoro_game_claimed_ranks_v1";
+    const MISSIONS_STATE_KEY = "platform_missions_v1";
 
-    function parseSafeInt(rawValue, fallback = 0) {
-        const parsed = parseInt(rawValue ?? String(fallback), 10);
-        return Number.isFinite(parsed) ? parsed : fallback;
+    let coins = parseInt(localStorage.getItem(SHARED_COINS_KEY) || "0", 10);
+    let undoCharges = parseInt(localStorage.getItem(UNDO_CHARGES_KEY) || "0", 10);
+    let ownedItems = JSON.parse(localStorage.getItem(OWNED_ITEMS_KEY) || "[]");
+    let equippedItems = JSON.parse(localStorage.getItem(EQUIPPED_ITEMS_KEY) || "{}");
+    let playerPoints = parseInt(localStorage.getItem(PLAYER_POINTS_KEY) || "0", 10);
+    let claimedRanks = JSON.parse(localStorage.getItem(CLAIMED_RANKS_KEY) || "[]");
+
+    const DEFAULT_MISSIONS = {
+        win_any_1: { target: 1, progress: 0, rewardCoins: 40, claimed: false },
+        play_chess_1: { target: 1, progress: 0, rewardCoins: 30, claimed: false },
+        win_xoro_2: { target: 2, progress: 0, rewardCoins: 75, claimed: false }
+    };
+
+    function loadMissions() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(MISSIONS_STATE_KEY) || "null");
+            return {
+                win_any_1: { ...DEFAULT_MISSIONS.win_any_1, ...(saved?.win_any_1 || {}) },
+                play_chess_1: { ...DEFAULT_MISSIONS.play_chess_1, ...(saved?.play_chess_1 || {}) },
+                win_xoro_2: { ...DEFAULT_MISSIONS.win_xoro_2, ...(saved?.win_xoro_2 || {}) }
+            };
+        } catch (_) {
+            return JSON.parse(JSON.stringify(DEFAULT_MISSIONS));
+        }
     }
 
-    let playerPoints = parseSafeInt(localStorage.getItem(PLAYER_POINTS_KEY), 0);
-    let claimedRanks = JSON.parse(localStorage.getItem(CLAIMED_RANKS_KEY) || "[]");
+    let missionsState = loadMissions();
+    const saveMissions = () => localStorage.setItem(MISSIONS_STATE_KEY, JSON.stringify(missionsState));
+
+    function incrementMission(id, amount = 1) {
+        if (!missionsState[id]) return;
+        missionsState[id].progress = Math.min(missionsState[id].target, missionsState[id].progress + amount);
+        saveMissions();
+        renderMissions();
+    }
+
+    function claimMission(id) {
+        const m = missionsState[id];
+        if (!m || m.claimed || m.progress < m.target) return;
+        m.claimed = true;
+        addCoins(m.rewardCoins);
+        saveMissions();
+        renderMissions();
+    }
+    window.claimMission = claimMission;
+
+    function renderMissions() {
+        const listEl = document.getElementById("missions-list");
+        if (!listEl) return;
+        const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.ar;
+        listEl.innerHTML = Object.keys(missionsState).map(id => {
+            const m = missionsState[id];
+            const info = dict.missions?.[id] || { title: id, reward: "" };
+            const done = m.progress >= m.target;
+            let btnHtml = `<button type="button" class="btn btn-secondary btn-sm" style="width:auto;margin:0;" disabled>${m.progress}/${m.target}</button>`;
+            if (m.claimed) {
+                btnHtml = `<button type="button" class="btn btn-secondary btn-sm" style="width:auto;margin:0;" disabled>${getTranslation("claimedBtn")}</button>`;
+            } else if (done) {
+                btnHtml = `<button type="button" class="btn btn-primary btn-sm" style="width:auto;margin:0;" onclick="claimMission('${id}')">${getTranslation("claimRewardBtn")}</button>`;
+            }
+            return `
+                <div class="mission-card">
+                    <div>
+                        <div class="mission-title">${info.title} (${m.progress}/${m.target})</div>
+                        <div class="mission-reward">${info.reward}</div>
+                    </div>
+                    ${btnHtml}
+                </div>
+            `;
+        }).join("");
+    }
 
     const RANK_TIERS = [
         { id: "champion", minExclusive: 2500, reward: 250 },
@@ -1748,9 +1973,7 @@
         for (const tier of RANK_TIERS) {
             if (typeof tier.minExclusive === "number") {
                 if (pts > tier.minExclusive) return tier;
-            } else if (pts >= tier.minPoints) {
-                return tier;
-            }
+            } else if (pts >= tier.minPoints) return tier;
         }
         return RANK_TIERS[RANK_TIERS.length - 1];
     }
@@ -1760,14 +1983,8 @@
         return (dict.ranks && dict.ranks[tierId]) || tierId;
     }
 
-    window.getRankNameForPoints = function(pts) {
-        const tier = getRankTierByPoints(pts);
-        return getLocalizedRankName(tier.id);
-    };
-
-    window.getCurrentPlayerPoints = function() {
-        return playerPoints;
-    };
+    window.getRankNameForPoints = (pts) => getLocalizedRankName(getRankTierByPoints(pts).id);
+    window.getCurrentPlayerPoints = () => playerPoints;
 
     const promoBannerEl = document.getElementById("rank-promo-banner");
     let promoBannerTimer = null;
@@ -1777,20 +1994,13 @@
         promoBannerEl.textContent = text;
         promoBannerEl.style.display = "block";
         if (promoBannerTimer) clearTimeout(promoBannerTimer);
-        promoBannerTimer = setTimeout(() => {
-            promoBannerEl.style.display = "none";
-        }, 4500);
+        promoBannerTimer = setTimeout(() => { promoBannerEl.style.display = "none"; }, 4500);
     }
 
     function renderPlayerPointsAndRank() {
-        document.querySelectorAll(".player-points-count").forEach(el => {
-            el.textContent = playerPoints;
-        });
-        const tier = getRankTierByPoints(playerPoints);
-        const rankLabel = getLocalizedRankName(tier.id);
-        document.querySelectorAll(".player-rank-label").forEach(el => {
-            el.textContent = rankLabel;
-        });
+        document.querySelectorAll(".player-points-count").forEach(el => { el.textContent = playerPoints; });
+        const rankLabel = getLocalizedRankName(getRankTierByPoints(playerPoints).id);
+        document.querySelectorAll(".player-rank-label").forEach(el => { el.textContent = rankLabel; });
     }
 
     function evaluateRankUpRewards() {
@@ -1799,8 +2009,7 @@
             claimedRanks.push(tier.id);
             localStorage.setItem(CLAIMED_RANKS_KEY, JSON.stringify(claimedRanks));
             addCoins(tier.reward);
-            const rankName = getLocalizedRankName(tier.id);
-            showRankPromoBanner(getTranslation("rankPromoMsg")(rankName, tier.reward));
+            showRankPromoBanner(getTranslation("rankPromoMsg")(getLocalizedRankName(tier.id), tier.reward));
             return tier.reward;
         }
         return 0;
@@ -1816,107 +2025,8 @@
         return evaluateRankUpRewards();
     }
 
-    let audioCtx = null;
-    function getAudioContext() {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return null;
-        if (!audioCtx) audioCtx = new Ctx();
-        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-        return audioCtx;
-    }
-
-    function playTone(freq, startOffset, duration, type = "triangle", gainPeak = 0.14) {
-        const ctx = getAudioContext();
-        if (!ctx) return;
-
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, ctx.currentTime + startOffset);
-
-        gain.gain.setValueAtTime(0.0001, ctx.currentTime + startOffset);
-        gain.gain.exponentialRampToValueAtTime(gainPeak, ctx.currentTime + startOffset + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + startOffset + duration);
-
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-
-        osc.start(ctx.currentTime + startOffset);
-        osc.stop(ctx.currentTime + startOffset + duration + 0.02);
-    }
-
-    function playWinSound() {
-        playTone(523.25, 0.00, 0.14, "triangle", 0.16);
-        playTone(659.25, 0.12, 0.14, "triangle", 0.16);
-        playTone(783.99, 0.24, 0.16, "triangle", 0.18);
-        playTone(1046.50, 0.38, 0.32, "sine", 0.20);
-    }
-
-    function playDrawSound() {
-        playTone(440.00, 0.00, 0.15, "sine", 0.12);
-        playTone(392.00, 0.16, 0.20, "sine", 0.12);
-    }
-
-    const SHARED_COINS_KEY = "platform_shared_coins_v1";
-    const UNDO_CHARGES_KEY = "xoro_undo_charges_v1";
-    const OWNED_ITEMS_KEY = "xoro_owned_items_v1";
-    const EQUIPPED_ITEMS_KEY = "xoro_equipped_items_v1";
-
-    let coins = parseSafeInt(localStorage.getItem(SHARED_COINS_KEY), 0);
-    let undoCharges = parseSafeInt(localStorage.getItem(UNDO_CHARGES_KEY), 0);
-    let ownedItems = JSON.parse(localStorage.getItem(OWNED_ITEMS_KEY) || "[]");
-    let equippedItems = JSON.parse(localStorage.getItem(EQUIPPED_ITEMS_KEY) || "{}");
-
-    function wipeAllSessionProgress() {
-        coins = 0;
-        playerPoints = 0;
-        claimedRanks = [];
-        undoCharges = 0;
-        ownedItems = [];
-        equippedItems = {};
-        matchWinsX = 0;
-        matchWinsO = 0;
-        matchDraws = 0;
-
-        localStorage.setItem(SHARED_COINS_KEY, "0");
-        localStorage.setItem(PLAYER_POINTS_KEY, "0");
-        localStorage.setItem(CLAIMED_RANKS_KEY, "[]");
-        localStorage.setItem(UNDO_CHARGES_KEY, "0");
-        localStorage.setItem(OWNED_ITEMS_KEY, "[]");
-        localStorage.setItem(EQUIPPED_ITEMS_KEY, "{}");
-
-        renderCoins();
-        renderPlayerPointsAndRank();
-        updateUndoUI();
-        applyEquippedCosmetics();
-        renderScoreboard();
-    }
-    window.wipeAllSessionProgress = wipeAllSessionProgress;
-
-    const undoMoveBtn = document.getElementById("undo-move-btn");
-    const undoCountDisplay = document.getElementById("undo-count-display");
-    const storeUndoCountEl = document.getElementById("store-undo-count");
-
     function renderCoins() {
-        document.querySelectorAll(".coins-count").forEach(el => {
-            el.textContent = coins;
-        });
-    }
-
-    function updateUndoUI() {
-        if (undoCountDisplay) undoCountDisplay.textContent = undoCharges;
-        if (storeUndoCountEl) storeUndoCountEl.textContent = undoCharges;
-        if (undoMoveBtn) {
-            const canUndo = undoCharges > 0 && moveHistory.length > 0 && gameActive && !botTimer;
-            undoMoveBtn.disabled = !canUndo;
-        }
-    }
-
-    function addUndoCharges(amount) {
-        if (!amount || amount <= 0) return;
-        undoCharges += amount;
-        localStorage.setItem(UNDO_CHARGES_KEY, String(undoCharges));
-        updateUndoUI();
+        document.querySelectorAll(".coins-count").forEach(el => { el.textContent = coins; });
     }
 
     function addCoins(amount) {
@@ -1935,18 +2045,32 @@
         return true;
     }
 
-    function rewardMatchResult(result) {
-        if (opponentType !== "bot") return 0;
-        if (result === "win") {
-            addCoins(10);
-            return 10;
+    function spendPoints(amount) {
+        if (amount <= 0) return true;
+        if (playerPoints < amount) return false;
+        playerPoints -= amount;
+        localStorage.setItem(PLAYER_POINTS_KEY, String(playerPoints));
+        renderPlayerPointsAndRank();
+        if (typeof window.syncPlayerToGlobalLeaderboard === "function") {
+            window.syncPlayerToGlobalLeaderboard(playerPoints);
         }
-        if (result === "draw") {
-            addCoins(5);
-            return 5;
-        }
-        return 0;
+        return true;
     }
+
+    function addUndoCharges(amount) {
+        if (!amount || amount <= 0) return;
+        undoCharges += amount;
+        localStorage.setItem(UNDO_CHARGES_KEY, String(undoCharges));
+        updateUndoUI();
+    }
+
+    const WALLPAPER_URLS = {
+        "bg-cyber": "https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?auto=format&fit=crop&w=1600&q=80",
+        "bg-galaxy": "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1600&q=80",
+        "bg-xoro-neon": "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1200&q=80",
+        "bg-chess-wood": "https://images.unsplash.com/photo-1529699211952-734e80c4d42b?auto=format&fit=crop&w=1200&q=80",
+        "bg-chess-marble": "https://images.unsplash.com/photo-1586165368502-1bad197a6461?auto=format&fit=crop&w=1200&q=80"
+    };
 
     function applyEquippedCosmetics() {
         let styleTag = document.getElementById("dynamic-store-cosmetics");
@@ -1957,23 +2081,166 @@
         }
 
         let css = "";
-        if (equippedItems.xStyle === "neon-x") {
-            css += `.cell.x { color: #ff007f !important; text-shadow: 0 0 12px #ff007f; }\n`;
-        }
-        if (equippedItems.oStyle === "royal-o") {
-            css += `.cell.o { color: #ffd700 !important; text-shadow: 0 0 12px #ffd700; }\n`;
-        }
-        if (equippedItems.badge === "vip-badge") {
-            css += `#username::after { content: " ★"; color: var(--gold-color); }\n`;
-        }
+        if (equippedItems.xStyle === "neon-x") css += `.cell.x { color: #ff007f !important; text-shadow: 0 0 12px #ff007f; }\n`;
+        if (equippedItems.oStyle === "royal-o") css += `.cell.o { color: #ffd700 !important; text-shadow: 0 0 12px #ffd700; }\n`;
         styleTag.textContent = css;
+
+        const vipEl = document.getElementById("vip-badge-el");
+        if (vipEl) {
+            vipEl.classList.toggle("active", equippedItems.badge === "vip-badge");
+        }
+
+        const pageBgUrl = equippedItems.wallpaper && WALLPAPER_URLS[equippedItems.wallpaper];
+        document.body.style.setProperty("--bg-photo", pageBgUrl ? `url("${pageBgUrl}")` : "none");
+
+        const xoroBgUrl = equippedItems.xoroBoardBg && WALLPAPER_URLS[equippedItems.xoroBoardBg];
+        document.documentElement.style.setProperty("--xoro-board-bg", xoroBgUrl ? `url("${xoroBgUrl}")` : "none");
+
+        const chessBgUrl = equippedItems.chessBoardBg && WALLPAPER_URLS[equippedItems.chessBoardBg];
+        document.documentElement.style.setProperty("--chess-board-bg", chessBgUrl ? `url("${chessBgUrl}")` : "none");
     }
 
-    window.addCoins = addCoins;
-    window.spendCoins = spendCoins;
-    window.rewardMatchResult = rewardMatchResult;
+    function wipeAllSessionProgress() {
+        coins = 0;
+        playerPoints = 0;
+        claimedRanks = [];
+        undoCharges = 0;
+        ownedItems = [];
+        equippedItems = {};
+        missionsState = JSON.parse(JSON.stringify(DEFAULT_MISSIONS));
+        localStorage.removeItem(SHARED_COINS_KEY);
+        localStorage.removeItem(PLAYER_POINTS_KEY);
+        localStorage.removeItem(CLAIMED_RANKS_KEY);
+        localStorage.removeItem(UNDO_CHARGES_KEY);
+        localStorage.removeItem(OWNED_ITEMS_KEY);
+        localStorage.removeItem(EQUIPPED_ITEMS_KEY);
+        localStorage.removeItem(MISSIONS_STATE_KEY);
+        renderCoins();
+        renderPlayerPointsAndRank();
+        renderMissions();
+        updateUndoUI();
+        applyEquippedCosmetics();
+    }
+    window.wipeAllSessionProgress = wipeAllSessionProgress;
 
-    const privacyModal = document.getElementById("privacy-modal");
+    /* ========================
+       Navigation Views
+    ======================== */
+    const gamesHubSection = document.getElementById("games-hub-section");
+    const gameMainContent = document.getElementById("game-main-content");
+    const chessSection = document.getElementById("chess-section");
+    const storeSection = document.getElementById("store-section");
+    const sharedMatchControlsEl = document.getElementById("shared-match-controls");
+    const xoroControlsEl = document.getElementById("xoro-controls");
+    const chessControlsEl = document.getElementById("chess-controls");
+    const gameSpecificStatsEl = document.getElementById("game-specific-stats");
+    const profileSectionEl = document.getElementById("profile-section");
+    const toggleProfileBtnEl = document.getElementById("toggle-profile-btn");
+    let currentActiveView = "hub";
+    let botTimer = null;
+    let autoResetTimer = null;
+
+    function clearPendingGameTimers() {
+        if (botTimer) { clearTimeout(botTimer); botTimer = null; }
+        if (autoResetTimer) { clearTimeout(autoResetTimer); autoResetTimer = null; }
+    }
+
+    function openGamesHub() {
+        clearPendingGameTimers();
+        currentActiveView = "hub";
+        gamesHubSection.style.display = "flex";
+        gameMainContent.style.display = "none";
+        chessSection.style.display = "none";
+        storeSection.style.display = "none";
+        sharedMatchControlsEl.style.display = "none";
+        xoroControlsEl.style.display = "none";
+        chessControlsEl.style.display = "none";
+        gameSpecificStatsEl.style.display = "none";
+        profileSectionEl.classList.remove("hidden");
+        toggleProfileBtnEl.style.display = "block";
+        renderCoins();
+        renderMissions();
+        if (typeof window.fetchGlobalLeaderboard === "function") window.fetchGlobalLeaderboard();
+    }
+    window.openGamesHub = openGamesHub;
+
+    function launchXoroGame() {
+        currentActiveView = "xoro";
+        gamesHubSection.style.display = "none";
+        chessSection.style.display = "none";
+        storeSection.style.display = "none";
+        gameMainContent.style.display = "flex";
+        sharedMatchControlsEl.style.display = "block";
+        xoroControlsEl.style.display = "block";
+        chessControlsEl.style.display = "none";
+        gameSpecificStatsEl.style.display = "block";
+        profileSectionEl.classList.add("hidden");
+        toggleProfileBtnEl.style.display = "none";
+        resetGame();
+    }
+
+    function launchChessGame() {
+        clearPendingGameTimers();
+        currentActiveView = "chess";
+        gamesHubSection.style.display = "none";
+        gameMainContent.style.display = "none";
+        storeSection.style.display = "none";
+        chessSection.style.display = "flex";
+        sharedMatchControlsEl.style.display = "block";
+        xoroControlsEl.style.display = "none";
+        chessControlsEl.style.display = "block";
+        gameSpecificStatsEl.style.display = "block";
+        profileSectionEl.classList.add("hidden");
+        toggleProfileBtnEl.style.display = "none";
+        syncMatchControlsUI();
+        renderPlayerPointsAndRank();
+        initChessGame();
+    }
+
+    function openStoreView() {
+        clearPendingGameTimers();
+        currentActiveView = "store";
+        gamesHubSection.style.display = "none";
+        gameMainContent.style.display = "none";
+        chessSection.style.display = "none";
+        sharedMatchControlsEl.style.display = "none";
+        xoroControlsEl.style.display = "none";
+        chessControlsEl.style.display = "none";
+        gameSpecificStatsEl.style.display = "none";
+        profileSectionEl.classList.remove("hidden");
+        toggleProfileBtnEl.style.display = "block";
+        storeSection.style.display = "block";
+        setStoreMessage("");
+        renderCoins();
+        renderPlayerPointsAndRank();
+        updateUndoUI();
+        renderStore();
+    }
+
+    document.getElementById("open-hub-btn")?.addEventListener("click", openGamesHub);
+    document.getElementById("play-xoro-btn")?.addEventListener("click", launchXoroGame);
+    document.getElementById("play-chess-btn")?.addEventListener("click", launchChessGame);
+    document.getElementById("open-store-btn")?.addEventListener("click", openStoreView);
+    document.getElementById("back-to-hub-from-store-btn")?.addEventListener("click", openGamesHub);
+
+    /* ========================
+       Shared Match Controls & X OR O Engine
+    ======================== */
+    const WIN_LENGTH_BY_SIZE = { 3: 3, 4: 3, 5: 4, 6: 5 };
+    let humanPlayerName = getTranslation("defaultPlayer");
+    let opponentType = "bot";
+    let botDifficulty = "medium";
+    let currentPlayer = "X";
+    let boardState = [];
+    let moveHistory = [];
+    let gameActive = true;
+    let boardSize = 3;
+    let winLength = 3;
+    let matchWinsX = 0, matchWinsO = 0, matchDraws = 0;
+
+    const undoMoveBtn = document.getElementById("undo-move-btn");
+    const undoCountDisplay = document.getElementById("undo-count-display");
+    const storeUndoCountEl = document.getElementById("store-undo-count");
     const opponentSelect = document.getElementById("opponent-select");
     const player2Group = document.getElementById("player2-group");
     const player2NameInput = document.getElementById("player2-name-input");
@@ -1981,54 +2248,41 @@
     const difficultySelect = document.getElementById("difficulty-select");
     const modeSelect = document.getElementById("mode-select");
     const winRuleBadge = document.getElementById("win-rule-badge");
-
     const scoreXLabel = document.getElementById("score-x-label");
     const scoreOLabel = document.getElementById("score-o-label");
     const scoreXVal = document.getElementById("score-x-val");
     const scoreOVal = document.getElementById("score-o-val");
     const scoreDrawVal = document.getElementById("score-draw-val");
 
-    function getSecondPlayerLabel() {
-        const val = (player2NameInput?.value || "").trim();
-        return val || getTranslation("defaultPlayer2");
+    function syncMatchControlsUI() {
+        opponentType = opponentSelect.value;
+        botDifficulty = difficultySelect.value;
+        difficultyGroup.style.display = opponentType === "bot" ? "block" : "none";
+        player2Group.style.display = opponentType === "human" ? "block" : "none";
+    }
+
+    function updateUndoUI() {
+        if (undoCountDisplay) undoCountDisplay.textContent = undoCharges;
+        if (storeUndoCountEl) storeUndoCountEl.textContent = undoCharges;
+        if (undoMoveBtn) undoMoveBtn.disabled = !(undoCharges > 0 && moveHistory.length > 0 && gameActive && !botTimer);
+    }
+
+    function getPlayer2Label() {
+        return (player2NameInput?.value || "").trim() || getTranslation("defaultPlayer2");
     }
 
     function getPlayerLabel(symbol) {
         if (symbol === "X") return humanPlayerName || getTranslation("defaultPlayer");
-        return opponentType === "bot" ? getTranslation("computerLabel") : getSecondPlayerLabel();
+        return opponentType === "bot" ? getTranslation("computerLabel") : getPlayer2Label();
     }
 
     function renderScoreboard() {
         if (scoreXLabel) scoreXLabel.textContent = humanPlayerName || getTranslation("defaultPlayer");
-        if (scoreOLabel) scoreOLabel.textContent = opponentType === "bot" ? getTranslation("computerLabel") : getSecondPlayerLabel();
+        if (scoreOLabel) scoreOLabel.textContent = opponentType === "bot" ? getTranslation("computerLabel") : getPlayer2Label();
         if (scoreXVal) scoreXVal.textContent = matchWinsX;
         if (scoreOVal) scoreOVal.textContent = matchWinsO;
         if (scoreDrawVal) scoreDrawVal.textContent = matchDraws;
     }
-
-    function openPrivacy() {
-        privacyModal.classList.add("open");
-    }
-
-    function closePrivacy() {
-        privacyModal.classList.remove("open");
-    }
-
-    document.querySelectorAll(".open-privacy-btn").forEach(btn => {
-        btn.addEventListener("click", openPrivacy);
-    });
-
-    document.getElementById("close-privacy-btn").addEventListener("click", closePrivacy);
-
-    privacyModal.addEventListener("click", (event) => {
-        if (event.target === privacyModal) closePrivacy();
-    });
-
-    toggleProfileBtnEl?.addEventListener("click", () => {
-        if (currentActiveView === "hub") {
-            profileSectionEl?.classList.toggle("hidden");
-        }
-    });
 
     function setHumanPlayerName(name) {
         humanPlayerName = (name && name.trim()) ? name.trim() : getTranslation("defaultPlayer");
@@ -2036,76 +2290,150 @@
         if (gameActive && currentActiveView === "xoro") {
             document.getElementById("status").textContent = `${getTranslation("turnStatus")} ${getPlayerLabel(currentPlayer)}`;
         }
+        if (currentActiveView === "chess" && !chessGameOver && typeof updateChessStatusLabel === "function") {
+            updateChessStatusLabel();
+        }
     }
     window.setHumanPlayerName = setHumanPlayerName;
 
-    opponentSelect.addEventListener("change", () => {
-        opponentType = opponentSelect.value;
-        difficultyGroup.style.display = opponentType === "bot" ? "block" : "none";
-        player2Group.style.display = opponentType === "human" ? "block" : "none";
-        matchWinsX = 0;
-        matchWinsO = 0;
-        matchDraws = 0;
-        resetGame();
-    });
-
-    player2NameInput?.addEventListener("input", () => {
-        secondPlayerName = getSecondPlayerLabel();
-        renderScoreboard();
-        if (gameActive && currentPlayer === "O" && opponentType === "human") {
-            document.getElementById("status").textContent = `${getTranslation("turnStatus")} ${getPlayerLabel("O")}`;
-        }
-    });
-
-    difficultySelect.addEventListener("change", () => {
-        botDifficulty = difficultySelect.value;
-        resetGame();
-    });
-
-    modeSelect.addEventListener("change", () => {
-        resetGame();
-    });
-
-    document.getElementById("reset-game-btn").addEventListener("click", () => {
-        resetGame();
-    });
-
-    function undoLastMove() {
-        if (undoCharges <= 0 || moveHistory.length === 0 || !gameActive || botTimer) return;
-
-        if (opponentType === "bot") {
-            const last = moveHistory.pop();
-            if (last) {
-                boardState[last.index] = "";
-                if (last.symbol === "O" && moveHistory.length > 0) {
-                    const prev = moveHistory.pop();
-                    if (prev) boardState[prev.index] = "";
+    function getWinningLines(size, k) {
+        const lines = [];
+        const dirs = [[0, 1], [1, 0], [1, 1], [1, -1]];
+        for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+                for (const [dr, dc] of dirs) {
+                    const endR = r + dr * (k - 1), endC = c + dc * (k - 1);
+                    if (endR >= 0 && endR < size && endC >= 0 && endC < size) {
+                        const line = [];
+                        for (let s = 0; s < k; s++) line.push((r + dr * s) * size + (c + dc * s));
+                        lines.push(line);
+                    }
                 }
             }
-            currentPlayer = "X";
-        } else {
-            const last = moveHistory.pop();
-            if (last) {
-                boardState[last.index] = "";
-                currentPlayer = last.symbol;
-            }
         }
-
-        undoCharges -= 1;
-        localStorage.setItem(UNDO_CHARGES_KEY, String(undoCharges));
-        document.getElementById("status").textContent = `${getTranslation("turnStatus")} ${getPlayerLabel(currentPlayer)}`;
-        renderBoard();
-        updateUndoUI();
+        return lines;
     }
 
-    undoMoveBtn?.addEventListener("click", undoLastMove);
+    function checkWinnerOnBoard(state, size, k) {
+        for (const line of getWinningLines(size, k)) {
+            const first = state[line[0]];
+            if (first && line.every(idx => state[idx] === first)) return first;
+        }
+        return null;
+    }
 
-    function scheduleAutoReset() {
-        if (autoResetTimer) clearTimeout(autoResetTimer);
-        autoResetTimer = setTimeout(() => {
-            autoResetTimer = null;
-            if (currentActiveView === "xoro") resetGame();
-        }, 3000);
+    function scoreXoroBoard(state, sym) {
+        const opp = sym === "O" ? "X" : "O";
+        let score = 0;
+        for (const line of getWinningLines(boardSize, winLength)) {
+            let my = 0, op = 0;
+            for (const i of line) {
+                if (state[i] === sym) my++;
+                else if (state[i] === opp) op++;
+            }
+            if (my > 0 && op > 0) continue;
+            if (my > 0) score += Math.pow(10, my);
+            if (op > 0) score -= Math.pow(10, op) * 1.2;
+        }
+        return score;
+    }
+
+    function minimaxXoro(state, depth, maxDepth, isMax, alpha, beta) {
+        const w = checkWinnerOnBoard(state, boardSize, winLength);
+        if (w === "O") return 100000 - depth;
+        if (w === "X") return -100000 + depth;
+        const avail = state.map((v, i) => v === "" ? i : -1).filter(i => i !== -1);
+        if (!avail.length || depth >= maxDepth) return scoreXoroBoard(state, "O");
+
+        if (isMax) {
+            let best = -Infinity;
+            for (const idx of avail) {
+                state[idx] = "O";
+                best = Math.max(best, minimaxXoro(state, depth + 1, maxDepth, false, alpha, beta));
+                state[idx] = "";
+                alpha = Math.max(alpha, best);
+                if (beta <= alpha) break;
+            }
+            return best;
+        } else {
+            let best = Infinity;
+            for (const idx of avail) {
+                state[idx] = "X";
+                best = Math.min(best, minimaxXoro(state, depth + 1, maxDepth, true, alpha, beta));
+                state[idx] = "";
+                beta = Math.min(beta, best);
+                if (beta <= alpha) break;
+            }
+            return best;
+        }
+    }
+
+    function chooseBotMove() {
+        const available = boardState.map((v, i) => v === "" ? i : -1).filter(i => i !== -1);
+        if (!available.length) return -1;
+
+        if (botDifficulty === "easy") {
+            if (Math.random() < 0.25) {
+                for (const idx of available) {
+                    const copy = boardState.slice();
+                    copy[idx] = "O";
+                    if (checkWinnerOnBoard(copy, boardSize, winLength) === "O") return idx;
+                }
+            }
+            return available[Math.floor(Math.random() * available.length)];
+        }
+
+        if (botDifficulty === "medium") {
+            if (Math.random() < 0.5) {
+                for (const sym of ["O", "X"]) {
+                    for (const idx of available) {
+                        const copy = boardState.slice();
+                        copy[idx] = sym;
+                        if (checkWinnerOnBoard(copy, boardSize, winLength) === sym) return idx;
+                    }
+                }
+            }
+            return available[Math.floor(Math.random() * available.length)];
+        }
+
+        if (botDifficulty === "hard") {
+            for (const sym of ["O", "X"]) {
+                for (const idx of available) {
+                    const copy = boardState.slice();
+                    copy[idx] = sym;
+                    if (checkWinnerOnBoard(copy, boardSize, winLength) === sym) return idx;
+                }
+            }
+            let bestIdx = available[0], bestSc = -Infinity;
+            for (const idx of available) {
+                const copy = boardState.slice();
+                copy[idx] = "O";
+                const sc = scoreXoroBoard(copy, "O") + (Math.random() - 0.5) * 2;
+                if (sc > bestSc) { bestSc = sc; bestIdx = idx; }
+            }
+            return bestIdx;
+        }
+
+        if (boardSize === 3) {
+            let bestMove = available[0], bestVal = -Infinity;
+            for (const idx of available) {
+                boardState[idx] = "O";
+                const val = minimaxXoro(boardState, 0, 9, false, -Infinity, Infinity);
+                boardState[idx] = "";
+                if (val > bestVal) { bestVal = val; bestMove = idx; }
+            }
+            return bestMove;
+        }
+
+        let bestIdx = available[0], bestVal = -Infinity;
+        const maxDepth = boardSize === 4 ? 4 : 3;
+        for (const idx of available) {
+            boardState[idx] = "O";
+            const val = minimaxXoro(boardState, 0, maxDepth, false, -Infinity, Infinity);
+            boardState[idx] = "";
+            if (val > bestVal) { bestVal = val; bestIdx = idx; }
+        }
+        return bestIdx;
     }
 
     function triggerBotMoveIfNeeded() {
@@ -2117,20 +2445,88 @@
                 const moveIdx = chooseBotMove();
                 if (moveIdx !== -1 && gameActive) makeMove(moveIdx, "O");
                 updateUndoUI();
-            }, 320);
+            }, 300);
         }
+    }
+
+    function checkResult(lastSymbol) {
+        const winner = checkWinnerOnBoard(boardState, boardSize, winLength);
+        if (winner) {
+            gameActive = false;
+            if (winner === "X") matchWinsX += 1; else matchWinsO += 1;
+            renderScoreboard();
+            if (opponentType === "bot") {
+                if (winner === "X") {
+                    const bonus = applyPlayerPointsDelta(3);
+                    addCoins(10);
+                    incrementMission("win_any_1", 1);
+                    incrementMission("win_xoro_2", 1);
+                    document.getElementById("status").textContent = getTranslation("winBotStatus")(getPlayerLabel(winner), 10 + bonus);
+                } else {
+                    applyPlayerPointsDelta(-1);
+                    document.getElementById("status").textContent = getTranslation("loseBotStatus")(getPlayerLabel(winner));
+                }
+            } else {
+                document.getElementById("status").textContent = getTranslation("winHumanStatus")(getPlayerLabel(winner));
+            }
+            autoResetTimer = setTimeout(() => { if (currentActiveView === "xoro") resetGame(); }, 2600);
+            return true;
+        }
+        if (!boardState.includes("")) {
+            gameActive = false;
+            matchDraws += 1;
+            renderScoreboard();
+            if (opponentType === "bot") {
+                const bonus = applyPlayerPointsDelta(1);
+                addCoins(5);
+                document.getElementById("status").textContent = getTranslation("drawBotStatus")(5 + bonus);
+            } else {
+                document.getElementById("status").textContent = getTranslation("drawHumanStatus");
+            }
+            autoResetTimer = setTimeout(() => { if (currentActiveView === "xoro") resetGame(); }, 2600);
+            return true;
+        }
+        currentPlayer = lastSymbol === "X" ? "O" : "X";
+        document.getElementById("status").textContent = `${getTranslation("turnStatus")} ${getPlayerLabel(currentPlayer)}`;
+        return false;
+    }
+
+    function makeMove(index, symbol) {
+        if (boardState[index] !== "" || !gameActive) return;
+        boardState[index] = symbol;
+        moveHistory.push({ index, symbol });
+        renderBoard();
+        if (checkResult(symbol)) { updateUndoUI(); return; }
+        triggerBotMoveIfNeeded();
+        updateUndoUI();
+    }
+
+    function renderBoard() {
+        const board = document.getElementById("board");
+        board.innerHTML = "";
+        board.style.gridTemplateColumns = `repeat(${boardSize}, 1fr)`;
+        board.style.gridTemplateRows = `repeat(${boardSize}, 1fr)`;
+        const fs = { 3: "2.4rem", 4: "1.9rem", 5: "1.5rem", 6: "1.25rem" }[boardSize] || "1.6rem";
+        boardState.forEach((cell, index) => {
+            const d = document.createElement("div");
+            d.className = "cell" + (cell ? ` ${cell.toLowerCase()}` : "");
+            d.style.fontSize = fs;
+            d.textContent = cell;
+            d.addEventListener("click", () => {
+                if (boardState[index] !== "" || !gameActive) return;
+                if (opponentType === "bot" && currentPlayer === "O") return;
+                makeMove(index, currentPlayer);
+            });
+            board.appendChild(d);
+        });
     }
 
     function resetGame() {
         clearPendingGameTimers();
         boardSize = parseInt(modeSelect.value, 10) || 3;
         winLength = WIN_LENGTH_BY_SIZE[boardSize] || 3;
-        opponentType = opponentSelect.value;
-        botDifficulty = difficultySelect.value;
-        difficultyGroup.style.display = opponentType === "bot" ? "block" : "none";
-        player2Group.style.display = opponentType === "human" ? "block" : "none";
+        syncMatchControlsUI();
         winRuleBadge.textContent = getTranslation("winRuleText")(winLength);
-
         renderScoreboard();
         renderPlayerPointsAndRank();
         currentPlayer = Math.random() < 0.5 ? "X" : "O";
@@ -2142,265 +2538,326 @@
         updateUndoUI();
         triggerBotMoveIfNeeded();
     }
-    window.resetGame = resetGame;
 
-    function renderBoard() {
-        const board = document.getElementById("board");
-        board.innerHTML = "";
-        board.style.gridTemplateColumns = `repeat(${boardSize}, 1fr)`;
-        board.style.gridTemplateRows = `repeat(${boardSize}, 1fr)`;
-
-        const fontSizeMap = { 3: "2.4rem", 4: "1.9rem", 5: "1.5rem", 6: "1.25rem" };
-        const cellFontSize = fontSizeMap[boardSize] || "1.6rem";
-
-        boardState.forEach((cell, index) => {
-            const cellDiv = document.createElement("div");
-            cellDiv.className = "cell" + (cell ? ` ${cell.toLowerCase()}` : "");
-            cellDiv.style.fontSize = cellFontSize;
-            cellDiv.textContent = cell;
-            cellDiv.addEventListener("click", () => handleCellClick(index));
-            board.appendChild(cellDiv);
-        });
-    }
-
-    function handleCellClick(index) {
-        if (boardState[index] !== "" || !gameActive) return;
-        if (opponentType === "bot" && currentPlayer === "O") return;
-        makeMove(index, currentPlayer);
-    }
-
-    function makeMove(index, symbol) {
-        if (boardState[index] !== "" || !gameActive) return;
-        boardState[index] = symbol;
-        moveHistory.push({ index, symbol });
-        renderBoard();
-
-        if (checkResult(symbol)) {
-            updateUndoUI();
-            return;
-        }
-
-        triggerBotMoveIfNeeded();
-        updateUndoUI();
-    }
-
-    function getWinningLines(size, k) {
-        const lines = [];
-        const directions = [[0, 1], [1, 0], [1, 1], [1, -1]];
-        for (let r = 0; r < size; r++) {
-            for (let c = 0; c < size; c++) {
-                for (const [dr, dc] of directions) {
-                    const endR = r + dr * (k - 1);
-                    const endC = c + dc * (k - 1);
-                    if (endR >= 0 && endR < size && endC >= 0 && endC < size) {
-                        const line = [];
-                        for (let step = 0; step < k; step++) {
-                            line.push((r + dr * step) * size + (c + dc * step));
-                        }
-                        lines.push(line);
-                    }
+    undoMoveBtn?.addEventListener("click", () => {
+        if (undoCharges <= 0 || !moveHistory.length || !gameActive || botTimer) return;
+        if (opponentType === "bot") {
+            const last = moveHistory.pop();
+            if (last) {
+                boardState[last.index] = "";
+                if (last.symbol === "O" && moveHistory.length) {
+                    const prev = moveHistory.pop();
+                    if (prev) boardState[prev.index] = "";
                 }
             }
+            currentPlayer = "X";
+        } else {
+            const last = moveHistory.pop();
+            if (last) { boardState[last.index] = ""; currentPlayer = last.symbol; }
         }
-        return lines;
-    }
-
-    function checkWinnerOnBoard(state, size, k) {
-        const lines = getWinningLines(size, k);
-        for (const line of lines) {
-            const first = state[line[0]];
-            if (first && line.every(idx => state[idx] === first)) return first;
-        }
-        return null;
-    }
-
-    function checkResult(lastSymbol) {
-        const winner = checkWinnerOnBoard(boardState, boardSize, winLength);
-        if (winner) {
-            gameActive = false;
-            if (winner === "X") matchWinsX += 1;
-            else if (winner === "O") matchWinsO += 1;
-            renderScoreboard();
-            playWinSound();
-
-            if (opponentType === "bot") {
-                if (winner === "X") {
-                    const rankBonus = applyPlayerPointsDelta(3);
-                    const earned = rewardMatchResult("win") + rankBonus;
-                    document.getElementById("status").textContent = getTranslation("winBotStatus")(getPlayerLabel(winner), earned);
-                } else {
-                    applyPlayerPointsDelta(-1);
-                    rewardMatchResult("lose");
-                    document.getElementById("status").textContent = getTranslation("loseBotStatus")(getPlayerLabel(winner));
-                }
-            } else {
-                document.getElementById("status").textContent = getTranslation("winHumanStatus")(getPlayerLabel(winner));
-            }
-            scheduleAutoReset();
-            return true;
-        }
-
-        if (!boardState.includes("")) {
-            gameActive = false;
-            matchDraws += 1;
-            renderScoreboard();
-            playDrawSound();
-
-            if (opponentType === "bot") {
-                const rankBonus = applyPlayerPointsDelta(1);
-                const earned = rewardMatchResult("draw") + rankBonus;
-                document.getElementById("status").textContent = getTranslation("drawBotStatus")(earned);
-            } else {
-                document.getElementById("status").textContent = getTranslation("drawHumanStatus");
-            }
-            scheduleAutoReset();
-            return true;
-        }
-
-        currentPlayer = lastSymbol === "X" ? "O" : "X";
+        undoCharges -= 1;
+        localStorage.setItem(UNDO_CHARGES_KEY, String(undoCharges));
         document.getElementById("status").textContent = `${getTranslation("turnStatus")} ${getPlayerLabel(currentPlayer)}`;
-        return false;
+        renderBoard();
+        updateUndoUI();
+    });
+
+    opponentSelect.addEventListener("change", () => {
+        syncMatchControlsUI();
+        matchWinsX = 0; matchWinsO = 0; matchDraws = 0;
+        if (currentActiveView === "xoro") resetGame();
+        else if (currentActiveView === "chess") initChessGame();
+    });
+    player2NameInput?.addEventListener("input", () => {
+        renderScoreboard();
+        if (currentActiveView === "chess" && !chessGameOver) updateChessStatusLabel();
+    });
+    difficultySelect.addEventListener("change", () => {
+        syncMatchControlsUI();
+        if (currentActiveView === "xoro") resetGame();
+        else if (currentActiveView === "chess") initChessGame();
+    });
+    modeSelect.addEventListener("change", resetGame);
+    document.getElementById("reset-game-btn").addEventListener("click", resetGame);
+
+    /* ========================
+       Chess Engine
+    ======================== */
+    const PIECE_GLYPHS = {
+        wK: "♔", wQ: "♕", wR: "♖", wB: "♗", wN: "♘", wP: "♙",
+        bK: "♚", bQ: "♛", bR: "♜", bB: "♝", bN: "♞", bP: "♟"
+    };
+    const PIECE_VALUES = { P: 1, N: 3, B: 3, R: 5, Q: 9, K: 100 };
+
+    let chessBoard = [];
+    let chessTurn = "w";
+    let chessSelected = null;
+    let chessHistory = [];
+    let chessGameOver = false;
+    let chessLastMove = null;
+    let chessMatchRecorded = false;
+
+    function getChessWhiteLabel() {
+        return humanPlayerName || getTranslation("defaultPlayer");
     }
 
-    function getAvailableMoves(state) {
-        const moves = [];
-        for (let i = 0; i < state.length; i++) {
-            if (state[i] === "") moves.push(i);
+    function getChessBlackLabel() {
+        return opponentType === "bot" ? getTranslation("computerLabel") : getPlayer2Label();
+    }
+
+    function updateChessStatusLabel() {
+        const el = document.getElementById("chess-status");
+        if (!el || chessGameOver) return;
+        el.textContent = chessTurn === "w"
+            ? getTranslation("chessWhiteTurn")(getChessWhiteLabel())
+            : getTranslation("chessBlackTurn")(getChessBlackLabel());
+    }
+
+    function createInitialChessBoard() {
+        const back = ["R", "N", "B", "Q", "K", "B", "N", "R"];
+        const b = Array.from({ length: 8 }, () => Array(8).fill(null));
+        for (let c = 0; c < 8; c++) {
+            b[0][c] = "b" + back[c];
+            b[1][c] = "bP";
+            b[6][c] = "wP";
+            b[7][c] = "w" + back[c];
+        }
+        return b;
+    }
+
+    function initChessGame() {
+        clearPendingGameTimers();
+        chessBoard = createInitialChessBoard();
+        chessTurn = "w";
+        chessSelected = null;
+        chessHistory = [];
+        chessGameOver = false;
+        chessLastMove = null;
+        chessMatchRecorded = false;
+        updateChessStatusLabel();
+        renderChessBoard();
+    }
+
+    function inBounds(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
+
+    function getPseudoMoves(board, r, c) {
+        const piece = board[r][c];
+        if (!piece) return [];
+        const color = piece[0], type = piece[1], moves = [];
+        const enemy = (target) => target && target[0] !== color;
+
+        if (type === "P") {
+            const dir = color === "w" ? -1 : 1;
+            const startRow = color === "w" ? 6 : 1;
+            if (inBounds(r + dir, c) && !board[r + dir][c]) {
+                moves.push([r + dir, c]);
+                if (r === startRow && !board[r + dir * 2][c]) moves.push([r + dir * 2, c]);
+            }
+            for (const dc of [-1, 1]) {
+                if (inBounds(r + dir, c + dc) && enemy(board[r + dir][c + dc])) moves.push([r + dir, c + dc]);
+            }
+        } else if (type === "N") {
+            for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
+                const nr = r + dr, nc = c + dc;
+                if (inBounds(nr, nc) && (!board[nr][nc] || enemy(board[nr][nc]))) moves.push([nr, nc]);
+            }
+        } else if (type === "K") {
+            for (const [dr, dc] of [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]]) {
+                const nr = r + dr, nc = c + dc;
+                if (inBounds(nr, nc) && (!board[nr][nc] || enemy(board[nr][nc]))) moves.push([nr, nc]);
+            }
+        } else {
+            const dirs = [];
+            if (type === "R" || type === "Q") dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+            if (type === "B" || type === "Q") dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+            for (const [dr, dc] of dirs) {
+                let nr = r + dr, nc = c + dc;
+                while (inBounds(nr, nc)) {
+                    if (!board[nr][nc]) moves.push([nr, nc]);
+                    else { if (enemy(board[nr][nc])) moves.push([nr, nc]); break; }
+                    nr += dr; nc += dc;
+                }
+            }
         }
         return moves;
     }
 
-    function findImmediateWinningMove(state, symbol) {
-        for (const idx of getAvailableMoves(state)) {
-            const copy = state.slice();
-            copy[idx] = symbol;
-            if (checkWinnerOnBoard(copy, boardSize, winLength) === symbol) return idx;
+    function finishChessMatch(outcome) {
+        if (chessGameOver) return;
+        chessGameOver = true;
+        if (!chessMatchRecorded) {
+            chessMatchRecorded = true;
+            incrementMission("play_chess_1", 1);
         }
-        return -1;
-    }
-
-    function scorePosition(state, symbol) {
-        const opp = symbol === "O" ? "X" : "O";
-        const lines = getWinningLines(boardSize, winLength);
-        let score = 0;
-
-        for (const line of lines) {
-            let myCount = 0;
-            let oppCount = 0;
-            for (const idx of line) {
-                if (state[idx] === symbol) myCount++;
-                else if (state[idx] === opp) oppCount++;
+        if (opponentType === "bot") {
+            if (outcome === "win") {
+                applyPlayerPointsDelta(10);
+                addCoins(100);
+                incrementMission("win_any_1", 1);
+                document.getElementById("chess-status").textContent = getTranslation("chessWinMsg");
+            } else if (outcome === "draw") {
+                applyPlayerPointsDelta(5);
+                addCoins(50);
+                document.getElementById("chess-status").textContent = getTranslation("chessDrawMsg");
+            } else {
+                applyPlayerPointsDelta(-2);
+                document.getElementById("chess-status").textContent = getTranslation("chessLossMsg");
             }
-            if (myCount > 0 && oppCount > 0) continue;
-            if (myCount > 0) score += Math.pow(10, myCount);
-            if (oppCount > 0) score -= Math.pow(10, oppCount) * 1.15;
-        }
-        return score;
-    }
-
-    function minimax(state, depth, maxDepth, isMaximizing, alpha, beta) {
-        const winner = checkWinnerOnBoard(state, boardSize, winLength);
-        if (winner === "O") return 100000 - depth;
-        if (winner === "X") return -100000 + depth;
-
-        const moves = getAvailableMoves(state);
-        if (moves.length === 0 || depth >= maxDepth) return scorePosition(state, "O");
-
-        if (isMaximizing) {
-            let best = -Infinity;
-            for (const idx of moves) {
-                state[idx] = "O";
-                const val = minimax(state, depth + 1, maxDepth, false, alpha, beta);
-                state[idx] = "";
-                best = Math.max(best, val);
-                alpha = Math.max(alpha, best);
-                if (beta <= alpha) break;
-            }
-            return best;
         } else {
-            let best = Infinity;
-            for (const idx of moves) {
-                state[idx] = "X";
-                const val = minimax(state, depth + 1, maxDepth, true, alpha, beta);
-                state[idx] = "";
-                best = Math.min(best, val);
-                beta = Math.min(beta, best);
-                if (beta <= alpha) break;
+            if (outcome === "draw") {
+                document.getElementById("chess-status").textContent = getTranslation("drawHumanStatus");
+            } else {
+                const winnerName = outcome === "win" ? getChessWhiteLabel() : getChessBlackLabel();
+                document.getElementById("chess-status").textContent = getTranslation("winHumanStatus")(winnerName);
             }
-            return best;
         }
     }
 
-    function chooseBotMove() {
-        const available = getAvailableMoves(boardState);
-        if (available.length === 0) return -1;
-
-        if (botDifficulty === "easy") {
-            if (Math.random() < 0.25) {
-                const winMove = findImmediateWinningMove(boardState, "O");
-                if (winMove !== -1) return winMove;
-            }
-            return available[Math.floor(Math.random() * available.length)];
-        }
-
-        const immediateWin = findImmediateWinningMove(boardState, "O");
-        if (immediateWin !== -1) return immediateWin;
-
-        const immediateBlock = findImmediateWinningMove(boardState, "X");
-        if (immediateBlock !== -1) return immediateBlock;
-
-        if (botDifficulty === "medium") {
-            let bestScore = -Infinity;
-            let bestMoves = [];
-            for (const idx of available) {
-                const copy = boardState.slice();
-                copy[idx] = "O";
-                const noise = (Math.random() - 0.5) * 8;
-                const sc = scorePosition(copy, "O") + noise;
-                if (sc > bestScore) {
-                    bestScore = sc;
-                    bestMoves = [idx];
-                } else if (Math.abs(sc - bestScore) < 0.01) {
-                    bestMoves.push(idx);
+    function chooseChessBotMove() {
+        const moves = [];
+        for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+                if (chessBoard[r][c]?.[0] === "b") {
+                    for (const [tr, tc] of getPseudoMoves(chessBoard, r, c)) {
+                        const cap = chessBoard[tr][tc];
+                        let score = (cap ? PIECE_VALUES[cap[1]] * 12 : 0);
+                        if (botDifficulty === "easy") score = Math.random() * 10;
+                        else if (botDifficulty === "medium") score += Math.random() * 8;
+                        else if (botDifficulty === "hard") score += (4 - Math.abs(3.5 - tr)) + Math.random() * 2;
+                        else {
+                            score += (4 - Math.abs(3.5 - tr)) * 2 + (4 - Math.abs(3.5 - tc));
+                            if (cap && cap[1] === "K") score += 10000;
+                            const saved = chessBoard[tr][tc];
+                            chessBoard[tr][tc] = chessBoard[r][c];
+                            chessBoard[r][c] = null;
+                            for (let wr = 0; wr < 8; wr++) {
+                                for (let wc = 0; wc < 8; wc++) {
+                                    if (chessBoard[wr][wc]?.[0] === "w") {
+                                        for (const [ar, ac] of getPseudoMoves(chessBoard, wr, wc)) {
+                                            if (ar === tr && ac === tc) score -= PIECE_VALUES[chessBoard[tr][tc][1]] * 8;
+                                        }
+                                    }
+                                }
+                            }
+                            chessBoard[r][c] = chessBoard[tr][tc];
+                            chessBoard[tr][tc] = saved;
+                        }
+                        moves.push({ r, c, tr, tc, score });
+                    }
                 }
             }
-            return bestMoves[Math.floor(Math.random() * bestMoves.length)];
         }
-
-        const maxDepth = boardSize === 3 ? 8 : (boardSize === 4 ? 4 : 3);
-        let bestVal = -Infinity;
-        let bestMove = available[0];
-
-        const center = Math.floor((boardSize * boardSize) / 2);
-        const orderedMoves = available.slice().sort((a, b) => {
-            if (a === center) return -1;
-            if (b === center) return 1;
-            return 0;
-        });
-
-        for (const idx of orderedMoves) {
-            boardState[idx] = "O";
-            const moveVal = minimax(boardState, 0, maxDepth, false, -Infinity, Infinity);
-            boardState[idx] = "";
-            if (moveVal > bestVal) {
-                bestVal = moveVal;
-                bestMove = idx;
-            }
-        }
-        return bestMove;
+        if (!moves.length) return null;
+        moves.sort((a, b) => b.score - a.score);
+        return moves[0];
     }
 
+    function applyChessMove(fr, fc, tr, tc) {
+        chessHistory.push({
+            board: chessBoard.map(row => row.slice()),
+            turn: chessTurn,
+            lastMove: chessLastMove ? { ...chessLastMove } : null
+        });
+        const moving = chessBoard[fr][fc];
+        const target = chessBoard[tr][tc];
+        chessBoard[tr][tc] = moving;
+        chessBoard[fr][fc] = null;
+        if (moving === "wP" && tr === 0) chessBoard[tr][tc] = "wQ";
+        if (moving === "bP" && tr === 7) chessBoard[tr][tc] = "bQ";
+        chessLastMove = { fr, fc, tr, tc };
+
+        if (target && target[1] === "K") {
+            renderChessBoard();
+            finishChessMatch(target[0] === "b" ? "win" : "loss");
+            return;
+        }
+        chessTurn = chessTurn === "w" ? "b" : "w";
+        updateChessStatusLabel();
+        renderChessBoard();
+
+        if (opponentType === "bot" && chessTurn === "b" && !chessGameOver) {
+            botTimer = setTimeout(() => {
+                botTimer = null;
+                if (currentActiveView !== "chess" || chessGameOver) return;
+                const pick = chooseChessBotMove();
+                if (!pick) { finishChessMatch("win"); return; }
+                applyChessMove(pick.r, pick.c, pick.tr, pick.tc);
+            }, 320);
+        }
+    }
+
+    function renderChessBoard() {
+        const el = document.getElementById("chess-board");
+        el.innerHTML = "";
+        const legalSet = new Set();
+        if (chessSelected) {
+            for (const [tr, tc] of getPseudoMoves(chessBoard, chessSelected.r, chessSelected.c)) legalSet.add(`${tr},${tc}`);
+        }
+        for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+                const sq = document.createElement("div");
+                sq.className = `chess-sq ${(r + c) % 2 === 0 ? "light" : "dark"}`;
+                if (chessSelected && chessSelected.r === r && chessSelected.c === c) sq.classList.add("selected");
+                if (legalSet.has(`${r},${c}`)) sq.classList.add("legal");
+                if (chessLastMove && ((chessLastMove.fr === r && chessLastMove.fc === c) || (chessLastMove.tr === r && chessLastMove.tc === c))) {
+                    sq.classList.add("last-move");
+                }
+                const piece = chessBoard[r][c];
+                if (piece) sq.textContent = PIECE_GLYPHS[piece] || "";
+                sq.addEventListener("click", () => {
+                    if (chessGameOver) return;
+                    if (opponentType === "bot" && chessTurn !== "w") return;
+                    if (chessSelected && legalSet.has(`${r},${c}`)) {
+                        const sel = chessSelected;
+                        chessSelected = null;
+                        applyChessMove(sel.r, sel.c, r, c);
+                        return;
+                    }
+                    if (piece && piece[0] === chessTurn) {
+                        chessSelected = { r, c };
+                        renderChessBoard();
+                    } else {
+                        chessSelected = null;
+                        renderChessBoard();
+                    }
+                });
+                el.appendChild(sq);
+            }
+        }
+    }
+
+    document.getElementById("chess-reset-btn").addEventListener("click", initChessGame);
+    document.getElementById("chess-undo-btn").addEventListener("click", () => {
+        if (chessGameOver || !chessHistory.length) return;
+        const steps = opponentType === "bot" ? 2 : 1;
+        if (chessHistory.length < steps) return;
+        let prev = null;
+        for (let i = 0; i < steps; i++) prev = chessHistory.pop();
+        if (!prev) return;
+        chessBoard = prev.board.map(row => row.slice());
+        chessTurn = prev.turn;
+        chessLastMove = prev.lastMove;
+        chessSelected = null;
+        updateChessStatusLabel();
+        renderChessBoard();
+    });
+    document.getElementById("chess-claim-draw-btn").addEventListener("click", () => finishChessMatch("draw"));
+    document.getElementById("chess-resign-btn").addEventListener("click", () => finishChessMatch("loss"));
+
+    /* ========================
+       Store & Wallpapers
+    ======================== */
     const STORE_PRODUCTS = [
         { id: "neon-x", price: 50, tag: "✦ X", slot: "xStyle" },
         { id: "royal-o", price: 50, tag: "◯ O", slot: "oStyle" },
-        { id: "undo-single", price: 30, tag: "↩", slot: "consumable" },
-        { id: "vip-badge", price: 100, tag: "★", slot: "badge" }
+        { id: "undo-single", price: 75, tag: "↩", slot: "consumable" },
+        { id: "vip-badge", price: 1000, pointsPrice: 500, tag: "★ VIP", slot: "badge" },
+        { id: "bg-cyber", price: 150, tag: "🌌", slot: "wallpaper", img: WALLPAPER_URLS["bg-cyber"] },
+        { id: "bg-galaxy", price: 150, tag: "✨", slot: "wallpaper", img: WALLPAPER_URLS["bg-galaxy"] },
+        { id: "bg-xoro-neon", price: 150, tag: "X/O", slot: "xoroBoardBg", img: WALLPAPER_URLS["bg-xoro-neon"] },
+        { id: "bg-chess-wood", price: 150, tag: "♟️", slot: "chessBoardBg", img: WALLPAPER_URLS["bg-chess-wood"] },
+        { id: "bg-chess-marble", price: 180, tag: "🏛️", slot: "chessBoardBg", img: WALLPAPER_URLS["bg-chess-marble"] }
     ];
-
-    function getProductName(productId) {
-        const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.ar;
-        return (dict.products && dict.products[productId]) || productId;
-    }
 
     const storeProductsEl = document.getElementById("store-products");
     const storeMsgEl = document.getElementById("store-msg");
@@ -2411,30 +2868,15 @@
         storeMsgEl.textContent = msg || "";
     }
 
-    function openStoreView() {
-        currentActiveView = "store";
-        if (gamesHubSection) gamesHubSection.style.display = "none";
-        if (gameMainContent) gameMainContent.style.display = "none";
-        if (xoroControlsEl) xoroControlsEl.style.display = "block";
-        if (gameSpecificStatsEl) gameSpecificStatsEl.style.display = "block";
-        if (profileSectionEl) profileSectionEl.classList.add("hidden");
-        if (toggleProfileBtnEl) toggleProfileBtnEl.style.display = "none";
-        if (storeSection) {
-            storeSection.style.display = "block";
-            setStoreMessage("");
-            renderCoins();
-            renderPlayerPointsAndRank();
-            updateUndoUI();
-            renderStore();
-            storeSection.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
+    function getProductName(id) {
+        const dict = TRANSLATIONS[currentLang] || TRANSLATIONS.ar;
+        return dict.products?.[id] || id;
     }
 
     function toggleEquipItem(productId) {
-        const product = STORE_PRODUCTS.find(item => item.id === productId);
+        const product = STORE_PRODUCTS.find(i => i.id === productId);
         if (!product || product.slot === "consumable") return;
         const pName = getProductName(productId);
-
         if (equippedItems[product.slot] === productId) {
             delete equippedItems[product.slot];
             setStoreMessage(getTranslation("storeDeactivated")(pName), true);
@@ -2447,35 +2889,48 @@
         renderStore();
     }
 
-    function buyProductDirectly(productId) {
-        const product = STORE_PRODUCTS.find(item => item.id === productId);
+    function buyProductWithCoins(productId) {
+        const product = STORE_PRODUCTS.find(i => i.id === productId);
         if (!product) return;
         const pName = getProductName(productId);
-
         if (product.slot !== "consumable" && ownedItems.includes(productId)) {
             toggleEquipItem(productId);
             return;
         }
-
         if (!spendCoins(product.price)) {
-            setStoreMessage(getTranslation("storeNotEnough")(product.price - coins, pName), false);
+            setStoreMessage(getTranslation("storeNotEnoughCoins")(product.price - coins, pName), false);
             return;
         }
+        completePurchase(product, pName);
+    }
 
+    function buyProductWithPoints(productId) {
+        const product = STORE_PRODUCTS.find(i => i.id === productId);
+        if (!product || !product.pointsPrice) return;
+        const pName = getProductName(productId);
+        if (ownedItems.includes(productId)) {
+            toggleEquipItem(productId);
+            return;
+        }
+        if (!spendPoints(product.pointsPrice)) {
+            setStoreMessage(getTranslation("storeNotEnoughPts")(product.pointsPrice - playerPoints, pName), false);
+            return;
+        }
+        completePurchase(product, pName);
+    }
+
+    function completePurchase(product, pName) {
         if (product.id === "undo-single") {
             addUndoCharges(1);
             setStoreMessage(getTranslation("storeUndoSuccess")(undoCharges), true);
         } else {
-            if (!ownedItems.includes(product.id)) {
-                ownedItems.push(product.id);
-            }
+            if (!ownedItems.includes(product.id)) ownedItems.push(product.id);
             equippedItems[product.slot] = product.id;
             localStorage.setItem(OWNED_ITEMS_KEY, JSON.stringify(ownedItems));
             localStorage.setItem(EQUIPPED_ITEMS_KEY, JSON.stringify(equippedItems));
             applyEquippedCosmetics();
             setStoreMessage(getTranslation("storeBuySuccess")(pName), true);
         }
-
         renderStore();
     }
 
@@ -2484,884 +2939,344 @@
             const pName = getProductName(product.id);
             const isOwned = product.slot !== "consumable" && ownedItems.includes(product.id);
             const isEquipped = product.slot !== "consumable" && equippedItems[product.slot] === product.id;
+            const thumb = product.img ? `<img class="product-thumb" src="${product.img}" alt="${pName}">` : `<div class="product-badge">${product.tag}</div>`;
 
-            let actionBtn = `<button type="button" class="btn btn-primary btn-sm" style="margin: 0;" onclick="buyProductDirectly('${product.id}')">${getTranslation("buyNowBtn")(product.price)}</button>`;
+            let actions = "";
             if (isOwned) {
-                actionBtn = `
-                    <button type="button" class="btn ${isEquipped ? "btn-danger" : "btn-secondary"} btn-sm" style="margin: 0;" onclick="toggleEquipItem('${product.id}')">
-                        ${isEquipped ? getTranslation("deactivateBtn") : getTranslation("activateBtn")}
-                    </button>
-                `;
+                actions = `<button type="button" class="btn ${isEquipped ? "btn-danger" : "btn-secondary"} btn-sm" style="margin:0;" onclick="toggleEquipItem('${product.id}')">${isEquipped ? getTranslation("deactivateBtn") : getTranslation("activateBtn")}</button>`;
+            } else {
+                actions = `<button type="button" class="btn btn-primary btn-sm" style="margin:0;" onclick="buyProductWithCoins('${product.id}')">${getTranslation("buyCoinsBtn")(product.price)}</button>`;
+                if (product.pointsPrice) {
+                    actions += `<button type="button" class="btn btn-secondary btn-sm" style="margin:0;" onclick="buyProductWithPoints('${product.id}')">${getTranslation("buyPointsBtn")(product.pointsPrice)}</button>`;
+                }
             }
+
+            const priceLabel = isOwned
+                ? (isEquipped ? getTranslation("equippedTag") : getTranslation("ownedTag"))
+                : (product.pointsPrice
+                    ? `${product.price} ${getTranslation("currencyUnit")} / ${product.pointsPrice} ${getTranslation("pointUnit")}`
+                    : `${product.price} ${getTranslation("currencyUnit")}`);
 
             return `
                 <div class="product-card">
                     <div>
-                        <div class="product-badge">${product.tag}</div>
-                        <h4 style="margin: 6px 0;">${pName}</h4>
-                        <div class="product-price">${isOwned ? (isEquipped ? getTranslation("equippedTag") : getTranslation("ownedTag")) : product.price + " " + getTranslation("currencyUnit")}</div>
+                        ${thumb}
+                        <h4 style="margin:8px 0 4px;">${pName}</h4>
+                        <div class="product-price">${priceLabel}</div>
                     </div>
-                    ${actionBtn}
+                    <div class="store-actions">${actions}</div>
                 </div>
             `;
         }).join("");
     }
 
-    document.getElementById("open-hub-btn")?.addEventListener("click", openGamesHub);
-    document.getElementById("play-xoro-btn")?.addEventListener("click", launchXoroGame);
-    document.getElementById("open-store-btn")?.addEventListener("click", openStoreView);
-    backToGameBtn?.addEventListener("click", launchXoroGame);
-
-    window.buyProductDirectly = buyProductDirectly;
+    window.buyProductWithCoins = buyProductWithCoins;
+    window.buyProductWithPoints = buyProductWithPoints;
     window.toggleEquipItem = toggleEquipItem;
+
+    /* Privacy & Profile Toggle */
+    const privacyModal = document.getElementById("privacy-modal");
+    document.querySelectorAll(".open-privacy-btn").forEach(btn => btn.addEventListener("click", () => privacyModal.classList.add("open")));
+    document.getElementById("close-privacy-btn").addEventListener("click", () => privacyModal.classList.remove("open"));
+    privacyModal.addEventListener("click", (e) => { if (e.target === privacyModal) privacyModal.classList.remove("open"); });
+
+    toggleProfileBtnEl?.addEventListener("click", () => {
+        if (currentActiveView === "hub" || currentActiveView === "store") profileSectionEl?.classList.toggle("hidden");
+    });
 
     applyLanguage(currentLang);
     applyTheme(currentTheme);
     renderCoins();
     renderPlayerPointsAndRank();
+    renderMissions();
     updateUndoUI();
     applyEquippedCosmetics();
     openGamesHub();
 </script>
 
-<!-- 2. نظام إدارة الحسابات ولوحة الصدارة بـ Firebase Auth + Cloud Firestore (مع دعم احتياطي محلي) -->
-<script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-analytics.js";
-    import {
-        getAuth,
-        createUserWithEmailAndPassword,
-        signInWithEmailAndPassword,
-        signInAnonymously,
-        sendPasswordResetEmail,
-        onAuthStateChanged,
-        updateProfile,
-        signOut,
-        deleteUser
-    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-    import {
-        getFirestore,
-        collection,
-        doc,
-        setDoc,
-        getDocs,
-        deleteDoc,
-        query,
-        orderBy,
-        limit
-    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+<script>
+    (function () {
+        const ACCOUNTS_KEY = "platform_local_accounts_v1";
+        const SESSION_KEY = "platform_local_session_v1";
+        const LB_KEY = "platform_local_leaderboard_v1";
 
-    const firebaseConfig = {
-        apiKey: "AIzaSyBemOqY8Y6pqYQ682TIj7YckVwhy-W1dHM",
-        authDomain: "yassen-gaming-platform.firebaseapp.com",
-        projectId: "yassen-gaming-platform",
-        storageBucket: "yassen-gaming-platform.firebasestorage.app",
-        messagingSenderId: "954403616176",
-        appId: "1:954403616176:web:2ee1e65d7d7501c7269275",
-        measurementId: "G-BB98GXJ8JH"
-    };
+        const authScreen = document.getElementById("auth-screen");
+        const appScreen = document.getElementById("app-screen");
+        const tabLogin = document.getElementById("tab-login");
+        const tabSignup = document.getElementById("tab-signup");
+        const loginForm = document.getElementById("login-form");
+        const signupForm = document.getElementById("signup-form");
+        const loginEmailInput = document.getElementById("login-email");
+        const signupEmailInput = document.getElementById("signup-email");
+        const signupPassInput = document.getElementById("signup-password");
+        const loginPassInput = document.getElementById("login-password");
+        const guestNameInput = document.getElementById("guest-name");
+        const gmailDatalist = document.getElementById("gmail-suggestions");
+        const forgotPassBtn = document.getElementById("forgot-pass-btn");
+        const anonBtn = document.getElementById("anon-btn");
+        const logoutBtn = document.getElementById("logout-btn");
+        const logoutConfirmModal = document.getElementById("logout-confirm-modal");
+        const logoutConfirmDesc = document.getElementById("logout-confirm-desc");
+        const confirmLogoutYes = document.getElementById("confirm-logout-yes");
+        const confirmLogoutNo = document.getElementById("confirm-logout-no");
+        const authError = document.getElementById("auth-error");
+        const authInfo = document.getElementById("auth-info");
 
-    const app = initializeApp(firebaseConfig);
-    try {
-        getAnalytics(app);
-    } catch (_) {}
+        const usernameDisplay = document.getElementById("username");
+        const userEmailDisplay = document.getElementById("user-email");
+        const initialsDisplay = document.getElementById("initials");
 
-    const auth = getAuth(app);
-    const db = getFirestore(app);
+        const editNameTrigger = document.getElementById("edit-name-trigger");
+        const editNameBox = document.getElementById("edit-name-box");
+        const newNameInput = document.getElementById("new-name-input");
+        const saveNameBtn = document.getElementById("save-name-btn");
+        const cancelNameBtn = document.getElementById("cancel-name-btn");
+        const profileMsg = document.getElementById("profile-msg");
 
-    const ACCOUNTS_KEY = "platform_local_accounts_v1";
-    const SESSION_KEY = "platform_local_session_v1";
-    const LB_KEY = "platform_local_leaderboard_v1";
+        let activeGuestName = "";
+        let currentUserRef = null;
 
-    const authScreen = document.getElementById("auth-screen");
-    const appScreen = document.getElementById("app-screen");
-    const tabLogin = document.getElementById("tab-login");
-    const tabSignup = document.getElementById("tab-signup");
-    const loginForm = document.getElementById("login-form");
-    const signupForm = document.getElementById("signup-form");
-    const loginEmailInput = document.getElementById("login-email");
-    const signupEmailInput = document.getElementById("signup-email");
-    const signupPassInput = document.getElementById("signup-password");
-    const loginPassInput = document.getElementById("login-password");
-    const guestNameInput = document.getElementById("guest-name");
-    const gmailDatalist = document.getElementById("gmail-suggestions");
-    const forgotPassBtn = document.getElementById("forgot-pass-btn");
-    const anonBtn = document.getElementById("anon-btn");
-    const logoutBtn = document.getElementById("logout-btn");
-    const logoutConfirmModal = document.getElementById("logout-confirm-modal");
-    const logoutConfirmDesc = document.getElementById("logout-confirm-desc");
-    const confirmLogoutYes = document.getElementById("confirm-logout-yes");
-    const confirmLogoutNo = document.getElementById("confirm-logout-no");
-    const authError = document.getElementById("auth-error");
-    const authInfo = document.getElementById("auth-info");
+        const t = (key) => (typeof window.getTranslation === "function" ? window.getTranslation(key) : key);
+        const clearMessages = () => { authError.textContent = ""; authInfo.textContent = ""; };
+        const setError = (msg) => { authInfo.textContent = ""; authError.textContent = msg || ""; };
+        const setInfo = (msg) => { authError.textContent = ""; authInfo.textContent = msg || ""; };
+        const setProfileMessage = (msg, ok = false) => { profileMsg.style.color = ok ? "var(--success-color)" : "var(--danger-color)"; profileMsg.textContent = msg || ""; };
 
-    const usernameDisplay = document.getElementById("username");
-    const userEmailDisplay = document.getElementById("user-email");
-    const initialsDisplay = document.getElementById("initials");
-
-    const editNameTrigger = document.getElementById("edit-name-trigger");
-    const editNameBox = document.getElementById("edit-name-box");
-    const newNameInput = document.getElementById("new-name-input");
-    const saveNameBtn = document.getElementById("save-name-btn");
-    const cancelNameBtn = document.getElementById("cancel-name-btn");
-    const profileMsg = document.getElementById("profile-msg");
-
-    let activeGuestName = "";
-    let currentUserRef = null;
-    let pendingSignupName = "";
-
-    function t(key) {
-        return typeof window.getTranslation === "function" ? window.getTranslation(key) : key;
-    }
-
-    function clearMessages() {
-        authError.textContent = "";
-        authInfo.textContent = "";
-    }
-
-    function setError(msg) {
-        authInfo.textContent = "";
-        authError.textContent = msg || "";
-    }
-
-    function setInfo(msg) {
-        authError.textContent = "";
-        authInfo.textContent = msg || "";
-    }
-
-    function setProfileMessage(msg, isSuccess = false) {
-        profileMsg.style.color = isSuccess ? "var(--success-color)" : "var(--danger-color)";
-        profileMsg.textContent = msg || "";
-    }
-
-    function formatShortEmail(email) {
-        if (!email) return "";
-        const prefix = email.slice(0, 3);
-        return `${prefix}***`;
-    }
-
-    function applyPlayerName(name) {
-        const cleanName = (name || t("defaultPlayer")).trim();
-        usernameDisplay.textContent = cleanName;
-        initialsDisplay.textContent = cleanName[0] ? cleanName[0].toUpperCase() : "X";
-        if (typeof window.setHumanPlayerName === "function") {
-            window.setHumanPlayerName(cleanName);
+        function applyPlayerName(name) {
+            const clean = (name || t("defaultPlayer")).trim();
+            usernameDisplay.textContent = clean;
+            initialsDisplay.textContent = clean[0] ? clean[0].toUpperCase() : "X";
+            if (typeof window.setHumanPlayerName === "function") window.setHumanPlayerName(clean);
         }
-    }
 
-    function isEnglishOnly(pass) {
-        return /^[A-Za-z0-9!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?~`]+$/.test(pass);
-    }
+        const isEnglishOnly = (p) => /^[A-Za-z0-9!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?~`]+$/.test(p);
+        const hasUppercase = (p) => /[A-Z]/.test(p);
+        const hasLowerAndNumber = (p) => /[a-z]/.test(p) && /\d/.test(p);
+        const hasMinLength8 = (p) => p.length >= 8;
+        const isValidSignupPassword = (p) => isEnglishOnly(p) && hasUppercase(p) && hasLowerAndNumber(p) && hasMinLength8(p);
+        const isValidEmailFormat = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 
-    function hasUppercase(pass) {
-        return /[A-Z]/.test(pass);
-    }
+        function updateRuleListUI(listId, pass) {
+            const listEl = document.getElementById(listId);
+            if (!listEl) return;
+            const checks = { eng: isEnglishOnly(pass), upper: hasUppercase(pass), lowernum: hasLowerAndNumber(pass), len8: hasMinLength8(pass) };
+            listEl.querySelectorAll("li[data-rule]").forEach(li => {
+                const ok = !!checks[li.getAttribute("data-rule")];
+                li.classList.toggle("rule-ok", ok);
+                li.classList.toggle("rule-bad", !ok);
+                const icon = li.querySelector(".pass-rule-icon");
+                if (icon) icon.textContent = ok ? "✓" : "✗";
+            });
+        }
 
-    function hasLowerAndNumber(pass) {
-        return /[a-z]/.test(pass) && /\d/.test(pass);
-    }
-
-    function hasMinLength8(pass) {
-        return pass.length >= 8;
-    }
-
-    function isValidSignupPassword(pass) {
-        return (
-            isEnglishOnly(pass) &&
-            hasUppercase(pass) &&
-            hasLowerAndNumber(pass) &&
-            hasMinLength8(pass)
-        );
-    }
-
-    function isValidEmailFormat(email) {
-        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-    }
-
-    function updateRuleListUI(listId, pass) {
-        const listEl = document.getElementById(listId);
-        if (!listEl) return;
-
-        const checks = {
-            eng: isEnglishOnly(pass),
-            upper: hasUppercase(pass),
-            lowernum: hasLowerAndNumber(pass),
-            len8: hasMinLength8(pass)
+        window.refreshAllPasswordRulesUI = () => {
+            updateRuleListUI("signup-pass-rules", signupPassInput ? signupPassInput.value : "");
+            updateRuleListUI("login-pass-rules", loginPassInput ? loginPassInput.value : "");
         };
 
-        listEl.querySelectorAll("li[data-rule]").forEach(li => {
-            const ruleKey = li.getAttribute("data-rule");
-            const passed = !!checks[ruleKey];
-            const iconEl = li.querySelector(".pass-rule-icon");
+        signupPassInput?.addEventListener("input", () => updateRuleListUI("signup-pass-rules", signupPassInput.value));
+        loginPassInput?.addEventListener("input", () => updateRuleListUI("login-pass-rules", loginPassInput.value));
 
-            if (passed) {
-                li.classList.add("rule-ok");
-                li.classList.remove("rule-bad");
-                if (iconEl) iconEl.textContent = "✓";
+        const getAccounts = () => { try { return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "[]"); } catch (_) { return []; } };
+        const saveAccounts = (list) => localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(list));
+        const getSession = () => { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch (_) { return null; } };
+        const setSession = (u) => u ? localStorage.setItem(SESSION_KEY, JSON.stringify(u)) : localStorage.removeItem(SESSION_KEY);
+        const getLeaderboardRows = () => { try { return JSON.parse(localStorage.getItem(LB_KEY) || "[]"); } catch (_) { return []; } };
+        const saveLeaderboardRows = (rows) => localStorage.setItem(LB_KEY, JSON.stringify(rows));
+
+        function syncPlayerToGlobalLeaderboard(pointsOverride) {
+            if (!currentUserRef) return;
+            const pts = typeof pointsOverride === "number" ? pointsOverride : (typeof window.getCurrentPlayerPoints === "function" ? window.getCurrentPlayerPoints() : 0);
+            const entry = { uid: currentUserRef.uid, name: usernameDisplay.textContent.trim() || t("defaultPlayer"), points: pts, isGuest: !!currentUserRef.isAnonymous };
+            const rows = getLeaderboardRows().filter(r => r.uid !== entry.uid);
+            rows.push(entry);
+            saveLeaderboardRows(rows);
+        }
+        window.syncPlayerToGlobalLeaderboard = syncPlayerToGlobalLeaderboard;
+
+        function fetchGlobalLeaderboard() {
+            const tbody = document.getElementById("global-leaderboard-body");
+            if (!tbody) return;
+            let rows = getLeaderboardRows();
+            const currentPts = typeof window.getCurrentPlayerPoints === "function" ? window.getCurrentPlayerPoints() : 0;
+            const currentName = usernameDisplay.textContent.trim() || t("defaultPlayer");
+            const currentUid = currentUserRef ? currentUserRef.uid : "local-user";
+            if (!rows.some(r => r.uid === currentUid)) rows.push({ uid: currentUid, name: currentName, points: currentPts, isGuest: currentUserRef ? !!currentUserRef.isAnonymous : false });
+            else rows = rows.map(r => r.uid === currentUid ? { ...r, name: currentName, points: currentPts } : r);
+            rows.sort((a, b) => (b.points || 0) - (a.points || 0));
+            rows = rows.slice(0, 10);
+            if (!rows.length) { tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--muted-text);">${t("lbEmpty")}</td></tr>`; return; }
+            tbody.innerHTML = rows.map((entry, idx) => {
+                const pos = idx + 1;
+                const posClass = pos === 1 ? "rank-pos-1" : (pos === 2 ? "rank-pos-2" : (pos === 3 ? "rank-pos-3" : ""));
+                const tierName = typeof window.getRankNameForPoints === "function" ? window.getRankNameForPoints(entry.points || 0) : "";
+                const isCurrent = entry.uid === currentUid;
+                const safeName = String(entry.name || t("defaultPlayer")).replace(/[<>&"']/g, "");
+                return `<tr class="${isCurrent ? "current-user-row" : ""}"><td><span class="rank-pos-badge ${posClass}">${pos}</span></td><td>${safeName}${isCurrent ? ` • ${t("youTag")}` : ""}</td><td>${tierName}</td><td style="color:var(--accent-color);font-weight:bold;">${entry.points || 0}</td></tr>`;
+            }).join("");
+        }
+        window.fetchGlobalLeaderboard = fetchGlobalLeaderboard;
+
+        document.getElementById("refresh-leaderboard-btn")?.addEventListener("click", () => { syncPlayerToGlobalLeaderboard(); fetchGlobalLeaderboard(); });
+
+        function handleSignedInUser(user) {
+            currentUserRef = user;
+            if (user) {
+                authScreen.style.display = "none";
+                appScreen.style.display = "flex";
+                editNameBox.style.display = "none";
+                setProfileMessage("");
+                if (user.isAnonymous) {
+                    if (typeof window.wipeAllSessionProgress === "function") window.wipeAllSessionProgress();
+                    userEmailDisplay.textContent = t("guestTag");
+                    applyPlayerName(activeGuestName || user.displayName || "Guest");
+                } else {
+                    userEmailDisplay.textContent = user.email ? `${user.email.slice(0, 3)}***` : "";
+                    applyPlayerName(user.displayName || (user.email ? user.email.split("@")[0] : t("defaultPlayer")));
+                }
+                syncPlayerToGlobalLeaderboard();
+                if (typeof window.openGamesHub === "function") window.openGamesHub();
             } else {
-                li.classList.remove("rule-ok");
-                li.classList.add("rule-bad");
-                if (iconEl) iconEl.textContent = "✗";
+                authScreen.style.display = "flex";
+                appScreen.style.display = "none";
+                window.refreshAllPasswordRulesUI();
             }
-        });
-    }
-
-    function refreshAllPasswordRulesUI() {
-        updateRuleListUI("signup-pass-rules", signupPassInput ? signupPassInput.value : "");
-        updateRuleListUI("login-pass-rules", loginPassInput ? loginPassInput.value : "");
-    }
-    window.refreshAllPasswordRulesUI = refreshAllPasswordRulesUI;
-
-    signupPassInput?.addEventListener("input", () => {
-        updateRuleListUI("signup-pass-rules", signupPassInput.value);
-    });
-
-    loginPassInput?.addEventListener("input", () => {
-        updateRuleListUI("login-pass-rules", loginPassInput.value);
-    });
-
-    function getAccounts() {
-        try {
-            return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "[]");
-        } catch (_) {
-            return [];
         }
-    }
 
-    function saveAccounts(list) {
-        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(list));
-    }
-
-    function getSession() {
-        try {
-            return JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
-        } catch (_) {
-            return null;
+        function updateGmailSuggestions(val) {
+            const clean = val.trim();
+            if (!clean) { gmailDatalist.innerHTML = ""; return; }
+            const localPart = clean.includes("@") ? clean.split("@")[0] : clean;
+            gmailDatalist.innerHTML = localPart ? `<option value="${localPart}@gmail.com"></option>` : "";
         }
-    }
+        loginEmailInput.addEventListener("input", (e) => updateGmailSuggestions(e.target.value));
+        signupEmailInput.addEventListener("input", (e) => updateGmailSuggestions(e.target.value));
 
-    function setSession(userObj) {
-        if (userObj) {
-            localStorage.setItem(SESSION_KEY, JSON.stringify(userObj));
-        } else {
-            localStorage.removeItem(SESSION_KEY);
-        }
-    }
+        const showSignupTab = () => { tabSignup.classList.add("active"); tabLogin.classList.remove("active"); signupForm.style.display = "block"; loginForm.style.display = "none"; clearMessages(); window.refreshAllPasswordRulesUI(); };
+        const showLoginTab = () => { tabLogin.classList.add("active"); tabSignup.classList.remove("active"); loginForm.style.display = "block"; signupForm.style.display = "none"; clearMessages(); window.refreshAllPasswordRulesUI(); };
+        tabSignup.addEventListener("click", showSignupTab);
+        tabLogin.addEventListener("click", showLoginTab);
 
-    function getLeaderboardRows() {
-        try {
-            return JSON.parse(localStorage.getItem(LB_KEY) || "[]");
-        } catch (_) {
-            return [];
-        }
-    }
-
-    function saveLeaderboardRows(rows) {
-        localStorage.setItem(LB_KEY, JSON.stringify(rows));
-    }
-
-    async function syncPlayerToGlobalLeaderboard(pointsOverride) {
-        if (!currentUserRef || !currentUserRef.uid) return;
-        const pts = typeof pointsOverride === "number"
-            ? pointsOverride
-            : (typeof window.getCurrentPlayerPoints === "function" ? window.getCurrentPlayerPoints() : 0);
-        const displayName = usernameDisplay.textContent.trim() || t("defaultPlayer");
-
-        const entry = {
-            uid: currentUserRef.uid,
-            name: displayName,
-            points: pts,
-            isGuest: !!currentUserRef.isAnonymous,
-            updatedAt: Date.now()
-        };
-
-        const rows = getLeaderboardRows().filter(r => r.uid !== entry.uid);
-        rows.push(entry);
-        saveLeaderboardRows(rows);
-
-        try {
-            await setDoc(doc(db, "leaderboard", entry.uid), entry, { merge: true });
-        } catch (_) {
-            // الاحتفاظ بالنسخة المحلية عند تعذر الاتصال بالخادم
-        }
-    }
-    window.syncPlayerToGlobalLeaderboard = syncPlayerToGlobalLeaderboard;
-
-    async function fetchGlobalLeaderboard() {
-        const tbody = document.getElementById("global-leaderboard-body");
-        if (!tbody) return;
-
-        const currentPts = typeof window.getCurrentPlayerPoints === "function" ? window.getCurrentPlayerPoints() : 0;
-        const currentName = usernameDisplay.textContent.trim() || t("defaultPlayer");
-        const currentUid = currentUserRef ? currentUserRef.uid : "local-user";
-
-        let rows = [];
-        try {
-            const q = query(collection(db, "leaderboard"), orderBy("points", "desc"), limit(10));
-            const snap = await getDocs(q);
-            snap.forEach(docSnap => {
-                rows.push(docSnap.data());
+        document.querySelectorAll(".toggle-pass-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const input = document.getElementById(btn.dataset.target);
+                const hidden = input.type === "password";
+                input.type = hidden ? "text" : "password";
+                btn.textContent = hidden ? t("hidePass") : t("showPass");
             });
-            if (rows.length > 0) {
-                saveLeaderboardRows(rows);
-            }
-        } catch (_) {
-            rows = getLeaderboardRows();
-        }
-
-        if (!rows.some(r => r.uid === currentUid) && currentUserRef) {
-            rows.push({
-                uid: currentUid,
-                name: currentName,
-                points: currentPts,
-                isGuest: !!currentUserRef.isAnonymous
-            });
-        } else if (currentUserRef) {
-            rows = rows.map(r => r.uid === currentUid ? { ...r, name: currentName, points: currentPts } : r);
-        }
-
-        rows.sort((a, b) => (b.points || 0) - (a.points || 0));
-        rows = rows.slice(0, 10);
-
-        if (rows.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--muted-text);">${t("lbEmpty")}</td></tr>`;
-            return;
-        }
-
-        tbody.innerHTML = rows.map((entry, idx) => {
-            const pos = idx + 1;
-            const posClass = pos === 1 ? "rank-pos-1" : (pos === 2 ? "rank-pos-2" : (pos === 3 ? "rank-pos-3" : ""));
-            const tierName = typeof window.getRankNameForPoints === "function" ? window.getRankNameForPoints(entry.points || 0) : "";
-            const isCurrent = entry.uid === currentUid;
-            const safeName = String(entry.name || t("defaultPlayer")).replace(/[<>&"']/g, "");
-            const guestLabel = entry.isGuest ? ` (${t("guestTag")})` : "";
-            const youTag = isCurrent ? ` • ${t("youTag")}` : "";
-
-            return `
-                <tr class="${isCurrent ? "current-user-row" : ""}">
-                    <td><span class="rank-pos-badge ${posClass}">${pos}</span></td>
-                    <td>${safeName}${guestLabel}${youTag}</td>
-                    <td>${tierName}</td>
-                    <td style="color: var(--accent-color); font-weight: bold;">${entry.points || 0}</td>
-                </tr>
-            `;
-        }).join("");
-    }
-    window.fetchGlobalLeaderboard = fetchGlobalLeaderboard;
-
-    function handleSignedInUser(user, options = {}) {
-        const previousUid = currentUserRef ? currentUserRef.uid : null;
-        currentUserRef = user;
-
-        if (user) {
-            authScreen.style.display = "none";
-            appScreen.style.display = "flex";
-            editNameBox.style.display = "none";
-            setProfileMessage("");
-
-            const isNewSessionOrDifferentUser =
-                !!options.freshSignup ||
-                (previousUid !== null && previousUid !== user.uid) ||
-                !!user.isAnonymous;
-
-            if (isNewSessionOrDifferentUser && typeof window.wipeAllSessionProgress === "function") {
-                window.wipeAllSessionProgress();
-            }
-
-            if (user.isAnonymous) {
-                const guestLabel = activeGuestName || user.displayName || "Guest";
-                userEmailDisplay.textContent = t("guestTag");
-                applyPlayerName(guestLabel);
-            } else {
-                const displayName = user.displayName || (user.email ? user.email.split("@")[0] : t("defaultPlayer"));
-                userEmailDisplay.textContent = formatShortEmail(user.email);
-                applyPlayerName(displayName);
-            }
-
-            syncPlayerToGlobalLeaderboard();
-
-            if (typeof window.openGamesHub === "function") {
-                window.openGamesHub();
-            }
-        } else {
-            authScreen.style.display = "flex";
-            appScreen.style.display = "none";
-            refreshAllPasswordRulesUI();
-        }
-    }
-
-    document.getElementById("refresh-leaderboard-btn")?.addEventListener("click", async () => {
-        await syncPlayerToGlobalLeaderboard();
-        await fetchGlobalLeaderboard();
-    });
-
-    function updateGmailSuggestions(value) {
-        const clean = value.trim();
-        if (!clean) {
-            gmailDatalist.innerHTML = "";
-            return;
-        }
-        const localPart = clean.includes("@") ? clean.split("@")[0] : clean;
-        if (!localPart) {
-            gmailDatalist.innerHTML = "";
-            return;
-        }
-        gmailDatalist.innerHTML = `<option value="${localPart}@gmail.com"></option>`;
-    }
-
-    loginEmailInput.addEventListener("input", (e) => updateGmailSuggestions(e.target.value));
-    signupEmailInput.addEventListener("input", (e) => updateGmailSuggestions(e.target.value));
-
-    function showSignupTab() {
-        tabSignup.classList.add("active");
-        tabLogin.classList.remove("active");
-        signupForm.style.display = "block";
-        loginForm.style.display = "none";
-        clearMessages();
-        refreshAllPasswordRulesUI();
-    }
-
-    function showLoginTab() {
-        tabLogin.classList.add("active");
-        tabSignup.classList.remove("active");
-        loginForm.style.display = "block";
-        signupForm.style.display = "none";
-        clearMessages();
-        refreshAllPasswordRulesUI();
-    }
-
-    tabSignup.addEventListener("click", showSignupTab);
-    tabLogin.addEventListener("click", showLoginTab);
-
-    document.querySelectorAll(".toggle-pass-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-            const input = document.getElementById(btn.dataset.target);
-            const isHidden = input.type === "password";
-            input.type = isHidden ? "text" : "password";
-            btn.textContent = isHidden ? t("hidePass") : t("showPass");
         });
-    });
 
-    function isValidGuestName(name) {
-        return /^[A-Za-z0-9]+$/.test(name);
-    }
-
-    function normalizeUsername(name) {
-        return name.trim().toLowerCase();
-    }
-
-    function mapFirebaseAuthError(err) {
-        const code = err?.code || "";
-        if (code === "auth/email-already-in-use") return t("errEmailInUse");
-        if (code === "auth/invalid-email") return t("errEnterEmail");
-        if (code === "auth/weak-password") return t("errPasswordError");
-        if (
-            code === "auth/invalid-credential" ||
-            code === "auth/user-not-found" ||
-            code === "auth/wrong-password"
-        ) {
-            return t("errLoginFailed");
-        }
-        return err?.message || t("errLoginFailed");
-    }
-
-    function isOfflineOrNetworkError(err) {
-        const code = err?.code || "";
-        return (
-            !navigator.onLine ||
-            code === "auth/network-request-failed" ||
-            code === "auth/internal-error"
-        );
-    }
-
-    loginForm.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        clearMessages();
-
-        const email = loginEmailInput.value.trim().toLowerCase();
-        const password = loginPassInput.value;
-        const agreed = document.getElementById("login-agree").checked;
-
-        if (!email || !isValidEmailFormat(email)) {
-            setError(t("errEnterEmail"));
-            return;
-        }
-
-        if (!password || !isEnglishOnly(password) || !hasUppercase(password)) {
-            setError(t("errPasswordError"));
-            return;
-        }
-
-        if (!agreed) {
-            setError(t("errAgreeTerms"));
-            return;
-        }
-
-        const submitBtn = document.getElementById("login-submit-btn");
-        submitBtn.disabled = true;
-
-        try {
-            const cred = await signInWithEmailAndPassword(auth, email, password);
-            const fbUser = cred.user;
-            const localMatch = getAccounts().find(a => a.email === email);
-            const resolvedName = fbUser.displayName || localMatch?.name || email.split("@")[0];
-            const sessionUser = {
-                uid: fbUser.uid,
-                email: fbUser.email || email,
-                displayName: resolvedName,
-                isAnonymous: false
-            };
+        loginForm.addEventListener("submit", (e) => {
+            e.preventDefault(); clearMessages();
+            const email = loginEmailInput.value.trim().toLowerCase();
+            const password = loginPassInput.value;
+            if (!email || !isValidEmailFormat(email)) return setError(t("errEnterEmail"));
+            if (!password || !isEnglishOnly(password) || !hasUppercase(password)) return setError(t("errPasswordError"));
+            if (!document.getElementById("login-agree").checked) return setError(t("errAgreeTerms"));
+            const account = getAccounts().find(a => a.email === email && a.password === password);
+            if (!account) return setError(t("errLoginFailed"));
+            const sessionUser = { uid: account.uid, email: account.email, displayName: account.name, isAnonymous: false };
             setSession(sessionUser);
             handleSignedInUser(sessionUser);
-        } catch (err) {
-            if (isOfflineOrNetworkError(err)) {
-                const account = getAccounts().find(a => a.email === email && a.password === password);
-                if (account) {
-                    const sessionUser = {
-                        uid: account.uid,
-                        email: account.email,
-                        displayName: account.name,
-                        isAnonymous: false
-                    };
-                    setSession(sessionUser);
-                    handleSignedInUser(sessionUser);
-                } else {
-                    setError(t("errLoginFailed"));
-                }
-            } else {
-                setError(mapFirebaseAuthError(err));
-            }
-        } finally {
-            submitBtn.disabled = false;
-        }
-    });
+        });
 
-    forgotPassBtn.addEventListener("click", async () => {
-        clearMessages();
-        const email = loginEmailInput.value.trim();
-        if (!email) {
-            setError(t("errForgotEmpty"));
-            return;
-        }
-        if (!isValidEmailFormat(email)) {
-            setError(t("errEnterEmail"));
-            return;
-        }
-
-        try {
-            await sendPasswordResetEmail(auth, email);
+        forgotPassBtn.addEventListener("click", () => {
+            clearMessages();
+            if (!loginEmailInput.value.trim()) return setError(t("errForgotEmpty"));
             setInfo(t("infoForgotSent"));
-        } catch (err) {
-            if (isOfflineOrNetworkError(err)) {
-                setInfo(t("infoForgotSent"));
-            } else {
-                setError(mapFirebaseAuthError(err));
-            }
-        }
-    });
+        });
 
-    signupForm.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        clearMessages();
-
-        const name = document.getElementById("signup-name").value.trim();
-        const email = signupEmailInput.value.trim().toLowerCase();
-        const password = signupPassInput.value;
-        const confirm = document.getElementById("signup-confirm").value;
-        const agreed = document.getElementById("signup-agree").checked;
-
-        if (!name) {
-            setError(t("errEnterName"));
-            return;
-        }
-
-        if (!email || !isValidEmailFormat(email)) {
-            setError(t("errEnterEmail"));
-            return;
-        }
-
-        if (!isValidSignupPassword(password)) {
-            setError(t("errPasswordError"));
-            return;
-        }
-
-        if (password !== confirm) {
-            setError(t("errPassMismatch"));
-            return;
-        }
-
-        if (!agreed) {
-            setError(t("errAgreeTerms"));
-            return;
-        }
-
-        const usernameKey = normalizeUsername(name);
-        const accounts = getAccounts();
-
-        if (accounts.some(a => normalizeUsername(a.name) === usernameKey)) {
-            setError(t("errNameTaken"));
-            return;
-        }
-
-        if (accounts.some(a => a.email === email)) {
-            setError(t("errEmailInUse"));
-            return;
-        }
-
-        const submitBtn = document.getElementById("signup-submit-btn");
-        submitBtn.disabled = true;
-        pendingSignupName = name;
-
-        try {
-            const cred = await createUserWithEmailAndPassword(auth, email, password);
-            await updateProfile(cred.user, { displayName: name });
-            pendingSignupName = "";
-
-            const newAccount = {
-                uid: cred.user.uid,
-                name,
-                email,
-                password
-            };
+        signupForm.addEventListener("submit", (e) => {
+            e.preventDefault(); clearMessages();
+            const name = document.getElementById("signup-name").value.trim();
+            const email = signupEmailInput.value.trim().toLowerCase();
+            const password = signupPassInput.value;
+            const confirm = document.getElementById("signup-confirm").value;
+            if (!name) return setError(t("errEnterName"));
+            if (!email || !isValidEmailFormat(email)) return setError(t("errEnterEmail"));
+            if (!isValidSignupPassword(password)) return setError(t("errPasswordError"));
+            if (password !== confirm) return setError(t("errPassMismatch"));
+            if (!document.getElementById("signup-agree").checked) return setError(t("errAgreeTerms"));
+            const accounts = getAccounts();
+            if (accounts.some(a => a.name.trim().toLowerCase() === name.toLowerCase())) return setError(t("errNameTaken"));
+            if (accounts.some(a => a.email === email)) return setError(t("errEmailInUse"));
+            const newAccount = { uid: "user_" + Date.now(), name, email, password };
             accounts.push(newAccount);
             saveAccounts(accounts);
-
-            const sessionUser = {
-                uid: cred.user.uid,
-                email: cred.user.email || email,
-                displayName: name,
-                isAnonymous: false
-            };
+            const sessionUser = { uid: newAccount.uid, email: newAccount.email, displayName: newAccount.name, isAnonymous: false };
             setSession(sessionUser);
-            handleSignedInUser(sessionUser, { freshSignup: true });
-        } catch (err) {
-            pendingSignupName = "";
-            if (isOfflineOrNetworkError(err)) {
-                const newAccount = {
-                    uid: "user_" + Date.now(),
-                    name,
-                    email,
-                    password
-                };
-                accounts.push(newAccount);
-                saveAccounts(accounts);
+            handleSignedInUser(sessionUser);
+        });
 
-                const sessionUser = {
-                    uid: newAccount.uid,
-                    email: newAccount.email,
-                    displayName: newAccount.name,
-                    isAnonymous: false
-                };
-                setSession(sessionUser);
-                handleSignedInUser(sessionUser, { freshSignup: true });
-            } else {
-                setError(mapFirebaseAuthError(err));
-            }
-        } finally {
-            submitBtn.disabled = false;
-        }
-    });
-
-    anonBtn.addEventListener("click", async () => {
-        clearMessages();
-
-        const guestName = guestNameInput.value.trim();
-        const guestAgreed = document.getElementById("guest-agree").checked;
-
-        if (!guestName) {
-            setError(t("errGuestEmpty"));
-            return;
-        }
-
-        if (!isValidGuestName(guestName)) {
-            setError(t("errGuestInvalid"));
-            return;
-        }
-
-        if (!guestAgreed) {
-            setError(t("errAgreeTerms"));
-            return;
-        }
-
-        if (typeof window.wipeAllSessionProgress === "function") {
-            window.wipeAllSessionProgress();
-        }
-
-        activeGuestName = guestName;
-        anonBtn.disabled = true;
-
-        try {
-            const cred = await signInAnonymously(auth);
-            try {
-                await updateProfile(cred.user, { displayName: guestName });
-            } catch (_) {}
-            const guestUser = {
-                uid: cred.user.uid,
-                displayName: guestName,
-                email: "",
-                isAnonymous: true
-            };
+        anonBtn.addEventListener("click", () => {
+            clearMessages();
+            const guestName = guestNameInput.value.trim();
+            if (!guestName) return setError(t("errGuestEmpty"));
+            if (!/^[A-Za-z0-9]+$/.test(guestName)) return setError(t("errGuestInvalid"));
+            if (!document.getElementById("guest-agree").checked) return setError(t("errAgreeTerms"));
+            if (typeof window.wipeAllSessionProgress === "function") window.wipeAllSessionProgress();
+            activeGuestName = guestName;
+            const guestUser = { uid: "guest_" + Date.now(), displayName: guestName, email: "", isAnonymous: true };
             setSession(guestUser);
-            handleSignedInUser(guestUser, { freshSignup: true });
-        } catch (err) {
-            if (isOfflineOrNetworkError(err)) {
-                const guestUser = {
-                    uid: "guest_" + Date.now(),
-                    displayName: guestName,
-                    email: "",
-                    isAnonymous: true
-                };
-                setSession(guestUser);
-                handleSignedInUser(guestUser, { freshSignup: true });
-            } else {
-                setError(mapFirebaseAuthError(err));
+            handleSignedInUser(guestUser);
+        });
+
+        editNameTrigger.addEventListener("click", () => {
+            const open = editNameBox.style.display === "block";
+            editNameBox.style.display = open ? "none" : "block";
+            newNameInput.value = usernameDisplay.textContent;
+            setProfileMessage("");
+            if (!open) newNameInput.focus();
+        });
+        cancelNameBtn.addEventListener("click", () => { editNameBox.style.display = "none"; setProfileMessage(""); });
+        saveNameBtn.addEventListener("click", () => {
+            const updatedName = newNameInput.value.trim();
+            if (!updatedName) return setProfileMessage(t("errValidName"));
+            if (currentUserRef?.isAnonymous && !/^[A-Za-z0-9]+$/.test(updatedName)) return setProfileMessage(t("errGuestInvalid"));
+            const accounts = getAccounts();
+            if (currentUserRef && !currentUserRef.isAnonymous) {
+                if (accounts.some(a => a.uid !== currentUserRef.uid && a.name.trim().toLowerCase() === updatedName.toLowerCase())) return setProfileMessage(t("errNameUsed"));
+                saveAccounts(accounts.map(a => a.uid === currentUserRef.uid ? { ...a, name: updatedName } : a));
             }
-        } finally {
-            anonBtn.disabled = false;
-        }
-    });
+            if (currentUserRef) { currentUserRef.displayName = updatedName; if (currentUserRef.isAnonymous) activeGuestName = updatedName; setSession(currentUserRef); }
+            applyPlayerName(updatedName);
+            syncPlayerToGlobalLeaderboard();
+            fetchGlobalLeaderboard();
+            editNameBox.style.display = "none";
+            setProfileMessage(t("infoNameUpdated"), true);
+        });
 
-    editNameTrigger.addEventListener("click", () => {
-        const isOpen = editNameBox.style.display === "block";
-        editNameBox.style.display = isOpen ? "none" : "block";
-        newNameInput.value = usernameDisplay.textContent;
-        setProfileMessage("");
-        if (!isOpen) newNameInput.focus();
-    });
-
-    cancelNameBtn.addEventListener("click", () => {
-        editNameBox.style.display = "none";
-        setProfileMessage("");
-    });
-
-    saveNameBtn.addEventListener("click", async () => {
-        const updatedName = newNameInput.value.trim();
-
-        if (!updatedName) {
-            setProfileMessage(t("errValidName"));
-            return;
-        }
-
-        if (currentUserRef && currentUserRef.isAnonymous && !isValidGuestName(updatedName)) {
-            setProfileMessage(t("errGuestInvalid"));
-            return;
-        }
-
-        const newKey = normalizeUsername(updatedName);
-        const accounts = getAccounts();
-
-        if (currentUserRef && !currentUserRef.isAnonymous) {
-            if (accounts.some(a => a.uid !== currentUserRef.uid && normalizeUsername(a.name) === newKey)) {
-                setProfileMessage(t("errNameUsed"));
-                return;
-            }
-            const updatedAccounts = accounts.map(a => a.uid === currentUserRef.uid ? { ...a, name: updatedName } : a);
-            saveAccounts(updatedAccounts);
-        }
-
-        if (auth.currentUser) {
-            try {
-                await updateProfile(auth.currentUser, { displayName: updatedName });
-            } catch (_) {}
-        }
-
-        if (currentUserRef) {
-            currentUserRef.displayName = updatedName;
-            if (currentUserRef.isAnonymous) activeGuestName = updatedName;
-            setSession(currentUserRef);
-        }
-
-        applyPlayerName(updatedName);
-        await syncPlayerToGlobalLeaderboard();
-        await fetchGlobalLeaderboard();
-        editNameBox.style.display = "none";
-        setProfileMessage(t("infoNameUpdated"), true);
-    });
-
-    logoutBtn.addEventListener("click", () => {
-        if (currentUserRef && currentUserRef.isAnonymous) {
-            logoutConfirmDesc.textContent = t("logoutGuestConfirmMsg");
-        } else {
-            logoutConfirmDesc.textContent = t("logoutConfirmMsg");
-        }
-        logoutConfirmModal.classList.add("open");
-    });
-
-    confirmLogoutNo.addEventListener("click", () => {
-        logoutConfirmModal.classList.remove("open");
-    });
-
-    logoutConfirmModal.addEventListener("click", (e) => {
-        if (e.target === logoutConfirmModal) {
+        logoutBtn.addEventListener("click", () => {
+            logoutConfirmDesc.textContent = currentUserRef?.isAnonymous ? t("logoutGuestConfirmMsg") : t("logoutConfirmMsg");
+            logoutConfirmModal.classList.add("open");
+        });
+        confirmLogoutNo.addEventListener("click", () => logoutConfirmModal.classList.remove("open"));
+        logoutConfirmModal.addEventListener("click", (e) => { if (e.target === logoutConfirmModal) logoutConfirmModal.classList.remove("open"); });
+        confirmLogoutYes.addEventListener("click", () => {
             logoutConfirmModal.classList.remove("open");
-        }
-    });
-
-    confirmLogoutYes.addEventListener("click", async () => {
-        logoutConfirmModal.classList.remove("open");
-
-        const wasGuest = !!(currentUserRef && currentUserRef.isAnonymous);
-        const prevUid = currentUserRef ? currentUserRef.uid : null;
-
-        activeGuestName = "";
-        guestNameInput.value = "";
-        editNameBox.style.display = "none";
-        setSession(null);
-
-        if (wasGuest) {
-            if (prevUid) {
-                saveLeaderboardRows(getLeaderboardRows().filter(r => r.uid !== prevUid));
-                try {
-                    await deleteDoc(doc(db, "leaderboard", prevUid));
-                } catch (_) {}
+            const wasGuest = !!currentUserRef?.isAnonymous;
+            const prevUid = currentUserRef?.uid;
+            activeGuestName = ""; guestNameInput.value = ""; editNameBox.style.display = "none"; setSession(null);
+            if (wasGuest) {
+                if (prevUid) saveLeaderboardRows(getLeaderboardRows().filter(r => r.uid !== prevUid));
+                if (typeof window.wipeAllSessionProgress === "function") window.wipeAllSessionProgress();
             }
-            if (typeof window.wipeAllSessionProgress === "function") {
-                window.wipeAllSessionProgress();
-            }
-            if (auth.currentUser && auth.currentUser.isAnonymous) {
-                try {
-                    await deleteUser(auth.currentUser);
-                } catch (_) {}
-            }
-        }
+            handleSignedInUser(null);
+            showSignupTab();
+        });
 
-        try {
-            await signOut(auth);
-        } catch (_) {}
+        handleSignedInUser(getSession());
+    })();
+</script>
 
-        handleSignedInUser(null);
-        showSignupTab();
-    });
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+    const supabaseUrl = 'https://qxqlhlwvgsewliraaibf.supabase.co';
+    const supabaseKey = 'sb_publishable_XslpKd9KR-_y0K7QnQddGw_-h7abgQQ';
+    const supabaseClient = window.supabase.createClient(supabaseUrl, supabaseKey);
+    window.supabaseClient = supabaseClient;
 
-    onAuthStateChanged(auth, (fbUser) => {
-        if (fbUser) {
-            const isAnon = !!fbUser.isAnonymous;
-            const localMatch = !isAnon && fbUser.email
-                ? getAccounts().find(a => a.email === fbUser.email.toLowerCase())
-                : null;
-            const displayName =
-                pendingSignupName ||
-                fbUser.displayName ||
-                localMatch?.name ||
-                (isAnon ? (activeGuestName || "Guest") : (fbUser.email ? fbUser.email.split("@")[0] : t("defaultPlayer")));
-
-            if (isAnon && activeGuestName) {
-                activeGuestName = displayName;
-            }
-
-            const syncedUser = {
-                uid: fbUser.uid,
-                email: isAnon ? "" : (fbUser.email || ""),
-                displayName,
-                isAnonymous: isAnon
-            };
-            setSession(syncedUser);
-            handleSignedInUser(syncedUser);
-        } else {
-            const savedSession = getSession();
-            handleSignedInUser(savedSession);
-        }
-    });
+    console.log('Supabase connected!');
 </script>
 </body>
 </html>
